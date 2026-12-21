@@ -168,3 +168,13 @@ a{color:inherit}
 .login-screen .social-buttons button{display:grid;place-items:center}
 .login-screen .social-buttons button img{width:25px;height:25px;object-fit:contain}
 .login-screen .security-store-icon{margin-left:auto;width:58px;height:58px;object-fit:contain;opacity:.48;filter:invert(30%) sepia(80%) saturate(1600%) hue-rotate(235deg)}
+
+
+/* Genuine transparent 3D assets used by the BOUTIKä splash */
+.splash-scene{isolation:isolate}
+.splash-store-asset{position:absolute;z-index:2;width:min(78%,330px);height:78%;object-fit:contain;object-position:center;bottom:8%;filter:drop-shadow(0 18px 18px #08001d88)}
+.splash-cart-3d{position:absolute;z-index:5;left:-3%;bottom:5%;width:48%;height:46%;background:transparent;--poster-color:transparent;pointer-events:none;filter:drop-shadow(0 9px 8px #08001d88)}
+.splash-bag-asset{position:absolute;z-index:6;width:19%;height:25%;object-fit:contain;bottom:1%;filter:drop-shadow(0 7px 7px #08001d88)}
+.splash-bag-asset--one{left:35%;transform:rotate(-5deg)}
+.splash-bag-asset--two{left:49%;width:17%;height:22%;bottom:2%;filter:hue-rotate(35deg) drop-shadow(0 7px 7px #08001d88)}
+@media(max-width:380px){.splash-store-asset{width:80%;height:74%;bottom:10%}.splash-cart-3d{width:46%;height:42%;left:-4%}.splash-bag-asset{width:18%;height:22%}}
