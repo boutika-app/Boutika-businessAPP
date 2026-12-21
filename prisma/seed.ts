@@ -2,17 +2,19 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+// Catalogue de démonstration spécialisé quincaillerie : références, unités,
+// prix et stocks illustratifs en FC (CDF), modifiables depuis l'application.
 const demoProducts = [
-  { sku: "DEMO-001", name: "Riz parfumé 5 kg", category: "Alimentation", unit: "sac", purchasePrice: "18000", sellingPrice: "22000", stockQuantity: "35", minimumStock: "5" },
-  { sku: "DEMO-002", name: "Huile végétale 1 L", category: "Alimentation", unit: "bouteille", purchasePrice: "3200", sellingPrice: "4000", stockQuantity: "60", minimumStock: "10" },
-  { sku: "DEMO-003", name: "Sucre blanc 1 kg", category: "Alimentation", unit: "paquet", purchasePrice: "2200", sellingPrice: "2800", stockQuantity: "45", minimumStock: "8" },
-  { sku: "DEMO-004", name: "Farine de maïs 5 kg", category: "Alimentation", unit: "sac", purchasePrice: "8500", sellingPrice: "10500", stockQuantity: "24", minimumStock: "5" },
-  { sku: "DEMO-005", name: "Savon de toilette", category: "Hygiène", unit: "pièce", purchasePrice: "900", sellingPrice: "1200", stockQuantity: "90", minimumStock: "15" },
-  { sku: "DEMO-006", name: "Eau minérale 1,5 L", category: "Boissons", unit: "bouteille", purchasePrice: "700", sellingPrice: "1000", stockQuantity: "120", minimumStock: "24" },
-  { sku: "DEMO-007", name: "Lait en poudre 400 g", category: "Alimentation", unit: "boîte", purchasePrice: "6500", sellingPrice: "7800", stockQuantity: "28", minimumStock: "6" },
-  { sku: "DEMO-008", name: "Pâtes alimentaires 500 g", category: "Alimentation", unit: "paquet", purchasePrice: "1400", sellingPrice: "1800", stockQuantity: "75", minimumStock: "12" },
-  { sku: "DEMO-009", name: "Sucre en morceaux 500 g", category: "Alimentation", unit: "paquet", purchasePrice: "1600", sellingPrice: "2100", stockQuantity: "40", minimumStock: "8" },
-  { sku: "DEMO-010", name: "Jus de fruits 1 L", category: "Boissons", unit: "brique", purchasePrice: "2500", sellingPrice: "3200", stockQuantity: "32", minimumStock: "6" },
+  { sku: "QNC-001", name: "Ciment gris 50 kg", category: "Matériaux de construction", unit: "sac", purchasePrice: "28000", sellingPrice: "32000", stockQuantity: "120", minimumStock: "20" },
+  { sku: "QNC-002", name: "Fer à béton Ø 12 mm", category: "Ferraillage", unit: "barre", purchasePrice: "18500", sellingPrice: "22000", stockQuantity: "85", minimumStock: "15" },
+  { sku: "QNC-003", name: "Tôle galvanisée 3 m", category: "Couverture", unit: "pièce", purchasePrice: "26000", sellingPrice: "31000", stockQuantity: "48", minimumStock: "10" },
+  { sku: "QNC-004", name: "Clous de construction", category: "Quincaillerie", unit: "kg", purchasePrice: "4500", sellingPrice: "6000", stockQuantity: "32", minimumStock: "8" },
+  { sku: "QNC-005", name: "Peinture blanche 20 L", category: "Peinture", unit: "seau", purchasePrice: "52000", sellingPrice: "65000", stockQuantity: "18", minimumStock: "4" },
+  { sku: "QNC-006", name: "Tuyau PVC Ø 100 mm", category: "Plomberie", unit: "barre", purchasePrice: "12500", sellingPrice: "16000", stockQuantity: "40", minimumStock: "8" },
+  { sku: "QNC-007", name: "Robinet chromé 1/2 pouce", category: "Plomberie", unit: "pièce", purchasePrice: "8500", sellingPrice: "11500", stockQuantity: "26", minimumStock: "5" },
+  { sku: "QNC-008", name: "Câble électrique 2,5 mm²", category: "Électricité", unit: "rouleau", purchasePrice: "68000", sellingPrice: "82000", stockQuantity: "12", minimumStock: "3" },
+  { sku: "QNC-009", name: "Disque à tronçonner 115 mm", category: "Outillage", unit: "pièce", purchasePrice: "1800", sellingPrice: "2500", stockQuantity: "75", minimumStock: "15" },
+  { sku: "QNC-010", name: "Serrure à cylindre", category: "Serrurerie", unit: "pièce", purchasePrice: "14500", sellingPrice: "19000", stockQuantity: "20", minimumStock: "5" },
 ] as const;
 
 async function main() {
@@ -27,8 +29,8 @@ async function main() {
     for (const item of demoProducts) {
       const product = await tx.product.upsert({
         where: { organizationId_sku: { organizationId, sku: item.sku } },
-        create: { ...item, organizationId, isDemo: true, demoBatch: "BOUTIKA-DEMO-V1" },
-        update: { ...item, isDemo: true, demoBatch: "BOUTIKA-DEMO-V1" },
+        create: { ...item, organizationId, isDemo: true, demoBatch: "BOUTIKA-QUINCAILLERIE-DEMO-V1" },
+        update: { ...item, isDemo: true, demoBatch: "BOUTIKA-QUINCAILLERIE-DEMO-V1" },
       });
       const movementExists = await tx.stockMovement.findFirst({
         where: { productId: product.id, type: "INITIAL", isDemo: true },
@@ -42,14 +44,14 @@ async function main() {
             type: "INITIAL",
             quantity: item.stockQuantity,
             unitCost: item.purchasePrice,
-            note: "Stock initial — jeu de démonstration BOUTIKä",
+            note: "Stock initial — démonstration quincaillerie BOUTIKä",
             isDemo: true,
           },
         });
       }
     }
   });
-  console.log(`Jeu de démonstration prêt : ${demoProducts.length} produits.`);
+  console.log(`Catalogue de démonstration quincaillerie prêt : ${demoProducts.length} produits.`);
 }
 
 main().finally(async () => prisma.$disconnect());
