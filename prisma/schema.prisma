@@ -21,6 +21,10 @@ model Organization {
   updatedAt DateTime @updatedAt
   users     User[]
   roles     Role[]
+  products  Product[]
+  sales     Sale[]
+  purchases Purchase[]
+  invoices  Invoice[]
 }
 
 model User {
@@ -95,4 +99,126 @@ model AuditLog {
   createdAt      DateTime @default(now())
   @@index([organizationId, createdAt])
   @@index([resource, resourceId])
+}
+
+
+enum ProductStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum StockMovementType {
+  INITIAL
+  PURCHASE
+  SALE
+  ADJUSTMENT
+  RETURN
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sku            String
+  name           String
+  description    String?
+  category       String        @default("Général")
+  unit           String        @default("pièce")
+  purchasePrice  Decimal       @default(0) @db.Decimal(18, 2)
+  sellingPrice   Decimal       @default(0) @db.Decimal(18, 2)
+  stockQuantity  Decimal       @default(0) @db.Decimal(18, 3)
+  minimumStock   Decimal       @default(0) @db.Decimal(18, 3)
+  status         ProductStatus @default(ACTIVE)
+  isDemo         Boolean       @default(false)
+  demoBatch      String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  movements      StockMovement[]
+  saleItems      SaleItem[]
+  purchaseItems  PurchaseItem[]
+  invoiceItems   InvoiceItem[]
+  @@unique([organizationId, sku])
+  @@index([organizationId, status])
+  @@index([organizationId, isDemo])
+}
+
+model StockMovement {
+  id             String            @id @default(cuid())
+  organizationId String
+  productId      String
+  product        Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type           StockMovementType
+  quantity       Decimal           @db.Decimal(18, 3)
+  unitCost       Decimal?          @db.Decimal(18, 2)
+  note           String?
+  isDemo         Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  @@index([organizationId, createdAt])
+  @@index([productId, createdAt])
+}
+
+model Sale {
+  id             String     @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  isDemo         Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+  items          SaleItem[]
+  @@unique([organizationId, reference])
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Decimal @db.Decimal(18, 3)
+  unitPrice Decimal @db.Decimal(18, 2)
+  @@index([productId])
+}
+
+model Purchase {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  isDemo         Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  items          PurchaseItem[]
+  @@unique([organizationId, reference])
+}
+
+model PurchaseItem {
+  id          String   @id @default(cuid())
+  purchaseId  String
+  purchase    Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity    Decimal  @db.Decimal(18, 3)
+  unitCost    Decimal  @db.Decimal(18, 2)
+  @@index([productId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  isDemo         Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  items          InvoiceItem[]
+  @@unique([organizationId, reference])
+}
+
+model InvoiceItem {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Decimal @db.Decimal(18, 3)
+  unitPrice Decimal @db.Decimal(18, 2)
+  @@index([productId])
 }
