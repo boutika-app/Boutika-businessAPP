@@ -52,9 +52,9 @@ export default function SignInPage() {
         </form>
         <div className="login-divider"><span />Ou se connecter avec<span /></div>
         <div className="social-buttons">
-          <button type="button" aria-label="Google"><b>G</b></button>
-          <button type="button" aria-label="Facebook"><b>f</b></button>
-          <button type="button" aria-label="Apple"><b>●</b></button>
+          <button type="button" aria-label="Google"><img src="/icons/google.svg" alt="" /></button>
+          <button type="button" aria-label="Facebook"><img src="/icons/facebook.svg" alt="" /></button>
+          <button type="button" aria-label="Apple"><img src="/icons/apple.svg" alt="" /></button>
         </div>
         <p className="create-account">Pas encore de compte ? <Link href="/inscription">Créer un compte</Link></p>
       </section>
@@ -62,7 +62,7 @@ export default function SignInPage() {
       <footer className="login-security">
         <img className="security-shield" src="/icons/shield-check.svg" alt="" />
         <p>Vos données sont en sécurité<small>Une gestion fiable et sécurisée</small></p>
-        <span className="security-store">▤</span>
+        <img className="security-store-icon" src="/icons/store.svg" alt="" />
       </footer>
     </main>
   );
