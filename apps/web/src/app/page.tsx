@@ -1,23 +1,25 @@
-import Link from "next/link";
+"use client";
 
-export default function HomePage() {
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+export default function SplashPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => router.replace("/connexion"), 3200);
+    return () => window.clearTimeout(timer);
+  }, [router]);
+
   return (
-    <main className="welcome">
-      <div className="welcome__glow welcome__glow--one" aria-hidden="true" />
-      <div className="welcome__glow welcome__glow--two" aria-hidden="true" />
-      <section className="welcome__content" aria-labelledby="brand">
-        <div className="brand-mark" aria-hidden="true">B</div>
-        <p className="eyebrow">GESTION COMMERCIALE</p>
-        <h1 id="brand">BOUTIK<span>ä</span></h1>
-        <p className="welcome__lead">
-          Votre activité, vos ventes et votre stock réunis dans un seul espace.
-        </p>
-        <Link className="primary-link" href="/connexion">
-          Accéder à mon espace <span aria-hidden="true">→</span>
-        </Link>
-        <p className="welcome__foot">Simple. Clair. Maîtrisé.</p>
-      </section>
-      <footer className="welcome__footer">© {new Date().getFullYear()} BOUTIKä</footer>
+    <main className="reference-splash" aria-label="Écran de démarrage BOUTIKä">
+      <img
+        className="reference-splash__art"
+        src="https://raw.githubusercontent.com/boutika-app/Boutika-businessAPP/main/images/mockups/file_0000000013c0820e96e165b72a677e30.png"
+        alt="Écran de démarrage illustré de BOUTIKä"
+        fetchPriority="high"
+      />
+      <span className="reference-splash__sr">Chargement de votre espace…</span>
     </main>
   );
 }
