@@ -56,6 +56,12 @@ export default function SplashPage() {
           "field-of-view": "30deg",
           ar: false
         })}
+        <div className="splash-cart-goods" aria-hidden="true">
+          <img className="cart-good cart-good--bread" src="https://mint.gg/free-3d-models/png/crusty-bread-loaf.png" alt="" />
+          <img className="cart-good cart-good--milk" src="https://mint.gg/free-3d-models/png/milk-carton.png" alt="" />
+          <img className="cart-good cart-good--apple" src="https://mint.gg/free-3d-models/png/red-apple.png" alt="" />
+          <img className="cart-good cart-good--banana" src="https://mint.gg/free-3d-models/png/yellow-banana.png" alt="" />
+        </div>
         <img className="splash-bag-asset splash-bag-asset--one" src="https://mint.gg/free-3d-models/png/paper-shopping-bag.png?v=2026-12-09" alt="" />
         <img className="splash-bag-asset splash-bag-asset--two" src="https://mint.gg/free-3d-models/png/paper-shopping-bag.png?v=2026-12-09" alt="" />
       </section>
