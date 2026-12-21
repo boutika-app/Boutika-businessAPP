@@ -92,3 +92,9 @@ a{color:inherit}
 @media(max-height:690px){.login-screen{padding-top:42px}.login-brand{margin-bottom:14px}.login-brand-mark{width:45px;height:45px}.login-brand-mark img{width:44px;height:44px}.login-panel{padding-top:38px;padding-bottom:13px;margin-bottom:10px}.login-avatar{width:50px;height:50px}.login-panel form{gap:8px}.login-field{height:35px}.login-submit{height:35px}.login-divider{margin:10px 0 7px}.create-account{margin-top:9px}.login-security{font-size:8px}}
 @media(min-width:600px){.splash-screen{min-height:720px}.splash-heading h1{font-size:54px}.splash-scene{max-width:460px}.store-scene{height:330px}.login-screen{padding-top:55px}.login-brand{margin-bottom:34px}.login-panel{padding:54px 28px 22px}.login-field{height:46px}.login-field input{font-size:13px}.login-panel form{gap:14px}.login-options{font-size:10px}.login-submit{height:46px;font-size:14px}.login-divider{font-size:10px}.create-account{font-size:10px}.login-security p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+.login-avatar img{width:29px;height:29px;filter:brightness(0) invert(1)}
+.field-icon{width:15px;height:15px;object-fit:contain;flex:0 0 15px}
+.password-toggle{display:grid;place-items:center}
+.password-toggle img{width:16px;height:16px;display:block}
+.security-shield{width:22px;height:22px;object-fit:contain;filter:brightness(0) invert(1)}
