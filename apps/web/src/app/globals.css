@@ -1,29 +1,21 @@
-import Link from "next/link";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-export default function HomePage() {
-  return (
-    <main className="welcome">
-      <div className="welcome__glow welcome__glow--one" aria-hidden="true" />
-      <div className="welcome__glow welcome__glow--two" aria-hidden="true" />
-      <section className="welcome__content" aria-labelledby="brand">
-        <div className="brand-mark" aria-hidden="true">B</div>
-        <p className="eyebrow">GESTION COMMERCIALE</p>
-        <h1 id="brand">BOUTIK<span>ä</span></h1>
-        <p className="welcome__lead">
-          Votre activité, vos ventes et votre stock réunis dans un seul espace.
-        </p>
-        <Link className="primary-link" href="/connexion">
-          Accéder à mon espace <span aria-hidden="true">→</span>
-        </Link>
-        <p className="welcome__foot">Simple. Clair. Maîtrisé.</p>
-      </section>
-      <footer className="welcome__footer">© {new Date().getFullYear()} BOUTIKä</footer>
-    </main>
-  );
+:root {
+  color-scheme: light;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background: #10004f;
+  color: #160b49;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
+body { min-height: 100svh; }
+button, input { font: inherit; }
 
-/* Écrans de référence : splash et connexion — composition mobile plein écran. */
 .reference-splash,
 .reference-login {
   position: relative;
@@ -33,47 +25,63 @@ export default function HomePage() {
   overflow: hidden;
   background: #10004f;
 }
+
 .reference-splash {
   display: grid;
   place-items: center;
+  height: 100svh;
 }
+
 .reference-splash__art {
   display: block;
   width: 100%;
-  height: 100svh;
+  height: 100%;
   object-fit: fill;
   object-position: center;
 }
+
 .reference-splash__sr {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+  border: 0;
 }
+
 .reference-login {
   display: flex;
   justify-content: center;
-  align-items: stretch;
+  align-items: center;
+  min-height: 100svh;
   background: #10004f;
 }
+
 .reference-login__frame {
   position: relative;
-  width: min(100vw, calc(100svh * 832 / 1798));
-  height: 100svh;
+  width: min(100vw, calc(100svh * 852 / 1846));
+  height: min(100svh, calc(100vw * 1846 / 852));
+  aspect-ratio: 852 / 1846;
   overflow: hidden;
+  flex: 0 0 auto;
 }
+
 .reference-login__art {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: fill;
 }
+
 .reference-login__form {
   position: absolute;
   inset: 0;
+  margin: 0;
 }
+
 .reference-login__username,
 .reference-login__password {
   position: absolute;
@@ -87,9 +95,11 @@ export default function HomePage() {
   color: #28116f;
   background: transparent;
   box-shadow: none;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: clamp(13px, 3.65vw, 18px);
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  font-size: clamp(13px, 3.7vw, 25px);
+  font-weight: 500;
 }
+
 .reference-login__username { top: 50.15%; }
 .reference-login__password { top: 56.62%; }
 .reference-login__username:focus,
@@ -97,6 +107,7 @@ export default function HomePage() {
   outline: 2px solid rgba(92, 24, 230, .45);
   outline-offset: -3px;
 }
+
 .reference-login__password-toggle {
   position: absolute;
   top: 57.15%;
@@ -104,9 +115,11 @@ export default function HomePage() {
   width: 8.5%;
   height: 3.8%;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   cursor: pointer;
 }
+
 .reference-login__remember {
   position: absolute;
   top: 63.65%;
@@ -117,6 +130,7 @@ export default function HomePage() {
   accent-color: #5d13dc;
   cursor: pointer;
 }
+
 .reference-login__submit {
   position: absolute;
   top: 67.75%;
@@ -128,6 +142,7 @@ export default function HomePage() {
   background: transparent;
   cursor: pointer;
 }
+
 .reference-login__submit:focus-visible,
 .reference-login__password-toggle:focus-visible,
 .reference-login__forgot:focus-visible,
@@ -135,6 +150,7 @@ export default function HomePage() {
   outline: 3px solid #ff9d00;
   outline-offset: 2px;
 }
+
 .reference-login__forgot {
   position: absolute;
   top: 63.1%;
@@ -142,6 +158,7 @@ export default function HomePage() {
   width: 28%;
   height: 3.5%;
 }
+
 .reference-login__create {
   position: absolute;
   top: 90.15%;
@@ -149,6 +166,7 @@ export default function HomePage() {
   width: 31%;
   height: 3.5%;
 }
+
 @media (min-aspect-ratio: 1/1) {
   .reference-splash__art {
     width: auto;
@@ -157,6 +175,12 @@ export default function HomePage() {
     object-fit: contain;
   }
 }
+
+@media (max-width: 420px) {
+  .reference-login__username,
+  .reference-login__password { font-size: clamp(12px, 3.7vw, 16px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reference-splash__art { scroll-behavior: auto; }
 }
