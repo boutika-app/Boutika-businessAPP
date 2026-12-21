@@ -164,3 +164,7 @@ a{color:inherit}
  .login-screen{padding-left:10px;padding-right:10px}
  .login-screen .login-panel{padding-left:14px;padding-right:14px}
 }
+
+.login-screen .social-buttons button{display:grid;place-items:center}
+.login-screen .social-buttons button img{width:25px;height:25px;object-fit:contain}
+.login-screen .security-store-icon{margin-left:auto;width:58px;height:58px;object-fit:contain;opacity:.48;filter:invert(30%) sepia(80%) saturate(1600%) hue-rotate(235deg)}
