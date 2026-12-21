@@ -30,18 +30,18 @@ export default function SignInPage() {
       </header>
 
       <section className="login-panel">
-        <div className="login-avatar"><span className="avatar-head" /><span className="avatar-body" /></div>
+        <div className="login-avatar"><img src="/icons/user-round.svg" alt="" /></div>
         <h2>Connexion</h2>
         <p className="login-subtitle">Accédez à votre espace sécurisé</p>
         <form onSubmit={handleSubmit}>
           <label className="login-field">
-            <span className="field-icon">♟</span>
+            <img className="field-icon" src="/icons/user-round.svg" alt="" />
             <input value={identifier} onChange={event => setIdentifier(event.target.value)} name="identifier" type="text" placeholder="Nom d’utilisateur ou Email" autoComplete="username" required />
           </label>
           <label className="login-field">
-            <span className="field-icon">♙</span>
+            <img className="field-icon" src="/icons/lock-keyhole.svg" alt="" />
             <input value={password} onChange={event => setPassword(event.target.value)} name="password" type={showPassword ? "text" : "password"} placeholder="Mot de passe" autoComplete="current-password" required />
-            <button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>{showPassword ? "◉" : "◎"}</button>
+            <button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}><img src={showPassword ? "/icons/eye-off.svg" : "/icons/eye.svg"} alt="" /></button>
           </label>
           <div className="login-options">
             <label className="remember-label"><input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} /><span>Se souvenir de moi</span></label>
@@ -60,7 +60,7 @@ export default function SignInPage() {
       </section>
 
       <footer className="login-security">
-        <span className="security-shield">♙</span>
+        <img className="security-shield" src="/icons/shield-check.svg" alt="" />
         <p>Vos données sont en sécurité<small>Une gestion fiable et sécurisée</small></p>
         <span className="security-store">▤</span>
       </footer>
