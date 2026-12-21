@@ -4,13 +4,18 @@ Dernière mise à jour : 2026-12-21
 
 ## État du dépôt
 - [x] Dépôt principal audité : boutika-app/Boutika-businessAPP.
-- [x] Les 16 maquettes PNG originales sont présentes dans images/mockups/.
+- [x] Les 16 maquettes PNG originales sont présentes dans images/mockups/ (16 fichiers vérifiés dans l'arbre Git).
 - [x] Le dépôt source boutika-app/Boutika-max est conservé intact.
-- [x] Architecture initiale et socle du projet créés.
+- [x] Socle Next.js + React + TypeScript créé.
+- [x] Architecture modulaire documentée.
+- [x] Schéma initial PostgreSQL/Prisma : organisations, utilisateurs, rôles, permissions, sessions et audit.
+- [x] Environnement PostgreSQL local via Docker Compose.
+- [x] Première page d'accueil et route de connexion préparées.
+- [x] Endpoint de santé API et test automatisé écrits.
+- [ ] Installation des dépendances et exécution effective des tests/build.
 - [ ] Analyse visuelle détaillée des 16 maquettes, écran par écran.
-- [ ] Authentification réelle et gestion des sessions.
-- [ ] Première tranche fonctionnelle : splash, connexion et tableau de bord.
-- [ ] Base PostgreSQL, migrations et tests automatisés.
+- [ ] Authentification réelle, sessions sécurisées et permissions serveur.
+- [ ] Première tranche complète : démarrage, connexion et tableau de bord.
 
 ## Périmètre fonctionnel obligatoire
 1. Splash / démarrage
@@ -44,4 +49,4 @@ Dernière mise à jour : 2026-12-21
 Monolithe modulaire TypeScript : Next.js (interface et API HTTP), PostgreSQL, Prisma. Les couches présentation, application, domaine et infrastructure restent séparées. Cette base réduit la complexité opérationnelle initiale tout en permettant d'extraire des services si la charge l'exige.
 
 ## Prochaine étape
-Analyser les 16 maquettes pour établir les spécifications écran par écran, puis implémenter le flux de démarrage et d'authentification avec persistance réelle, validation et tests.
+Analyser les 16 maquettes pour établir les spécifications écran par écran, puis finaliser le flux d'authentification avec hachage Argon2id, sessions HttpOnly, validation, limitation de débit et tests d'intégration.
