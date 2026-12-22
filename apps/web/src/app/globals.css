@@ -1020,3 +1020,58 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media (min-width:700px) {
   .company-logo-slot { width:190px; height:112px; }
 }
+
+
+/* Correctif séquence DTECH : logo d'abord, puis intitulé sans retirer le logo. */
+.dtech-intro {
+  background-image:
+    linear-gradient(180deg, rgba(8, 42, 105, .42), rgba(5, 28, 82, .50)),
+    url("/assets/branding/bck_mobile.png") !important;
+}
+.dtech-intro__identity {
+  transform: translateY(-3vh) !important;
+  gap: clamp(12px, 2.2vh, 20px) !important;
+}
+.dtech-intro__logo-stage {
+  width: min(46vw, 198px) !important;
+}
+.dtech-intro__logo {
+  animation: dtechLogoIn .65s cubic-bezier(.18,.78,.22,1) both !important;
+}
+.dtech-intro__caption {
+  color: #fff !important;
+  font-size: clamp(21px, 6.1vw, 31px) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  letter-spacing: .045em !important;
+  text-align: center !important;
+  text-shadow: 0 3px 16px rgba(0,0,0,.72), 0 0 22px rgba(71,151,255,.34) !important;
+  animation: dtechCaptionIn .55s 2s cubic-bezier(.18,.78,.22,1) both !important;
+}
+@media (min-width:700px) {
+  .dtech-intro {
+    background-image:
+      linear-gradient(90deg, rgba(8, 42, 105, .42), rgba(5, 28, 82, .50)),
+      url("/assets/branding/bck_desk.png") !important;
+  }
+  .dtech-intro__logo-stage { width: min(22vw, 220px) !important; }
+  .dtech-intro__caption { font-size: clamp(27px, 3vw, 38px) !important; }
+}
+
+/* La connexion reprend exactement les fonds responsive du splash BOUTIKä. */
+.login-screen {
+  background-color: #080511 !important;
+  background-image:
+    linear-gradient(180deg, rgba(8,4,18,.18), rgba(8,4,18,.38)),
+    url("/assets/branding/bck_mobile.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+@media (min-width:700px) {
+  .login-screen {
+    background-image:
+      linear-gradient(90deg, rgba(8,4,18,.18), rgba(8,4,18,.34)),
+      url("/assets/branding/bck_desk.png") !important;
+  }
+}
