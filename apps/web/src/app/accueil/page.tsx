@@ -28,8 +28,8 @@ export default function HomePage() {
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
-    const module = new URLSearchParams(window.location.search).get("module");
-    if (module) setModuleMessage("Le module " + module + " sera présenté dans un prochain jalon de développement.");
+    const moduleName = new URLSearchParams(window.location.search).get("module");
+    if (moduleName) setModuleMessage("Le module " + moduleName + " sera présenté dans un prochain jalon de développement.");
     return () => {
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
