@@ -956,3 +956,67 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   z-index:1 !important;
   filter:drop-shadow(0 11px 10px rgba(0,0,0,.55)) drop-shadow(0 24px 18px rgba(0,0,0,.34)) !important;
 }
+
+
+/* Correctifs demandés : logo DTECH plus compact et remonté, connexion sans réseaux sociaux. */
+.dtech-intro__identity {
+  gap: clamp(10px, 2vh, 18px) !important;
+  transform: translateY(-2.5vh);
+}
+.dtech-intro__logo-stage {
+  width: min(48vw, 205px) !important;
+}
+.dtech-intro__logo {
+  width: 100% !important;
+  max-height: min(25vh, 190px) !important;
+  object-fit: contain !important;
+}
+.dtech-intro__caption {
+  margin-top: 0 !important;
+  font-size: clamp(13px, 3.4vw, 17px) !important;
+  letter-spacing: .16em !important;
+}
+@media (min-width:700px) {
+  .dtech-intro__logo-stage { width: min(22vw, 235px) !important; }
+}
+.startup-screen--boutika .boutika-splash-logo {
+  animation: boutikaBrandEnter 2s cubic-bezier(.18,.78,.22,1) both !important;
+}
+.startup-screen--boutika .boutika-cart-image {
+  animation: boutikaCartFromRight 3s 2s cubic-bezier(.16,.82,.22,1) both !important;
+}
+.startup-screen--boutika .boutika-loading-track span {
+  animation: boutikaLoad 5s linear forwards !important;
+}
+
+/* Connexion : emplacement du logo de l'entreprise, sans authentification sociale. */
+.login-brand { width:min(100%,360px) !important; }
+.company-logo-slot {
+  width:min(48vw,170px);
+  height:clamp(86px,15vh,116px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+  border:1px dashed rgba(255,255,255,.58);
+  border-radius:18px;
+  background:rgba(255,255,255,.08);
+  color:rgba(255,255,255,.78);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-align:center;
+  text-shadow:0 2px 8px #0008;
+}
+.login-screen .login-panel { padding-top:30px !important; }
+.login-screen .login-panel h2 { margin-top:0 !important; }
+.login-screen .login-divider,
+.login-screen .social-buttons,
+.login-screen .create-account { display:none !important; }
+.login-screen .login-options { display:none !important; }
+.login-screen .login-panel form { gap:14px !important; }
+.login-screen .login-field { height:50px !important; min-height:50px !important; }
+.login-screen .login-submit { height:50px !important; min-height:50px !important; }
+@media (min-width:700px) {
+  .company-logo-slot { width:190px; height:112px; }
+}
