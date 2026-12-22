@@ -1,12 +1,6 @@
-export default function CreatorPage() {
-  return (
-    <main className="offline-screen">
-      <section className="offline-card">
-        <p className="offline-eyebrow">DSQUARE TECHNOLOGIES · ESPACE CRÉATEUR</p>
-        <h1>Accès créateur protégé</h1>
-        <p>Le raccourci de sept clics ouvre uniquement cette porte. Il ne constitue pas une authentification et ne donne aucun privilège. L’accès sera accordé après mise en place de l’authentification serveur du créateur.</p>
-        <p>La protection de cet espace doit être configurée avec un secret serveur dédié avant son activation.</p>
-      </section>
-    </main>
-  );
-}
+"use client";
+import{useState}from"react";
+export default function CreatorPage(){const[secret,setSecret]=useState(""),[authenticated,setAuthenticated]=useState(false),[duration,setDuration]=useState("24h"),[key,setKey]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+async function login(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);try{const r=await fetch("/api/creator/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret})});const d=await r.json();if(!r.ok){setError(d.error||"Accès refusé.");return}setAuthenticated(true)}catch{setError("Serveur inaccessible.")}finally{setBusy(false)}}
+async function issue(e:React.FormEvent){e.preventDefault();setError("");setKey("");setBusy(true);try{const r=await fetch("/api/creator/licenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({duration})});const d=await r.json();if(!r.ok){setError(d.error||"Émission impossible.");return}setKey(d.licenseKey)}catch{setError("Serveur inaccessible.")}finally{setBusy(false)}}
+return <main className="onboarding-screen"><div className="onboarding-violet-wash" aria-hidden="true"/><section className="onboarding-card creator-card"><p className="onboarding-eyebrow">DSQUARE TECHNOLOGIES · ESPACE CRÉATEUR</p><h1>Gestion des licences</h1><p className="onboarding-subtitle">Accès protégé par authentification serveur.</p>{!authenticated?<form className="onboarding-form" onSubmit={login}><label className="onboarding-label" htmlFor="creator-secret">Secret créateur</label><input id="creator-secret" className="onboarding-input" type="password" value={secret} onChange={e=>setSecret(e.target.value)} autoComplete="current-password" required/>{error&&<p className="onboarding-error" role="alert">{error}</p>}<button className="onboarding-primary" disabled={busy}>{busy?"Vérification…":"Ouvrir l’espace créateur"}</button></form>:<form className="onboarding-form" onSubmit={issue}><label className="onboarding-label" htmlFor="duration">Durée de la licence</label><select id="duration" className="onboarding-input" value={duration} onChange={e=>setDuration(e.target.value)}><option value="24h">24 heures</option><option value="48h">48 heures</option><option value="1y">1 an</option><option value="5y">5 ans</option><option value="indefinite">Indéterminée</option></select>{error&&<p className="onboarding-error" role="alert">{error}</p>}<button className="onboarding-primary" disabled={busy}>{busy?"Émission…":"Générer une licence"}</button>{key&&<div className="creator-key-result"><strong>Nouvelle clé — à conserver</strong><code>{key}</code><button type="button" className="onboarding-primary" onClick={()=>navigator.clipboard.writeText(key)}>Copier la clé</button><small>Cette clé n’est affichée qu’une seule fois.</small></div>}</form>}</section></main>}
