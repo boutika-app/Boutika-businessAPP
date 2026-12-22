@@ -11,10 +11,10 @@ export default function SplashPage() {
 
   useEffect(() => {
     if (stage === "dtech") {
-      const timer = window.setTimeout(() => setStage("boutika"), 2800);
+      const timer = window.setTimeout(() => setStage("boutika"), 3800);
       return () => window.clearTimeout(timer);
     }
-    const timer = window.setTimeout(() => router.replace("/connexion"), 4800);
+    const timer = window.setTimeout(() => router.replace("/connexion"), 6500);
     return () => window.clearTimeout(timer);
   }, [stage, router]);
 
