@@ -22,7 +22,7 @@ export default function SignInPage() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("Le service d'authentification sécurisé sera activé avant l'ouverture commerciale. Utilisez l'aperçu pour examiner l'interface.");
+    setMessage("Le service d’authentification sécurisé sera activé avant l’ouverture commerciale. Utilisez l’aperçu pour examiner l’interface.");
   }
 
   return (
@@ -53,7 +53,7 @@ export default function SignInPage() {
         </form>
         <div className="login-preview">
           <span>APERÇU DE CONCEPTION</span>
-          <p>Parcourez le tableau de bord et l'espace d'administration en mode présentation.</p>
+          <p>Parcourez le tableau de bord et l’espace d’administration en mode présentation.</p>
           <Link href="/accueil?mode=preview">Ouvrir l'aperçu de l'espace <b>→</b></Link>
         </div>
       </section>
