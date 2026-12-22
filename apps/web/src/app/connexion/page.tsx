@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { CreatorAccessTrigger } from "@/components/creator-access-trigger";
+import { CreatorAccessTrigger } from "../../components/creator-access-trigger";
 
 export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
