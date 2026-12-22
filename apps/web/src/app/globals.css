@@ -713,3 +713,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 .dtech-intro__signature,.startup-screen--boutika .boutika-splash-footer p,.login-security .login-signature{white-space:pre-wrap}
+
+/* The generated retail backdrops are reserved for the two splash screens and dashboard; sign-in keeps its own restrained dark surface. */
+.login-screen{background-color:#100a1d;background-image:radial-gradient(ellipse at 50% 0%,#3b245a 0%,transparent 48%),linear-gradient(145deg,#1b1230 0%,#100d20 62%,#080711 100%);background-position:center;background-size:cover;background-repeat:no-repeat}
