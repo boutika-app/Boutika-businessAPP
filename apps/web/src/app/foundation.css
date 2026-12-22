@@ -75,3 +75,6 @@
 .login-security .login-signature{margin:0}
 .login-copyright{margin:0;font-size:9px;opacity:.85}
 @media(max-width:600px){.login-preview{margin-top:13px}.login-panel{margin-top:25px}.login-security{margin-top:12px}}
+
+.company-logo-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 5px 14px #0005)}
+.company-logo-slot span{overflow-wrap:anywhere}
