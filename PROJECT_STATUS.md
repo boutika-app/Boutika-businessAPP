@@ -11,10 +11,11 @@ Dernière mise à jour : 2026-12-22
 - [x] Endpoint serveur d'activation de licence avec validation en ligne, empreinte SHA-256 et mise à jour atomique empêchant les activations concurrentes.
 - [x] Interface d'activation bloquée hors connexion.
 - [x] Centre de présentation de l'infrastructure Vercel / Neon / GitHub.
+- [x] Configuration de référence des quatre connexions (Vercel, Neon, GitHub, domaine) enregistrée dans InfrastructureConfig sans secrets.
 - [x] Parcours de configuration et connexion, tableau de bord responsive et accès à l'administration.
 - [x] Raccourci DTECH à sept clics sur le pied de page de l'écran de configuration et de connexion.
-- [ ] Générer et appliquer une migration Prisma contrôlée sur Neon ; aucune table métier nouvelle n'est encore déclarée déployée.
-- [ ] Créer et sécuriser le flux d'émission des clés de licence.
+- [x] Générer et appliquer la migration initiale sur Neon : 22 tables, index, contraintes relationnelles et historique Prisma vérifié.
+- [ ] Créer et sécuriser le flux d'émission des clés de licence (aucune clé de test n'est créée sur la base de production).
 - [ ] Persister la création d'entreprise et d'administrateur en base ; le formulaire actuel d'onboarding conserve encore des données côté navigateur.
 - [ ] Authentification réelle, sessions HttpOnly, contrôle des rôles et protection des routes.
 - [ ] Connecter la file IndexedDB au moteur et aux API de synchronisation.
