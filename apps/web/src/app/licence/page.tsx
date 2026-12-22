@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { OnboardingShell } from "@/components/onboarding-shell";
+import { OnboardingShell } from "../../components/onboarding-shell";
 
 function getDeviceKey() {
   const existing = window.localStorage.getItem("boutika_device_key");
