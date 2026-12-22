@@ -64,7 +64,7 @@ export default function SplashPage() {
       const displayDuration = stage === "dtech" ? 4000 : 5000;
       timer = window.setTimeout(() => {
         if (stage === "dtech") setStage("boutika");
-        else router.replace("/connexion");
+        else router.replace(window.localStorage.getItem("boutika_setup_complete") === "true" ? "/connexion" : "/licence");
       }, displayDuration);
     });
 
