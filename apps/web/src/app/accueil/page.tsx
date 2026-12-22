@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";\nimport { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const tiles=[["▦","Tableau de bord","Vue d’ensemble de votre activité"],["▤","Produits","Catalogue et articles"],["▥","Stocks","Entrées, sorties et inventaire"],["▣","Ventes / Caisse","Encaissements et ventes"],["▧","Achats","Approvisionnements fournisseurs"],["▨","Facturation","Factures et règlements"],["◷","Rapports","Analyse de vos performances"],["⚙","Paramètres","Entreprise et utilisateurs"]];
 export default function HomePage(){
