@@ -553,3 +553,161 @@ a{color:inherit}
  .login-brand{margin-bottom:0!important}
  .login-panel{padding-left:14px!important;padding-right:14px!important}
 }
+
+
+/* BOUTIKä responsive splash and sign-in refresh — static backgrounds, animated foreground only. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.dtech-intro,
+.startup-screen--boutika,
+.login-screen{
+  width:100%;max-width:100vw;min-width:0;height:100svh;height:100dvh;min-height:0;
+  overflow:hidden;isolation:isolate;
+}
+.dtech-intro{
+  display:grid;place-items:center;padding:clamp(22px,5vh,52px) 20px;
+  background-color:#090512;
+  background-image:linear-gradient(180deg,rgba(7,4,18,.55),rgba(7,4,18,.72)),url("/assets/branding/bck_mobile.png");
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+}
+.dtech-intro:before,.dtech-intro:after{content:none!important;animation:none!important}
+.dtech-intro__grid,.dtech-intro__ambient,.dtech-intro__orbit,.dtech-intro__particles,
+.dtech-intro__footline,.dtech-intro__halo{display:none!important}
+.dtech-intro__identity{
+  position:relative;z-index:1;width:min(88vw,440px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:clamp(13px,2.8vh,24px);text-align:center;
+}
+.dtech-intro__logo-stage{width:min(64vw,270px);height:auto;aspect-ratio:1;display:grid;place-items:center;animation:dtechLogoEnter 1.15s cubic-bezier(.2,.8,.2,1) both}
+.dtech-intro__logo-stage:before,.dtech-intro__logo-stage:after{content:none!important;animation:none!important}
+.dtech-intro__logo{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 28px #000b);animation:dtechLogoFloat 3.2s ease-in-out 1.1s infinite}
+.dtech-intro__caption{margin:0;color:#fff;font-size:clamp(12px,3.4vw,17px);font-weight:700;letter-spacing:.2em;text-shadow:0 3px 16px #000;animation:dtechTextEnter .9s ease .45s both}
+.dtech-intro__signature{margin:0;max-width:90%;font-size:clamp(8px,2.1vw,10px);letter-spacing:.025em;color:#e8e0f1;text-shadow:0 2px 10px #000;animation:dtechTextEnter .9s ease .85s both}
+@keyframes dtechLogoEnter{from{opacity:0;transform:translateY(22px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dtechLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes dtechTextEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.startup-screen--boutika{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:stretch;
+  padding:clamp(20px,4.5svh,42px) clamp(14px,4vw,28px) max(14px,env(safe-area-inset-bottom));
+  background-color:#080511;
+  background-image:linear-gradient(180deg,rgba(7,4,17,.52),rgba(7,4,17,.7)),url("/assets/branding/bck_mobile.png");
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+}
+.startup-screen--boutika:before,.startup-screen--boutika:after{content:none!important;display:none!important}
+.startup-screen--boutika .boutika-splash-heading{
+  position:relative;z-index:2;width:min(92%,460px);margin:0 auto;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:clamp(8px,1.7vh,14px);text-align:center;
+}
+.startup-screen--boutika .boutika-splash-logo{display:block;width:min(60vw,230px);height:clamp(90px,19svh,150px);animation:boutikaBrandEnter .9s cubic-bezier(.2,.8,.2,1) both}
+.startup-screen--boutika .boutika-splash-logo img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 20px #000b)}
+.startup-screen--boutika .boutika-splash-heading p{
+  margin:0;color:#fff;font-size:clamp(12px,3.2vw,15px);font-weight:600;line-height:1.35;
+  text-shadow:0 2px 12px #000;animation:dtechTextEnter .8s ease .35s both;
+}
+.startup-screen--boutika .boutika-splash-art{
+  position:relative;width:100%;max-width:600px;height:100%;min-height:0;margin:0 auto;
+  overflow:hidden;isolation:isolate;
+}
+.startup-screen--boutika .boutika-glow,
+.startup-screen--boutika .boutika-store-image,
+.startup-screen--boutika .boutika-spark{display:none!important}
+.startup-screen--boutika .boutika-cart-image{
+  position:absolute;display:block!important;visibility:visible!important;opacity:0;
+  width:min(70%,330px);height:min(54%,300px);max-width:100%;max-height:100%;
+  right:2%;left:auto;top:auto;bottom:5%;object-fit:contain;object-position:center;
+  filter:drop-shadow(0 15px 22px #000d);
+  animation:boutikaCartFromRight 1.15s cubic-bezier(.16,.82,.22,1) .25s forwards,boutikaCartFloat 3.6s ease-in-out 1.45s infinite;
+}
+.startup-screen--boutika .boutika-splash-footer{
+  position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:7px;padding-top:8px;text-align:center;
+}
+.startup-screen--boutika .boutika-splash-footer p{margin:0;max-width:100%;color:#fff;font-size:clamp(8px,2.25vw,10px);line-height:1.35;text-shadow:0 2px 8px #000}
+.startup-screen--boutika .boutika-splash-footer small{color:#e4d9ed;font-size:9px;text-shadow:0 2px 8px #000}
+.startup-screen--boutika .boutika-loading-ring{width:19px;height:19px;border:2px solid #ffffff45;border-top-color:#f2c27c;border-radius:50%;animation:boutikaSpin 1s linear infinite}
+.startup-screen--boutika .boutika-loading-track{width:min(58%,230px);height:3px;margin-top:1px;border-radius:99px;background:#ffffff42;overflow:hidden}
+.startup-screen--boutika .boutika-loading-track span{display:block;width:0;height:100%;background:#e9bd7b;animation:boutikaLoad 4.8s linear forwards}
+@keyframes boutikaBrandEnter{from{opacity:0;transform:translateY(-12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes boutikaCartFromRight{from{opacity:0;transform:translateX(115%) scale(.86)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes boutikaCartFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+.login-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(9px,2vh,18px);
+  padding:max(18px,calc(env(safe-area-inset-top) + 12px)) 13px max(12px,env(safe-area-inset-bottom));
+  background-color:#080511;
+  background-image:linear-gradient(180deg,rgba(7,4,17,.62),rgba(7,4,17,.78)),url("/assets/branding/bck_mobile.png");
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+}
+.login-screen:before,.login-screen:after{content:none!important;display:none!important}
+.login-brand{
+  width:min(100%,360px);margin:0 auto!important;padding:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;text-align:center;flex:0 0 auto;
+}
+.login-brand-logo{display:block;width:min(47vw,155px);height:clamp(66px,13svh,100px)}
+.login-brand-logo img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 14px #000b)}
+.login-brand>p{margin:0;color:#fff;font-size:clamp(9px,2.7vw,11px);text-shadow:0 2px 8px #000}
+.login-panel{
+  width:min(calc(100vw - 34px),350px)!important;max-width:350px;margin:0 auto!important;
+  flex:0 1 auto;padding:clamp(42px,6.5vh,55px) clamp(17px,5vw,25px) clamp(19px,3.2vh,27px)!important;
+  border-radius:23px!important;
+  background:linear-gradient(150deg,rgba(255,253,250,.97),rgba(236,228,245,.96))!important;
+  box-shadow:0 22px 54px #000a,inset 0 1px 0 #fff!important;
+}
+.login-panel h2{margin-top:0}
+.login-panel form{gap:10px!important}
+.login-field{height:44px!important}
+.login-submit{height:44px!important}
+.login-divider{margin:13px 0 10px!important}
+.social-buttons button{height:34px!important}
+.create-account{margin-top:12px!important}
+.login-security{
+  width:min(100%,350px);margin:0 auto!important;padding:0 2px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;text-align:center;flex:0 0 auto;
+}
+.login-security .login-signature{margin:0;color:#fff;font-size:clamp(8px,2.15vw,10px);line-height:1.35;text-shadow:0 2px 8px #000}
+.login-security .login-copyright{margin:0;color:#e5dbea;font-size:9px;text-shadow:0 2px 8px #000}
+@media(min-width:700px){
+ .dtech-intro{background-image:linear-gradient(90deg,rgba(7,4,18,.58),rgba(7,4,18,.72)),url("/assets/branding/bck_desk.png")}
+ .startup-screen--boutika{background-image:linear-gradient(90deg,rgba(7,4,17,.52),rgba(7,4,17,.68)),url("/assets/branding/bck_desk.png")}
+ .login-screen{background-image:linear-gradient(90deg,rgba(7,4,17,.62),rgba(7,4,17,.78)),url("/assets/branding/bck_desk.png")}
+ .dtech-intro__identity{width:min(60vw,560px)}
+ .dtech-intro__logo-stage{width:min(30vw,310px)}
+ .startup-screen--boutika{padding:clamp(22px,5vh,48px) 5vw max(16px,env(safe-area-inset-bottom))}
+ .startup-screen--boutika .boutika-splash-heading{gap:10px}
+ .startup-screen--boutika .boutika-splash-logo{width:min(35vw,310px);height:min(24svh,170px)}
+ .startup-screen--boutika .boutika-cart-image{width:min(42%,390px);height:66%;right:7%;bottom:2%}
+ .startup-screen--boutika .boutika-splash-footer{gap:8px}
+ .login-screen{padding-top:max(22px,calc(env(safe-area-inset-top) + 14px));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ .login-brand-logo{width:180px;height:100px}
+ .login-panel{width:min(88vw,380px)!important;max-width:380px;padding:50px 30px 30px!important}
+ .login-security{width:min(88vw,380px)}
+}
+@media(max-width:380px){
+ .login-screen{gap:7px;padding-left:10px;padding-right:10px}
+ .login-brand-logo{height:clamp(55px,11svh,75px)}
+ .login-panel{width:min(calc(100vw - 26px),350px)!important;padding:38px 14px 16px!important}
+ .login-panel form{gap:7px!important}
+ .login-field{height:39px!important}
+ .login-submit{height:40px!important}
+ .login-divider{margin:9px 0 7px!important}
+ .social-buttons button{height:30px!important}
+ .create-account{margin-top:8px!important}
+}
+@media(max-height:700px){
+ .login-screen{gap:6px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .login-brand-logo{height:58px}
+ .login-panel{padding-top:34px!important;padding-bottom:13px!important}
+ .login-avatar{width:42px;height:42px}
+ .login-panel form{gap:6px!important}
+ .login-field{height:36px!important}
+ .login-submit{height:37px!important}
+ .login-divider{margin:6px 0!important}
+ .social-buttons button{height:26px!important}
+ .create-account{margin-top:6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .dtech-intro__logo-stage,.dtech-intro__logo,.dtech-intro__caption,.dtech-intro__signature,
+ .startup-screen--boutika .boutika-splash-logo,.startup-screen--boutika .boutika-splash-heading p,
+ .startup-screen--boutika .boutika-cart-image,.startup-screen--boutika .boutika-loading-ring,
+ .startup-screen--boutika .boutika-loading-track span{animation:none!important;opacity:1;transform:none;width:auto}
+ .startup-screen--boutika .boutika-loading-track span{width:100%}
+}
