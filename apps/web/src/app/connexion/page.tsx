@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { CreatorAccessTrigger } from "@/components/creator-access-trigger";
 
 export default function SignInPage() {
@@ -9,6 +9,16 @@ export default function SignInPage() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [companyLogo, setCompanyLogo] = useState("");
+  const [companyName, setCompanyName] = useState("");
+
+  useEffect(() => {
+    try {
+      const company = JSON.parse(sessionStorage.getItem("boutika_company") || "{}");
+      if (typeof company.logo === "string") setCompanyLogo(company.logo);
+      if (typeof company.name === "string") setCompanyName(company.name);
+    } catch {}
+  }, []);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,7 +30,7 @@ export default function SignInPage() {
       <div className="login-shade" aria-hidden="true" />
       <header className="login-brand">
         <div className="company-logo-slot" role="img" aria-label="Logo de l'entreprise">
-          <span>LOGO DE L’ENTREPRISE</span>
+          {companyLogo ? <img src={companyLogo} alt={"Logo " + companyName} /> : <span>{companyName || "LOGO DE L’ENTREPRISE"}</span>}
         </div>
       </header>
       <section className="login-panel">
