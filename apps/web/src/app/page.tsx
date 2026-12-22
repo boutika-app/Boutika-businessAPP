@@ -5,52 +5,97 @@ import { useRouter } from "next/navigation";
 
 type Stage = "dtech" | "boutika";
 
+function loadImage(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const image = new Image();
+    const finish = () => resolve();
+    image.onload = async () => {
+      try {
+        if (typeof image.decode === "function") await image.decode();
+      } catch {
+        // The image is loaded; decoding support varies by browser.
+      }
+      finish();
+    };
+    image.onerror = finish;
+    image.src = url;
+    if (image.complete && image.naturalWidth > 0) finish();
+  });
+}
+
+async function prepareSplashAssets(urls: string[]) {
+  // Never hold the user indefinitely if a slow connection cannot fetch an asset.
+  await Promise.race([
+    Promise.all(urls.map(loadImage)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
+  ]);
+}
+
 export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
+  const [readyStage, setReadyStage] = useState<Stage | null>(null);
 
   useEffect(() => {
-    if (stage === "dtech") {
-      const timer = window.setTimeout(() => setStage("boutika"), 2800);
-      return () => window.clearTimeout(timer);
-    }
-    const timer = window.setTimeout(() => router.replace("/connexion"), 4800);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    let timer: number | undefined;
+    setReadyStage(null);
+
+    const background = window.matchMedia("(min-width: 700px)").matches
+      ? "/assets/branding/bck_desk.png"
+      : "/assets/branding/bck_mobile.png";
+
+    const assets =
+      stage === "dtech"
+        ? [background, "/assets/branding/dtech-logo.png"]
+        : [
+            background,
+            "/assets/branding/boutika_logo_vertical.png",
+            "/assets/branding/Boutika_logo_horizontal.png",
+            "/assets/3d/boutika-shopping-cart-3d(1).png",
+          ];
+
+    void prepareSplashAssets(assets).then(() => {
+      if (cancelled) return;
+      setReadyStage(stage);
+      // The display duration starts only once this screen's visual assets are ready.
+      timer = window.setTimeout(() => {
+        if (stage === "dtech") setStage("boutika");
+        else router.replace("/connexion");
+      }, 3000);
+    });
+
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, [stage, router]);
 
   if (stage === "dtech") {
     return (
-      <>
-      <link rel="preload" as="image" href="/assets/branding/bck_mobile.png" fetchPriority="high" />
-      <link rel="preload" as="image" href="/assets/branding/bck_desk.png" fetchPriority="high" />
-      <link rel="preload" as="image" href="/assets/branding/dtech-logo.png" fetchPriority="high" />
-      <link rel="preload" as="image" href="/assets/branding/boutika_logo_vertical.png" />
-      <link rel="preload" as="image" href="/assets/branding/Boutika_logo_horizontal.png" />
-      <link rel="preload" as="image" href="/assets/3d/boutika-shopping-cart-3d(1).png" />
-      <main className="dtech-intro" aria-label="DTECH, une technologie DSQUARE">
+      <main className={`dtech-intro ${readyStage === "dtech" ? "splash-assets-ready" : ""}`} aria-label="DTECH, une technologie DSQUARE">
         <section className="dtech-intro__identity">
           <div className="dtech-intro__logo-stage">
-            <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" />
+            <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" fetchPriority="high" decoding="async" />
           </div>
           <p className="dtech-intro__caption">A DSQUARE TECHNOLOGY</p>
           <p className="dtech-intro__signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p>
         </section>
       </main>
-      </>
     );
   }
 
   return (
-    <main className="startup-screen startup-screen--boutika" aria-label="Démarrage de BOUTIKä">
+    <main className={`startup-screen startup-screen--boutika ${readyStage === "boutika" ? "splash-assets-ready" : ""}`} aria-label="Démarrage de BOUTIKä">
       <header className="boutika-splash-heading">
         <picture className="boutika-splash-logo">
           <source media="(min-width: 700px)" srcSet="/assets/branding/Boutika_logo_horizontal.png" />
-          <img src="/assets/branding/boutika_logo_vertical.png" alt="BOUTIKä" />
+          <img src="/assets/branding/boutika_logo_vertical.png" alt="BOUTIKä" fetchPriority="high" decoding="async" />
         </picture>
         <p>Gérez votre boutique<br />en toute simplicité</p>
       </header>
       <section className="boutika-splash-art" aria-label="Animation du chariot BOUTIKä">
-        <img className="boutika-cart-image" src="/assets/3d/boutika-shopping-cart-3d(1).png" alt="Chariot de courses BOUTIKä" />
+        <img className="boutika-cart-image" src="/assets/3d/boutika-shopping-cart-3d(1).png" alt="Chariot de courses BOUTIKä" fetchPriority="high" decoding="async" />
       </section>
       <footer className="boutika-splash-footer">
         <div className="boutika-loading-ring" aria-hidden="true" />
