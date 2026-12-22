@@ -75,7 +75,7 @@ export default function LicencePage() {
         </div>
         <label className="onboarding-label" htmlFor="license">Clé de licence</label>
         <input id="license" className="onboarding-input" value={license} onChange={event => setLicense(event.target.value)} placeholder="Ex. BTA-XXXX-XXXX-XXXX" autoComplete="off" required />
-        <p className="onboarding-hint">L'activation initiale exige une connexion Internet et une validation du serveur de licences. Le mode hors connexion sera disponible après activation.</p>
+        <p className="onboarding-hint">L’activation initiale exige une connexion Internet et une validation du serveur de licences. Le mode hors connexion sera disponible après activation.</p>
         <p className={online ? "license-network license-network--online" : "license-network license-network--offline"}><span />{online ? "Connexion Internet détectée" : "Aucune connexion Internet — activation bloquée"}</p>
         {error && <p className="onboarding-error" role="alert">{error}</p>}
         <button className="onboarding-primary" type="submit" disabled={busy || !online}>{busy ? "Vérification en cours…" : "Vérifier et activer"} <span>→</span></button>
