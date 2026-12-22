@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./foundation.css";
-import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { ServiceWorkerRegister } from "../components/service-worker-register";
 
 export const metadata: Metadata = {
   title: "BOUTIKä — Gestion commerciale",
