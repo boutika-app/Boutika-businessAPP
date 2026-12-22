@@ -81,7 +81,7 @@ export default function SplashPage() {
           <div className="dtech-intro__logo-stage">
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" fetchPriority="high" decoding="async" />
           </div>
-          <p className="dtech-intro__caption">A DSQUARE TECHNOLOGY</p>
+          <p className="dtech-intro__caption">A DTECH Technology</p>
           <p className="dtech-intro__signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p>
         </section>
       </main>
