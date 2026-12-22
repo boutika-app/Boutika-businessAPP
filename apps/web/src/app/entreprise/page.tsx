@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { OnboardingShell } from "@/components/onboarding-shell";
+import { OnboardingShell } from "../../components/onboarding-shell";
 
 export default function CompanyPage(){
  const router=useRouter();const inputRef=useRef<HTMLInputElement>(null);
