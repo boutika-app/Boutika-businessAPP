@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CreatorAccessTrigger } from "@/components/creator-access-trigger";
+import { CreatorAccessTrigger } from "./creator-access-trigger";
 
 export function OnboardingShell({step,title,subtitle,children}:{step:number;title:string;subtitle:string;children:ReactNode}) {
   const steps=["Licence","Entreprise","Administrateur"];
