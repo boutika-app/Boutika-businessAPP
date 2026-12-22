@@ -1,11 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { OnboardingShell } from "@/components/onboarding-shell";
 
 export default function CompanyPage(){
  const router=useRouter();const inputRef=useRef<HTMLInputElement>(null);
+ useEffect(() => {
+  if (window.localStorage.getItem("boutika_license_activated") !== "true") router.replace("/licence");
+ }, [router]);
+
  const [name,setName]=useState("");const [sector,setSector]=useState("");const [phone,setPhone]=useState("");const [address,setAddress]=useState("");const [logo,setLogo]=useState("");
  function choose(file?:File){if(!file)return;if(!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>setLogo(String(reader.result||""));reader.readAsDataURL(file);}
  function next(e:React.FormEvent){e.preventDefault();sessionStorage.setItem("boutika_company",JSON.stringify({name,sector,phone,address,logo}));router.push("/administrateur");}
