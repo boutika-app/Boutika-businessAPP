@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { OnboardingShell } from "@/components/onboarding-shell";
+import { OnboardingShell } from "../../components/onboarding-shell";
 
 export default function AdminPage(){
  const router=useRouter();const [fullName,setFullName]=useState("");const [username,setUsername]=useState("");const [password,setPassword]=useState("");const [confirm,setConfirm]=useState("");const [error,setError]=useState("");
