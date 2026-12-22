@@ -57,7 +57,7 @@ export default function SignInPage() {
       </section>
 
       <footer className="login-security">
-        <p className="login-signature">Built with DSQUARE Technologies _ DTECH&nbsp; by Musagara Daniel</p>
+        <p className="login-signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p>
         <p className="login-copyright">Copyright © 2027</p>
       </footer>
     </main>
