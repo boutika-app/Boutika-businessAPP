@@ -1062,7 +1062,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .login-screen {
   background-color: #080511 !important;
   background-image:
-    linear-gradient(180deg, rgba(8,4,18,.18), rgba(8,4,18,.38)),
+    linear-gradient(180deg, rgba(8,4,18,.12), rgba(8,4,18,.26)),
     url("/assets/branding/bck_mobile.png") !important;
   background-position: center center !important;
   background-size: cover !important;
@@ -1071,7 +1071,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media (min-width:700px) {
   .login-screen {
     background-image:
-      linear-gradient(90deg, rgba(8,4,18,.18), rgba(8,4,18,.34)),
+      linear-gradient(90deg, rgba(8,4,18,.12), rgba(8,4,18,.26)),
       url("/assets/branding/bck_desk.png") !important;
   }
 }
