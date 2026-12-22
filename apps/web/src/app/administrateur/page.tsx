@@ -6,7 +6,7 @@ import { OnboardingShell } from "@/components/onboarding-shell";
 
 export default function AdminPage(){
  const router=useRouter();const [fullName,setFullName]=useState("");const [username,setUsername]=useState("");const [password,setPassword]=useState("");const [confirm,setConfirm]=useState("");const [error,setError]=useState("");
- function finish(e:React.FormEvent){e.preventDefault();if(password.length<10){setError("Le mot de passe doit contenir au moins 10 caractères.");return;}if(password!==confirm){setError("Les deux mots de passe ne correspondent pas.");return;}sessionStorage.setItem("boutika_admin",JSON.stringify({fullName,username}));router.push("/connexion?configuration=terminee");}
+ function finish(e:React.FormEvent){e.preventDefault();if(password.length<10){setError("Le mot de passe doit contenir au moins 10 caractères.");return;}if(password!==confirm){setError("Les deux mots de passe ne correspondent pas.");return;}sessionStorage.setItem("boutika_admin",JSON.stringify({fullName,username}));localStorage.setItem("boutika_setup_complete","true");router.push("/connexion?configuration=terminee");}
  return <OnboardingShell step={3} title="Créez l’administrateur" subtitle="Ce compte disposera des droits de gestion de votre entreprise.">
   <form className="onboarding-form" onSubmit={finish}>
    <label className="onboarding-label" htmlFor="admin-name">Nom complet</label><input id="admin-name" className="onboarding-input" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Votre nom complet" required/>
