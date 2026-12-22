@@ -54,7 +54,7 @@ export default function SignInPage() {
         <div className="login-preview">
           <span>APERÇU DE CONCEPTION</span>
           <p>Parcourez le tableau de bord et l’espace d’administration en mode présentation.</p>
-          <Link href="/accueil?mode=preview">Ouvrir l'aperçu de l'espace <b>→</b></Link>
+          <Link href="/accueil?mode=preview">Ouvrir l’aperçu de l’espace <b>→</b></Link>
         </div>
       </section>
       <footer className="login-security">
