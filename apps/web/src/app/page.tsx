@@ -11,15 +11,22 @@ export default function SplashPage() {
 
   useEffect(() => {
     if (stage === "dtech") {
-      const timer = window.setTimeout(() => setStage("boutika"), 3800);
+      const timer = window.setTimeout(() => setStage("boutika"), 2800);
       return () => window.clearTimeout(timer);
     }
-    const timer = window.setTimeout(() => router.replace("/connexion"), 6500);
+    const timer = window.setTimeout(() => router.replace("/connexion"), 4800);
     return () => window.clearTimeout(timer);
   }, [stage, router]);
 
   if (stage === "dtech") {
     return (
+      <>
+      <link rel="preload" as="image" href="/assets/branding/bck_mobile.png" fetchPriority="high" />
+      <link rel="preload" as="image" href="/assets/branding/bck_desk.png" fetchPriority="high" />
+      <link rel="preload" as="image" href="/assets/branding/dtech-logo.png" fetchPriority="high" />
+      <link rel="preload" as="image" href="/assets/branding/boutika_logo_vertical.png" />
+      <link rel="preload" as="image" href="/assets/branding/Boutika_logo_horizontal.png" />
+      <link rel="preload" as="image" href="/assets/3d/boutika-shopping-cart-3d(1).png" />
       <main className="dtech-intro" aria-label="DTECH, une technologie DSQUARE">
         <section className="dtech-intro__identity">
           <div className="dtech-intro__logo-stage">
@@ -29,6 +36,7 @@ export default function SplashPage() {
           <p className="dtech-intro__signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p>
         </section>
       </main>
+      </>
     );
   }
 
