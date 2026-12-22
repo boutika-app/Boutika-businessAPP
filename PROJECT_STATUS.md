@@ -1,28 +1,35 @@
 # BOUTIKä — suivi du développement
 
-Dernière mise à jour : 2026-12-21
+Dernière mise à jour : 2026-12-22
 
-## État vérifié
-- [x] Dépôt principal audité et 16 maquettes conservées dans `images/mockups/`.
-- [x] Socle Next.js / React / TypeScript, workflow CI et documentation technique présents.
-- [x] Modèles initiaux organisation, utilisateurs, rôles, permissions, sessions et audit présents.
-- [x] Domaine Produits et Stock ajouté au schéma Prisma.
-- [x] Jeu de 10 produits de démonstration réorienté vers une quincaillerie.
-- [x] Validation Zod des données produit et tests unitaires de domaine ajoutés.
-- [x] Fonction applicative de suppression ciblée des produits de démonstration ajoutée (contrôle d'accès serveur à brancher avant exposition HTTP).
-- [ ] Migration/base de données, tests et build à exécuter avec succès.
-- [ ] Authentification et contrôle effectif du rôle administrateur à terminer.
-- [ ] Interface catalogue connectée à la base et conforme aux maquettes.
-- [ ] Parcours de revue visuelle à chaque jalon à mettre en place.
+## Jalon Fondation v1 — en cours de revue
+- [x] Base Neon PostgreSQL du projet provisionnée et connectivité initiale vérifiée.
+- [x] Socle PWA : manifeste, enregistrement du service worker et écran hors connexion.
+- [x] Cache des ressources statiques de marque et de l'application.
+- [x] File locale IndexedDB avec identifiants d'opérations idempotents (socle, pas encore raccordé aux modules métier).
+- [x] Modèles Prisma ajoutés pour licences, appareils, opérations de synchronisation, curseurs, infrastructure et migrations.
+- [x] Endpoint serveur d'activation de licence avec validation en ligne, empreinte SHA-256 et mise à jour atomique empêchant les activations concurrentes.
+- [x] Interface d'activation bloquée hors connexion.
+- [x] Centre de présentation de l'infrastructure Vercel / Neon / GitHub.
+- [x] Parcours de configuration et connexion, tableau de bord responsive et accès à l'administration.
+- [x] Raccourci DTECH à sept clics sur le pied de page de l'écran de configuration et de connexion.
+- [ ] Générer et appliquer une migration Prisma contrôlée sur Neon ; aucune table métier nouvelle n'est encore déclarée déployée.
+- [ ] Créer et sécuriser le flux d'émission des clés de licence.
+- [ ] Persister la création d'entreprise et d'administrateur en base ; le formulaire actuel d'onboarding conserve encore des données côté navigateur.
+- [ ] Authentification réelle, sessions HttpOnly, contrôle des rôles et protection des routes.
+- [ ] Connecter la file IndexedDB au moteur et aux API de synchronisation.
+- [ ] Connecteurs réels Vercel, Neon et GitHub pour tester, sauvegarder et migrer l'infrastructure.
+- [ ] Tests automatisés, build de production et revue responsive sur appareils réels.
 
 ## Catalogue de test — quincaillerie
-Le script `pnpm db:seed` prépare dix références QNC-001 à QNC-010 : ciment, fer à béton, tôle galvanisée, clous, peinture, tuyau PVC, robinet, câble électrique, disque à tronçonner et serrure. Les prix et quantités sont des valeurs illustratives en FC (CDF). Chaque produit porte `isDemo=true` et le lot `BOUTIKA-QUINCAILLERIE-DEMO-V1`. Le script exige une organisation existante via `DEMO_ORGANIZATION_ID`.
+Le seed prépare dix références QNC-001 à QNC-010 en FC (CDF), marquées isDemo=true et avec le lot BOUTIKA-QUINCAILLERIE-DEMO-V1. Le seed exige une organisation existante via DEMO_ORGANIZATION_ID.
 
-## Suppression
-Les produits de démonstration sont identifiables sans ambiguïté. La suppression d'un produit retire ses mouvements et lignes liées ; les en-têtes de ventes, achats et factures ne sont supprimés que s'ils sont eux-mêmes de démonstration et devenus vides. Le contrôle administrateur devra être vérifié côté serveur avant de rendre le bouton disponible.
+## Sécurité et limites de cette version
+- L'activation initiale nécessite une requête en ligne au serveur et ne peut pas être effectuée en mode avion.
+- Le raccourci de sept clics n'authentifie pas le créateur ; la route créateur reste une porte protégée à configurer.
+- Les boutons du centre d'infrastructure sont volontairement désactivés tant que les autorisations API et les connecteurs ne sont pas installés.
+- L'aperçu du tableau de bord n'est pas une authentification et ne doit pas être utilisé pour des données commerciales réelles.
+- Le socle PWA et la file locale ne suffisent pas à déclarer tous les modules pleinement Offline-First.
 
 ## Revue visuelle
-Chaque jalon UI doit être présenté à l'utilisateur avec les écrans réalisés, les maquettes sources correspondantes, les différences restantes et le lien d'aperçu réellement accessible. Aucun écran ne doit être déclaré conforme avant comparaison visuelle avec la maquette.
-
-## Prochain jalon
-Créer l'écran catalogue Produits/Quincaillerie en version de prévisualisation clairement signalée, puis comparer l'interface aux maquettes officielles avant de brancher les données réelles.
+Les écrans de splash, licence, entreprise, administrateur, connexion, tableau de bord et centre d'administration doivent être comparés aux maquettes originales. Ne déclarer aucune conformité avant comparaison avec les références visuelles.
