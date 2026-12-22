@@ -188,3 +188,61 @@ a{color:inherit}
 .cart-good--apple{width:30%;height:48%;left:38%;bottom:0;z-index:4}
 .cart-good--banana{width:42%;height:52%;left:0;bottom:3%;z-index:5}
 @media(max-width:380px){.splash-cart-goods{left:4%;bottom:28%;width:38%;height:20%}}
+
+
+/* BOUTIKä entrance screens — visual system aligned to the supplied mobile references */
+.splash-screen{height:100svh;min-height:650px;max-height:none;padding:clamp(52px,8vh,76px) 18px max(28px,env(safe-area-inset-bottom));grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 48% 64%,#7426ff 0,#31008c 40%,#100044 78%);overflow:hidden}
+.splash-screen:before{background:radial-gradient(ellipse at 4% 0,#8300ff 0,transparent 29%),radial-gradient(ellipse at 100% 44%,#6814ed 0,transparent 32%),linear-gradient(145deg,#260078,#10003c 60%,#09002b)}
+.splash-orbit{position:absolute;z-index:-1;pointer-events:none;border-radius:50%;border:1px solid #9d63ff33;box-shadow:inset 0 0 50px #7d24ff33,0 0 55px #7d24ff22}
+.splash-orbit-a{width:130vw;height:75vw;right:-74vw;top:19%;transform:rotate(-30deg)}
+.splash-orbit-b{width:145vw;height:70vw;left:-72vw;bottom:10%;transform:rotate(24deg)}
+.splash-heading{z-index:3}
+.splash-mark{height:68px;width:100px;position:relative;display:grid;place-items:center}
+.splash-mark .brand-bag{font-size:54px;color:white;filter:drop-shadow(0 5px 8px #09002d)}
+.splash-mark .brand-cart{position:absolute;font-size:33px;right:4px;bottom:3px;filter:drop-shadow(0 2px 2px #09002d)}
+.splash-mark i,.login-brand-mark i{position:absolute;width:68px;height:22px;border-top:6px solid #ff9200;border-radius:50%;transform:rotate(-26deg);right:-5px;top:18px}
+.splash-heading h1{font-size:clamp(42px,11vw,58px);letter-spacing:-2.5px;margin:6px 0 9px}
+.splash-heading h1 span,.login-brand h1 span{color:#ff9200}
+.splash-heading p{font-size:clamp(16px,4.4vw,21px);line-height:1.25}
+.brand-underline{width:76px;height:4px;margin-top:12px}
+.splash-scene{width:min(100%,520px);height:100%;min-height:0;margin:0;isolation:isolate}
+.splash-platform{position:absolute;z-index:0;left:-12%;right:-12%;bottom:7%;height:13%;border-radius:50%;background:linear-gradient(100deg,#a36aff,#4d0cbb 45%,#f08bff 70%,#4d0cbb);box-shadow:0 14px 34px #080020aa,inset 0 5px 14px #fff8;transform:perspective(400px) rotateX(58deg)}
+.splash-store-asset{position:absolute;z-index:2;right:-2%;bottom:12%;width:76%;height:68%;object-fit:contain;filter:drop-shadow(0 18px 18px #08001d99);animation:storeFloat 4.2s ease-in-out infinite}
+.splash-cart-asset{position:absolute;z-index:4;left:-3%;bottom:8%;width:55%;height:48%;object-fit:contain;filter:drop-shadow(0 14px 12px #08001d99);animation:cartFloat 3.3s ease-in-out infinite}
+.floating-tile{animation:tileFloat 4s ease-in-out infinite}
+.floating-tile--stats{left:1%;top:10%}.floating-tile--users{left:0;top:39%}.floating-tile--box{right:1%;top:28%;animation-delay:-1.4s}
+.splash-spark{position:absolute;z-index:5;width:9px;height:9px;border-radius:50%;background:#ffb12b;box-shadow:0 0 18px 7px #ff9b3677;animation:spark 2.6s ease-in-out infinite}
+.splash-spark-one{right:18%;top:19%}.splash-spark-two{left:43%;bottom:22%;animation-delay:-1.3s}
+.splash-loading{width:min(78%,330px);padding-bottom:4px}
+.splash-loading p{font-size:clamp(12px,3.2vw,16px);margin-bottom:12px}
+.loading-spinner{width:39px;height:39px;border-width:5px;margin-bottom:11px}
+.loading-track{height:10px;background:#21006b;border:1px solid #6b30d0}
+.loading-track span{animation:loadbar 4.8s ease-out forwards;background:linear-gradient(90deg,#ff7900,#ffbd21)}
+.splash-bottom-wave{height:14%;bottom:-8%;background:linear-gradient(110deg,#2a007b,#10003d 65%,#ff8500)}
+@keyframes storeFloat{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(0,-10px,0) rotate(-.6deg)}}
+@keyframes cartFloat{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(5px,-13px,0) rotate(1.3deg)}}
+@keyframes tileFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
+@keyframes spark{0%,100%{opacity:.3;scale:.65}50%{opacity:1;scale:1.3}}
+.login-screen{min-height:100svh;padding: max(48px,calc(env(safe-area-inset-top) + 30px)) 14px max(20px,env(safe-area-inset-bottom));justify-content:flex-start;background:linear-gradient(150deg,#17004c 0%,#26006f 44%,#d9c5ff 74%,#f5efff 100%);overflow:hidden}
+.login-shelves{position:absolute;z-index:-3;inset:0 0 auto 35%;height:57%;opacity:.88;background:linear-gradient(90deg,#17004dcc,#17004d22 40%,#08001866),repeating-linear-gradient(0deg,transparent 0 18%,#c28bff 18.4% 19%,transparent 19.5% 37% ),linear-gradient(100deg,#2b105b,#150c30 45%,#50305c)}
+.login-shelves:before{content:"";position:absolute;inset:7% 0 0;background:repeating-linear-gradient(90deg,transparent 0 9%,#ff9b2b 9.4% 10.1%,transparent 10.6% 18%),repeating-linear-gradient(0deg,#f9a52b 0 5px,transparent 5px 22%),linear-gradient(90deg,#25104b,#100b24)}
+.login-violet-veil{position:absolute;z-index:-2;inset:0;background:linear-gradient(110deg,#23005ff5 0%,#21005ddd 48%,#26005d88 100%),linear-gradient(0deg,#e7d8ff 47%,transparent 76%)}
+.login-screen:before{width:88%;height:42%;left:-24%;top:-16%;background:linear-gradient(140deg,#982aff,#36008d 75%)}
+.login-brand{position:relative;z-index:2;margin-bottom:clamp(22px,5vh,45px)!important}
+.login-brand-mark{position:relative}
+.login-brand-mark span{font-size:58px;filter:brightness(0) invert(1)}
+.login-brand h1{font-size:clamp(31px,8vw,43px)}
+.login-brand p{font-size:clamp(11px,3vw,14px);font-style:italic}
+.login-panel{margin:auto auto 16px!important;width:min(100%,470px);border-radius:30px!important;padding:clamp(48px,7vh,62px) clamp(18px,5vw,32px) 20px!important;background:linear-gradient(145deg,#fffefdf0,#eee4fff0)!important;box-shadow:0 20px 48px #12003f77,inset 0 1px 0 #fff!important;backdrop-filter:blur(18px)}
+.login-avatar{width:76px;height:76px;background:linear-gradient(145deg,#8e2cff,#3900a6);box-shadow:0 8px 22px #3b078d77}
+.login-avatar img{width:36px;height:36px}
+.login-panel h2{font-size:clamp(27px,7vw,35px)!important}
+.login-subtitle{font-size:clamp(12px,3.2vw,16px)!important}
+.login-field{height:clamp(49px,8vh,60px)!important}
+.login-field input{font-size:clamp(12px,3.2vw,16px)!important}
+.login-options{font-size:clamp(10px,2.7vw,13px)!important}
+.login-submit{height:clamp(50px,8vh,62px)!important;font-size:clamp(14px,3.7vw,18px)!important}
+.login-security{position:relative;z-index:2}
+@media(max-height:760px){.login-screen{padding-top:34px}.login-brand{margin-bottom:14px!important}.login-panel{padding-top:43px!important;padding-bottom:14px!important}.login-avatar{width:58px;height:58px}.login-panel form{gap:9px!important}.login-field{height:43px!important}.login-submit{height:44px!important}.login-divider{margin:10px 0 8px!important}.social-buttons button{height:38px!important}.create-account{margin-top:10px!important}}
+@media(max-width:380px){.splash-store-asset{width:79%;right:-5%}.splash-cart-asset{width:56%;left:-5%}.login-screen{padding-left:10px;padding-right:10px}.login-panel{padding-left:14px!important;padding-right:14px!important}}
+@media(prefers-reduced-motion:reduce){.splash-store-asset,.splash-cart-asset,.floating-tile,.splash-spark{animation:none!important}}
