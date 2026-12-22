@@ -45,13 +45,15 @@ export default function SplashPage() {
       ? "/assets/branding/bck_desk.png"
       : "/assets/branding/bck_mobile.png";
 
+    const isDesktop = window.matchMedia("(min-width: 700px)").matches;
     const assets =
       stage === "dtech"
         ? [background, "/assets/branding/dtech-logo.png"]
         : [
             background,
-            "/assets/branding/boutika_logo_vertical.png",
-            "/assets/branding/Boutika_logo_horizontal.png",
+            isDesktop
+              ? "/assets/branding/Boutika_logo_horizontal.png"
+              : "/assets/branding/boutika_logo_vertical.png",
             "/assets/3d/boutika-shopping-cart-3d(1).png",
           ];
 
