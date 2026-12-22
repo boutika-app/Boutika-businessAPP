@@ -7,14 +7,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserStatus { ACTIVE SUSPENDED INVITED }
-enum ProductStatus { ACTIVE ARCHIVED }
-enum StockMovementType { INITIAL PURCHASE SALE ADJUSTMENT RETURN }
-enum LicenseStatus { PENDING ACTIVE SUSPENDED REVOKED EXPIRED }
-enum SyncOperationStatus { PENDING APPLIED CONFLICT REJECTED }
-enum MigrationStatus { DRAFT VALIDATING READY RUNNING SUCCEEDED FAILED ROLLED_BACK }
-enum InfrastructureProvider { VERCEL NEON GITHUB CUSTOM }
-enum InfrastructureKind { APPLICATION DATABASE FILES DOMAIN }
+enum UserStatus {\n  ACTIVE\n  SUSPENDED\n  INVITED\n}
+enum ProductStatus {\n  ACTIVE\n  ARCHIVED\n}
+enum StockMovementType {\n  INITIAL\n  PURCHASE\n  SALE\n  ADJUSTMENT\n  RETURN\n}
+enum LicenseStatus {\n  PENDING\n  ACTIVE\n  SUSPENDED\n  REVOKED\n  EXPIRED\n}
+enum SyncOperationStatus {\n  PENDING\n  APPLIED\n  CONFLICT\n  REJECTED\n}
+enum MigrationStatus {\n  DRAFT\n  VALIDATING\n  READY\n  RUNNING\n  SUCCEEDED\n  FAILED\n  ROLLED_BACK\n}
+enum InfrastructureProvider {\n  VERCEL\n  NEON\n  GITHUB\n  CUSTOM\n}
+enum InfrastructureKind {\n  APPLICATION\n  DATABASE\n  FILES\n  DOMAIN\n}
 
 model Organization {
   id        String   @id @default(cuid())
