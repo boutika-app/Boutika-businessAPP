@@ -26,7 +26,7 @@ export default function SplashPage() {
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" />
           </div>
           <p className="dtech-intro__caption">A DSQUARE TECHNOLOGY</p>
-          <p className="dtech-intro__signature">Built with DSQUARE Technologies _ DTECH&nbsp; by Musagara Daniel</p>
+          <p className="dtech-intro__signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p>
         </section>
       </main>
     );
@@ -46,7 +46,7 @@ export default function SplashPage() {
       </section>
       <footer className="boutika-splash-footer">
         <div className="boutika-loading-ring" aria-hidden="true" />
-        <p>Built with DSQUARE Technologies _ DTECH&nbsp; by Musagara Daniel</p>
+        <p>Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p>
         <small>Copyright © 2027</small>
         <div className="boutika-loading-track"><span /></div>
       </footer>
