@@ -1,0 +1,21 @@
+import { randomBytes } from "node:crypto";
+import { NextRequest,NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "../../../../server/infrastructure/prisma";
+import { hashPassword,hashSessionToken,verifyPassword } from "../../../../server/auth/password";
+
+export const runtime="nodejs";
+const schema=z.object({identifier:z.string().trim().min(1).max(80),password:z.string().min(1).max(200)}).strict();
+export async function POST(request:NextRequest){
+ if(request.headers.get("origin")!==new URL(request.url).origin)return NextResponse.json({error:"Origine non autorisée."},{status:403});
+ let input:z.infer<typeof schema>;try{input=schema.parse(await request.json())}catch{return NextResponse.json({error:"Identifiants invalides."},{status:400})}
+ const user=await prisma.user.findFirst({where:{username:{equals:input.identifier,mode:"insensitive"},status:"ACTIVE"},include:{organization:true}});
+ if(!user||!verifyPassword(input.password,user.passwordHash))return NextResponse.json({error:"Nom d’utilisateur ou mot de passe incorrect."},{status:401});
+ const activeLicense=await prisma.license.findFirst({where:{organizationId:user.organizationId,status:"ACTIVE",OR:[{expiresAt:null},{expiresAt:{gt:new Date()}}]}});
+ if(!activeLicense)return NextResponse.json({error:"La licence de cette entreprise n’est plus active."},{status:403});
+ const token=randomBytes(32).toString("base64url");
+ await prisma.session.create({data:{userId:user.id,tokenHash:hashSessionToken(token),expiresAt:new Date(Date.now()+30*24*60*60*1000)}});
+ const response=NextResponse.json({authenticated:true,user:{id:user.id,fullName:user.fullName,username:user.username},company:{id:user.organization.id,name:user.organization.name,logoUrl:user.organization.logoUrl}});
+ response.cookies.set("boutika_session",token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:30*24*60*60});
+ return response;
+}
