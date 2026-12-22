@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "../../../../../server/infrastructure/prisma";
+import { prisma } from "../../../../server/infrastructure/prisma";
 
 export const runtime = "nodejs";
 
