@@ -48,7 +48,7 @@ export default function SignInPage() {
         </div>
       </section>
       <footer className="login-security">
-        <CreatorAccessTrigger><p className="login-signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p></CreatorAccessTrigger>
+        <CreatorAccessTrigger><span className="login-signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</span></CreatorAccessTrigger>
         <p className="login-copyright">Copyright © 2027</p>
       </footer>
     </main>
