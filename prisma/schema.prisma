@@ -7,15 +7,22 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserStatus {
-  ACTIVE
-  SUSPENDED
-  INVITED
-}
+enum UserStatus { ACTIVE SUSPENDED INVITED }
+enum ProductStatus { ACTIVE ARCHIVED }
+enum StockMovementType { INITIAL PURCHASE SALE ADJUSTMENT RETURN }
+enum LicenseStatus { PENDING ACTIVE SUSPENDED REVOKED EXPIRED }
+enum SyncOperationStatus { PENDING APPLIED CONFLICT REJECTED }
+enum MigrationStatus { DRAFT VALIDATING READY RUNNING SUCCEEDED FAILED ROLLED_BACK }
+enum InfrastructureProvider { VERCEL NEON GITHUB CUSTOM }
+enum InfrastructureKind { APPLICATION DATABASE FILES DOMAIN }
 
 model Organization {
   id        String   @id @default(cuid())
   name      String
+  sector    String?
+  phone     String?
+  address   String?
+  logoUrl   String?
   currency  String   @default("CDF")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -25,6 +32,11 @@ model Organization {
   sales     Sale[]
   purchases Purchase[]
   invoices  Invoice[]
+  licenses  License[]
+  devices   Device[]
+  syncOperations SyncOperation[]
+  syncCursors SyncCursor[]
+  auditLogs AuditLog[]
 }
 
 model User {
@@ -32,13 +44,16 @@ model User {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   fullName       String
-  email          String
+  username       String       @unique
+  email          String?
   passwordHash   String
   status         UserStatus   @default(INVITED)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   sessions       Session[]
   roles          UserRole[]
+  devices        Device[]
+  auditLogs      AuditLog[]
   @@unique([organizationId, email])
   @@index([organizationId, status])
 }
@@ -49,9 +64,9 @@ model Role {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
   description    String?
-  @@index([organizationId])
   users          UserRole[]
   permissions    RolePermission[]
+  @@index([organizationId])
   @@unique([organizationId, name])
 }
 
@@ -91,7 +106,9 @@ model Session {
 model AuditLog {
   id             String   @id @default(cuid())
   organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   actorUserId    String?
+  actor          User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
   action         String
   resource       String
   resourceId     String?
@@ -101,18 +118,101 @@ model AuditLog {
   @@index([resource, resourceId])
 }
 
-
-enum ProductStatus {
-  ACTIVE
-  ARCHIVED
+model License {
+  id                String @id @default(cuid())
+  keyHash           String @unique
+  status            LicenseStatus @default(PENDING)
+  organizationId    String?
+  organization      Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  activatedAt       DateTime?
+  activationDeviceId String?
+  maxDevices        Int @default(1)
+  expiresAt         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  devices           Device[]
+  @@index([status, expiresAt])
+  @@index([organizationId])
 }
 
-enum StockMovementType {
-  INITIAL
-  PURCHASE
-  SALE
-  ADJUSTMENT
-  RETURN
+model Device {
+  id             String @id @default(cuid())
+  deviceKey      String @unique
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  licenseId      String?
+  license        License? @relation(fields: [licenseId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  label          String?
+  lastSeenAt     DateTime?
+  lastSyncAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime @default(now())
+  syncOperations SyncOperation[]
+  syncCursors    SyncCursor[]
+  @@index([organizationId, revokedAt])
+}
+
+model SyncOperation {
+  id             String @id @default(cuid())
+  operationId    String @unique
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deviceId       String
+  device         Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  aggregateType  String
+  aggregateId    String
+  operationType  String
+  payload        Json
+  status         SyncOperationStatus @default(PENDING)
+  createdAt      DateTime @default(now())
+  appliedAt      DateTime?
+  @@index([organizationId, status, createdAt])
+  @@index([deviceId, createdAt])
+  @@index([aggregateType, aggregateId])
+}
+
+model SyncCursor {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deviceId       String
+  device         Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  cursor         String?
+  updatedAt      DateTime @updatedAt
+  @@unique([organizationId, deviceId])
+}
+
+model InfrastructureConfig {
+  id            String @id @default(cuid())
+  provider      InfrastructureProvider
+  kind          InfrastructureKind
+  displayName   String
+  endpointUrl   String?
+  isDefault     Boolean @default(false)
+  isActive      Boolean @default(false)
+  publicConfig  Json?
+  credentialRef String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([kind, isActive])
+}
+
+model MigrationJob {
+  id              String @id @default(cuid())
+  sourceConfigId  String?
+  targetProvider  InfrastructureProvider
+  targetKind      InfrastructureKind
+  targetEndpoint  String?
+  status          MigrationStatus @default(DRAFT)
+  checklist       Json?
+  validation      Json?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([status, createdAt])
 }
 
 model Product {
