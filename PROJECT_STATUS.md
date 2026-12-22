@@ -32,5 +32,9 @@ Le seed prépare dix références QNC-001 à QNC-010 en FC (CDF), marquées isDe
 - L'aperçu du tableau de bord n'est pas une authentification et ne doit pas être utilisé pour des données commerciales réelles.
 - Le socle PWA et la file locale ne suffisent pas à déclarer tous les modules pleinement Offline-First.
 
+## Environnement de prévisualisation
+- Branche Neon isolée `boutika-preview`, configurée dans Vercel Preview pour cette branche Git.
+- Clé de démonstration réservée à la prévisualisation : `BTA-PREVIEW-2026-ONLY`. Elle n'existe pas dans la base de production.
+
 ## Revue visuelle
 Les écrans de splash, licence, entreprise, administrateur, connexion, tableau de bord et centre d'administration doivent être comparés aux maquettes originales. Ne déclarer aucune conformité avant comparaison avec les références visuelles.
