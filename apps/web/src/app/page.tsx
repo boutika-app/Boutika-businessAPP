@@ -20,9 +20,21 @@ export default function SplashPage() {
   if (stage === "dtech") {
     return (
       <main className="dtech-intro" aria-label="DTECH, une technologie DSQUARE">
-        <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" />
-        <p className="dtech-intro__caption">A DSQUARE TECHNOLOGY</p>
-        <span className="dtech-intro__accent" aria-hidden="true" />
+        <div className="dtech-intro__grid" aria-hidden="true" />
+        <div className="dtech-intro__ambient dtech-intro__ambient--left" aria-hidden="true" />
+        <div className="dtech-intro__ambient dtech-intro__ambient--right" aria-hidden="true" />
+        <div className="dtech-intro__orbit dtech-intro__orbit--one" aria-hidden="true" />
+        <div className="dtech-intro__orbit dtech-intro__orbit--two" aria-hidden="true" />
+        <div className="dtech-intro__particles" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+        <section className="dtech-intro__identity">
+          <div className="dtech-intro__halo" aria-hidden="true" />
+          <div className="dtech-intro__logo-stage">
+            <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" />
+          </div>
+          <p className="dtech-intro__caption">A DSQUARE TECHNOLOGY</p>
+          <span className="dtech-intro__accent" aria-hidden="true" />
+        </section>
+        <div className="dtech-intro__footline" aria-hidden="true"><span /> DIGITAL INNOVATION <b>•</b> TECHNOLOGY <b>•</b> DESIGN <span /></div>
       </main>
     );
   }
