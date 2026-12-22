@@ -17,12 +17,13 @@ export default function SignInPage() {
   return (
     <main className="login-screen">
       <header className="login-brand">
-        <div className="login-brand-mark"><span aria-hidden="true">🛒</span><i /></div>
-        <div>
-          <h1>BOUTIK<span>ä</span></h1>
-          <p>Gérez votre boutique, simplifiez votre quotidien !</p>
-        </div>
+        <picture className="login-brand-logo">
+          <source media="(min-width: 700px)" srcSet="/assets/branding/Boutika_logo_horizontal.png" />
+          <img src="/assets/branding/boutika_logo_vertical.png" alt="BOUTIKä" />
+        </picture>
+        <p>Gérez votre boutique, simplifiez votre quotidien !</p>
       </header>
+
       <section className="login-panel">
         <div className="login-avatar"><img src="/icons/user-round.svg" alt="" /></div>
         <h2>Connexion</h2>
@@ -54,10 +55,10 @@ export default function SignInPage() {
         </div>
         <p className="create-account">Pas encore de compte ? <Link href="/inscription">Créer un compte</Link></p>
       </section>
+
       <footer className="login-security">
-        <img className="security-shield" src="/icons/shield-check.svg" alt="" />
-        <p>Vos données sont en sécurité<small>Une gestion fiable et sécurisée</small></p>
-        <img className="security-store-icon" src="/icons/store.svg" alt="" />
+        <p className="login-signature">Built with DSQUARE Technologies _ DTECH&nbsp; by Musagara Daniel</p>
+        <p className="login-copyright">Copyright © 2027</p>
       </footer>
     </main>
   );
