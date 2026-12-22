@@ -7,14 +7,16 @@ type Stage = "dtech" | "boutika";
 export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
+  const [showCart, setShowCart] = useState(false);
 
   useEffect(() => {
     if (stage === "dtech") {
       const timer = window.setTimeout(() => setStage("boutika"), 3000);
       return () => window.clearTimeout(timer);
     }
-    const timer = window.setTimeout(() => router.replace("/connexion"), 4000);
-    return () => window.clearTimeout(timer);
+    const cartTimer = window.setTimeout(() => setShowCart(true), 3000);
+    const routeTimer = window.setTimeout(() => router.replace("/connexion"), 6000);
+    return () => { window.clearTimeout(cartTimer); window.clearTimeout(routeTimer); };
   }, [stage, router]);
 
   if (stage === "dtech") {
@@ -48,7 +50,7 @@ export default function SplashPage() {
         <p>Gérez votre boutique<br />en toute simplicité</p>
         <i />
       </header>
-      <section className="boutika-splash-art" aria-label="Illustrations 3D de boutique et de chariot">
+      <section className={`boutika-splash-art ${showCart ? "is-cart-visible" : "is-store-only"}`} aria-label="Illustrations 3D de boutique et de chariot">
         <div className="boutika-glow" />
         <img className="boutika-store-image" src="/assets/3d/boutika-store-3d(1).png" alt="Boutique 3D" />
         <img className="boutika-cart-image" src="/assets/3d/boutika-shopping-cart-3d(1).png" alt="Chariot 3D" />
