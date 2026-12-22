@@ -59,3 +59,19 @@
 .admin-shortcuts a span{display:block;color:#8b7c9c;font-size:20px;margin-bottom:9px}
 @media(max-width:850px){.admin-sidebar{width:205px;flex-basis:205px}.admin-overview{grid-template-columns:1fr 1fr}.admin-shortcuts{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.admin-console{display:block}.admin-sidebar{width:100%;padding:14px;display:block}.admin-logo{padding:0 5px 10px}.admin-nav-label,.admin-sidebar-foot{display:none}.admin-nav{display:flex;overflow:auto}.admin-nav a{white-space:nowrap;padding:9px;font-size:10px}.admin-nav a span{display:none}.admin-topbar{height:58px}.admin-content{padding-top:24px}.infrastructure-grid{grid-template-columns:1fr}.admin-overview{gap:8px}.admin-overview article{padding:13px}.admin-overview strong{font-size:14px}.admin-shortcuts{grid-template-columns:1fr 1fr}.home-footer{padding:14px 18px}}
+
+.license-network{display:flex;align-items:center;gap:8px;margin:0;font-size:10px;font-weight:700}
+.license-network span{width:8px;height:8px;border-radius:50%;background:#d64c4c}
+.license-network--online{color:#a6e7c5}.license-network--online span{background:#45c78b;box-shadow:0 0 0 3px #45c78b22}
+.license-network--offline{color:#ffc1c1}
+.onboarding-primary:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
+.login-preview{margin-top:18px;padding:13px;border:1px solid #ded3ed;border-radius:13px;background:#fff8}
+.login-preview>span{font-size:8px;font-weight:900;letter-spacing:.14em;color:#7953a8}
+.login-preview p{font-size:10px;line-height:1.5;color:#655779;margin:6px 0 10px}
+.login-preview a{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:9px;background:#3d1b70;color:#fff;text-decoration:none;font-size:10px;font-weight:800}
+.home-module-notice{padding:12px 14px;border:1px solid #e8dba9;border-radius:10px;background:#fff9e9;color:#705a24;font-size:11px}
+.login-security{flex-direction:column;align-items:center;gap:5px;text-align:center}
+.login-security .creator-trigger{font-size:9px;color:#fff}
+.login-security .login-signature{margin:0}
+.login-copyright{margin:0;font-size:9px;opacity:.85}
+@media(max-width:600px){.login-preview{margin-top:13px}.login-panel{margin-top:25px}.login-security{margin-top:12px}}
