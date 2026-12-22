@@ -61,7 +61,7 @@ export default function SplashPage() {
       if (cancelled) return;
       setReadyStage(stage);
       // The display duration starts only once this screen's visual assets are ready.
-      const displayDuration = stage === "dtech" ? 3000 : 5000;
+      const displayDuration = stage === "dtech" ? 4000 : 5000;
       timer = window.setTimeout(() => {
         if (stage === "dtech") setStage("boutika");
         else router.replace("/connexion");
@@ -82,7 +82,6 @@ export default function SplashPage() {
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" fetchPriority="high" decoding="async" />
           </div>
           <p className="dtech-intro__caption">A DTECH Technology</p>
-          <p className="dtech-intro__signature">Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</p>
         </section>
       </main>
     );
