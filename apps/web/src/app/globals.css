@@ -711,3 +711,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .startup-screen--boutika .boutika-loading-track span{animation:none!important;opacity:1;transform:none;width:auto}
  .startup-screen--boutika .boutika-loading-track span{width:100%}
 }
+
+.dtech-intro__signature,.startup-screen--boutika .boutika-splash-footer p,.login-security .login-signature{white-space:pre-wrap}
