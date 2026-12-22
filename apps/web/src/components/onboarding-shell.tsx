@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CreatorAccessTrigger } from "@/components/creator-access-trigger";
 
 export function OnboardingShell({step,title,subtitle,children}:{step:number;title:string;subtitle:string;children:ReactNode}) {
   const steps=["Licence","Entreprise","Administrateur"];
@@ -18,7 +19,7 @@ export function OnboardingShell({step,title,subtitle,children}:{step:number;titl
       {children}
     </section>
     <footer className="onboarding-footer">
-      <span>Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</span>
+      <CreatorAccessTrigger>Built with DSQUARE Technologies _ DTECH  by Musagara Daniel</CreatorAccessTrigger>
       <small>Copyright © 2027</small>
     </footer>
   </main>;
