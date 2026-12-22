@@ -1141,3 +1141,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .home-footer{padding:15px 40px;text-align:right;color:#8a8293;font-size:10px}
 @media(max-width:850px){.home-sidebar{width:190px;flex-basis:190px}.home-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.onboarding-header-tag{font-size:8px}.onboarding-card{border-radius:20px;padding:22px 17px}.onboarding-progress small{font-size:8px}.onboarding-choice-grid{grid-template-columns:1fr 1fr}.onboarding-two-cols{grid-template-columns:1fr}.onboarding-footer{flex-direction:column;align-items:center;text-align:center}.home-screen{display:block}.home-sidebar{width:100%;padding:15px;display:block}.home-brand{padding:0 4px 10px}.home-sidebar>p,.home-sidebar-foot{display:none}.home-sidebar nav{display:flex;overflow:auto;gap:5px}.home-sidebar nav a{white-space:nowrap;padding:9px;font-size:10px}.home-sidebar nav a span{display:none}.home-content{padding-top:25px}.home-welcome{padding:20px}.home-welcome-mark{font-size:42px}.home-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.home-tile{min-height:130px;padding:13px}}
+
+/* Fond violet translucide conservé jusque dans l’espace principal. */
+.home-screen{position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(244,240,255,.98),rgba(239,233,251,.96) 48%,rgba(248,245,255,.98))}
+.home-screen:after{content:"";position:fixed;z-index:0;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(111,55,180,.055),rgba(91,47,155,.018) 52%,rgba(128,86,190,.045))}
+.home-sidebar,.home-main{position:relative;z-index:1}
+.company-logo-slot img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.creator-key-result{display:grid;gap:10px;padding:14px;margin-top:14px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.07)}
+.creator-key-result code{display:block;overflow-wrap:anywhere;padding:12px;border-radius:8px;background:rgba(0,0,0,.25);font-size:14px;letter-spacing:.08em;color:#ffe18b}
+.creator-key-result small{font-size:11px;color:#ddd}
