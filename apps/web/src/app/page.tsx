@@ -61,10 +61,11 @@ export default function SplashPage() {
       if (cancelled) return;
       setReadyStage(stage);
       // The display duration starts only once this screen's visual assets are ready.
+      const displayDuration = stage === "dtech" ? 3000 : 5000;
       timer = window.setTimeout(() => {
         if (stage === "dtech") setStage("boutika");
         else router.replace("/connexion");
-      }, 3000);
+      }, displayDuration);
     });
 
     return () => {
