@@ -716,3 +716,107 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* The generated retail backdrops are reserved for the two splash screens and dashboard; sign-in keeps its own restrained dark surface. */
 .login-screen{background-color:#100a1d;background-image:radial-gradient(ellipse at 50% 0%,#3b245a 0%,transparent 48%),linear-gradient(145deg,#1b1230 0%,#100d20 62%,#080711 100%);background-position:center;background-size:cover;background-repeat:no-repeat}
+
+
+/* BOUTIKä — final visual correction: keep the intended assets visible and make sign-in spacious. */
+.dtech-intro,
+.startup-screen--boutika {
+  background-color:#080511 !important;
+  background-position:center center !important;
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+  background-attachment:scroll !important;
+}
+.dtech-intro {
+  background-image:linear-gradient(180deg,rgba(8,4,18,.22),rgba(8,4,18,.42)),url("/assets/branding/bck_mobile.png") !important;
+}
+.startup-screen--boutika {
+  background-image:linear-gradient(180deg,rgba(8,4,18,.18),rgba(8,4,18,.38)),url("/assets/branding/bck_mobile.png") !important;
+}
+@media (min-width:700px) {
+  .dtech-intro {
+    background-image:linear-gradient(90deg,rgba(8,4,18,.22),rgba(8,4,18,.38)),url("/assets/branding/bck_desk.png") !important;
+  }
+  .startup-screen--boutika {
+    background-image:linear-gradient(90deg,rgba(8,4,18,.18),rgba(8,4,18,.34)),url("/assets/branding/bck_desk.png") !important;
+  }
+}
+.dtech-intro__identity {gap:clamp(16px,3.2vh,28px) !important}
+.dtech-intro__logo-stage {width:min(68vw,300px) !important}
+.dtech-intro__caption {font-size:clamp(14px,3.8vw,19px) !important;letter-spacing:.22em !important}
+.startup-screen--boutika .boutika-splash-heading {gap:clamp(12px,2.4vh,20px) !important}
+.startup-screen--boutika .boutika-splash-logo {width:min(66vw,260px) !important;height:clamp(112px,22svh,174px) !important}
+.startup-screen--boutika .boutika-splash-heading p {font-size:clamp(14px,3.6vw,17px) !important}
+.startup-screen--boutika .boutika-cart-image {
+  width:min(76%,360px) !important;
+  height:min(62%,340px) !important;
+  right:1% !important;
+  bottom:4% !important;
+}
+@media (min-width:700px) {
+  .dtech-intro__logo-stage {width:min(32vw,340px) !important}
+  .startup-screen--boutika .boutika-splash-logo {width:min(38vw,340px) !important;height:min(28svh,205px) !important}
+  .startup-screen--boutika .boutika-cart-image {width:min(46%,440px) !important;height:70% !important;right:6% !important;bottom:2% !important}
+}
+
+/* Sign-in: deliberately narrower card, taller controls, generous rhythm. */
+.login-screen {
+  min-height:100dvh !important;
+  height:100dvh !important;
+  overflow-y:auto !important;
+  justify-content:space-around !important;
+  gap:clamp(12px,2.6vh,22px) !important;
+  padding:clamp(18px,3.5vh,30px) 14px max(14px,env(safe-area-inset-bottom)) !important;
+  background:#100a1d !important;
+  background-image:radial-gradient(ellipse at 50% 0%,#3b245a 0%,transparent 48%),linear-gradient(145deg,#1b1230 0%,#100d20 62%,#080711 100%) !important;
+}
+.login-brand {gap:9px !important;margin:0 auto !important}
+.login-brand-logo {width:min(48vw,170px) !important;height:clamp(72px,13svh,108px) !important}
+.login-brand>p {font-size:clamp(10px,2.8vw,12px) !important}
+.login-screen .login-panel {
+  width:min(calc(100vw - 48px),332px) !important;
+  max-width:332px !important;
+  flex:0 0 auto !important;
+  padding:48px clamp(20px,6vw,28px) 30px !important;
+  border-radius:25px !important;
+  box-shadow:0 24px 58px #000b,inset 0 1px 0 #fff !important;
+}
+.login-screen .login-avatar {width:60px !important;height:60px !important;margin-bottom:8px !important}
+.login-screen .login-avatar img {width:29px !important;height:29px !important}
+.login-screen .login-panel h2 {font-size:27px !important;margin:4px 0 5px !important}
+.login-screen .login-subtitle {font-size:12px !important;margin:0 0 20px !important}
+.login-screen .login-panel form {display:flex !important;flex-direction:column !important;gap:14px !important}
+.login-screen .login-field {
+  height:52px !important;min-height:52px !important;
+  padding:0 15px !important;border-radius:15px !important;
+}
+.login-screen .login-field input {font-size:13px !important}
+.login-screen .login-options {font-size:10px !important;margin:1px 2px 3px !important}
+.login-screen .login-submit {height:52px !important;min-height:52px !important;font-size:14px !important;border-radius:15px !important}
+.login-screen .login-divider {margin:19px 0 14px !important;font-size:10px !important}
+.login-screen .social-buttons {gap:13px !important}
+.login-screen .social-buttons button {width:44px !important;height:42px !important;border-radius:13px !important}
+.login-screen .create-account {font-size:11px !important;margin:17px 0 0 !important}
+.login-security {width:min(100%,360px) !important}
+.login-security .login-signature {font-size:9px !important}
+.login-security .login-copyright {font-size:10px !important}
+@media (min-width:700px) {
+  .login-screen .login-panel {width:min(80vw,360px) !important;max-width:360px !important;padding:54px 32px 34px !important}
+  .login-screen .login-brand-logo {width:190px !important;height:108px !important}
+}
+@media (max-height:700px) {
+  .login-screen {justify-content:flex-start !important;gap:9px !important;padding-top:10px !important;padding-bottom:8px !important}
+  .login-brand-logo {height:56px !important}
+  .login-screen .login-panel {padding:30px 20px 17px !important}
+  .login-screen .login-avatar {width:44px !important;height:44px !important;margin-bottom:3px !important}
+  .login-screen .login-panel h2 {font-size:22px !important;margin:0 0 2px !important}
+  .login-screen .login-subtitle {font-size:10px !important;margin-bottom:10px !important}
+  .login-screen .login-panel form {gap:8px !important}
+  .login-screen .login-field,.login-screen .login-submit {height:42px !important;min-height:42px !important}
+  .login-screen .login-divider {margin:9px 0 7px !important}
+  .login-screen .social-buttons button {height:34px !important}
+  .login-screen .create-account {margin-top:8px !important}
+}
+@media (max-width:360px) {
+  .login-screen .login-panel {width:calc(100vw - 32px) !important;padding-left:17px !important;padding-right:17px !important}
+}
