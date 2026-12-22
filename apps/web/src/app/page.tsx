@@ -32,9 +32,8 @@ export default function SplashPage() {
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" />
           </div>
           <p className="dtech-intro__caption">A DSQUARE TECHNOLOGY</p>
-          <span className="dtech-intro__accent" aria-hidden="true" />
         </section>
-        <div className="dtech-intro__footline" aria-hidden="true"><span /> DIGITAL INNOVATION <b>•</b> TECHNOLOGY <b>•</b> DESIGN <span /></div>
+        <div className="dtech-intro__footline" aria-hidden="true">DIGITAL INNOVATION&nbsp; • &nbsp;TECHNOLOGY&nbsp; • &nbsp;DESIGN</div>
       </main>
     );
   }
