@@ -1152,38 +1152,144 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .creator-key-result small{font-size:11px;color:#ddd}
 
 
-/* Thème sombre neutre : arrière-plans assombris, surfaces de dialogue plus claires. */
-:root{color-scheme:dark;background:#08090d}
-html,body{background:#08090d}
-.login-screen{background:#08090d}
-.login-shade{background:linear-gradient(135deg,rgba(3,4,8,.96),rgba(8,9,15,.94) 52%,rgba(14,13,20,.91))}
-.login-screen:before,.login-top-glow{display:none!important}
-.login-panel{background:linear-gradient(145deg,#f4f2f7,#dedbe5)!important;border:1px solid rgba(255,255,255,.72);color:#17151d;box-shadow:0 22px 60px rgba(0,0,0,.68),0 1px 0 #fff inset!important}
-.login-panel h2{color:#17151d!important}
-.login-subtitle{color:#625c6b!important}
-.login-field{background:#fff!important;border:1px solid #d6d1dc!important;box-shadow:inset 0 1px 3px #0000000d!important}
-.login-field input{color:#211d28!important}
-.login-field input::placeholder{color:#817b88!important}
-.login-security{color:#eee!important}
-.login-security .security-store-icon{filter:grayscale(1) brightness(1.8)!important;opacity:.3}
-.onboarding-screen{background-color:#07080c!important;background-image:none!important}
-.onboarding-screen:before{z-index:-2;background:linear-gradient(135deg,rgba(0,0,0,.94),rgba(7,8,12,.91) 55%,rgba(13,13,17,.88))!important}
-.onboarding-violet-wash{background:linear-gradient(145deg,rgba(0,0,0,.54),rgba(5,5,8,.25) 48%,rgba(0,0,0,.7))!important}
-.onboarding-card{background:linear-gradient(145deg,rgba(48,48,56,.98),rgba(31,31,38,.98))!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:0 24px 80px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.12)!important;color:#f7f6f8}
-.onboarding-card .onboarding-subtitle,.onboarding-card .onboarding-hint{color:#c9c6cf}
-.onboarding-input{background:#f2f1f4!important;color:#211f25!important;border:1px solid #c9c6cf!important}
-.onboarding-choice{background:#292830!important;border-color:#57545f!important;color:#f7f6f8!important}
-.onboarding-choice small{color:#c4c0ca!important}
-.onboarding-choice.selected{background:#3a3742!important;border-color:#e5bd67!important}
-.onboarding-footer{color:#d7d4dc!important}
-.home-screen{background:linear-gradient(145deg,#08090d,#111218 60%,#17171d)!important}
-.home-screen:after{background:linear-gradient(135deg,rgba(0,0,0,.22),rgba(0,0,0,.04) 52%,rgba(0,0,0,.18))!important}
-.home-sidebar{background:#111218!important;color:#f4f2f6!important}
-.home-main{background:transparent!important;color:#f4f2f6!important}
-.home-welcome{background:linear-gradient(135deg,#33313a,#24232a)!important;border-color:#4a4752!important;color:#fff!important}
-.home-welcome p{color:#d4d0d9!important}
-.home-tile{background:#e9e7ed!important;color:#201d25!important;border-color:#fff!important}
-.home-tile small{color:#625d68!important}
-.home-footer{color:#c1bdc8!important}
-.creator-key-result{background:#292830!important;border-color:#55515e!important}
-.creator-key-result code{background:#111!important;color:#f4d78b!important}
+/* BOUTIKä — correction du voile : conserver les backgrounds originaux et les assombrir subtilement. */
+/* Les images bck_mobile/bck_desk restent intactes; seul un calque noir translucide est superposé. */
+.startup-screen--boutika{
+  background-color:#100526 !important;
+  background-image:
+    linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.44)),
+    url("/assets/branding/bck_mobile.png") !important;
+  background-position:center !important;
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+}
+.login-screen{
+  background-color:#100526 !important;
+  background-image:
+    linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.48)),
+    url("/assets/branding/bck_mobile.png") !important;
+  background-position:center !important;
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+}
+@media(min-width:700px){
+  .startup-screen--boutika{
+    background-image:linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,.46)),url("/assets/branding/bck_desk.png") !important;
+  }
+  .login-screen{
+    background-image:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,.48)),url("/assets/branding/bck_desk.png") !important;
+  }
+}
+/* Les formes décoratives violettes ne doivent pas recouvrir le voile ni dénaturer la photo. */
+.login-screen:before,.login-top-glow{display:none !important}
+.login-shade{background:transparent !important}
+/* Panneau de connexion : surface claire, lisible et distincte du fond assombri. */
+.login-screen .login-panel{
+  background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(239,235,246,.94)) !important;
+  border:1px solid rgba(255,255,255,.88) !important;
+  color:#211735 !important;
+  box-shadow:0 22px 58px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter:blur(18px) saturate(1.12);
+  -webkit-backdrop-filter:blur(18px) saturate(1.12);
+}
+.login-screen .login-panel h2{color:#211735 !important}
+.login-screen .login-subtitle{color:#655b73 !important}
+.login-screen .login-field{
+  background:rgba(255,255,255,.94) !important;
+  border:1px solid rgba(91,70,122,.22) !important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.06) !important;
+}
+.login-screen .login-field input{color:#211735 !important}
+.login-screen .login-field input::placeholder{color:#81788c !important}
+.login-screen .login-security{color:#fff !important;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+/* Onboarding : garder la photographie d'origine et remplacer les lavis opaques par un voile noir modéré. */
+.onboarding-screen{
+  background-color:#100526 !important;
+  background-image:
+    linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.48)),
+    url("/assets/branding/bck_mobile.png") !important;
+  background-position:center !important;
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+}
+.onboarding-screen:before{display:none !important}
+.onboarding-violet-wash{
+  background:linear-gradient(145deg,rgba(0,0,0,.10),rgba(0,0,0,.04) 48%,rgba(0,0,0,.16)) !important;
+}
+@media(min-width:700px){
+  .onboarding-screen{
+    background-image:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,.48)),url("/assets/branding/bck_desk.png") !important;
+  }
+}
+/* Cartes et champs plus lumineux que le fond, avec accents dorés conservés. */
+.onboarding-card{
+  background:linear-gradient(145deg,rgba(42,31,61,.91),rgba(25,20,39,.90)) !important;
+  border:1px solid rgba(255,255,255,.34) !important;
+  box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.18) !important;
+  backdrop-filter:blur(18px) saturate(1.12);
+  -webkit-backdrop-filter:blur(18px) saturate(1.12);
+  color:#fff !important;
+}
+.onboarding-card .onboarding-subtitle,.onboarding-card .onboarding-hint{color:#e0d8eb !important}
+.onboarding-input{
+  background:rgba(255,255,255,.94) !important;
+  color:#211735 !important;
+  border:1px solid rgba(255,255,255,.82) !important;
+}
+.onboarding-input::placeholder{color:#777080 !important}
+.onboarding-choice{
+  background:rgba(255,255,255,.12) !important;
+  border-color:rgba(255,255,255,.30) !important;
+  color:#fff !important;
+}
+.onboarding-choice small{color:#e1d9eb !important}
+.onboarding-choice.selected{
+  background:rgba(240,206,83,.20) !important;
+  border-color:#f0ce53 !important;
+}
+.onboarding-footer{color:#fff !important;text-shadow:0 1px 7px rgba(0,0,0,.65)}
+/* Tableau de bord : conserver sa palette violette d'origine, ajouter une atténuation discrète,
+   puis renforcer la luminosité des surfaces utiles au lieu de remplacer le fond par du noir. */
+.home-screen{
+  position:relative;
+  isolation:isolate;
+  background:linear-gradient(135deg,rgba(244,240,255,.98),rgba(239,233,251,.96) 48%,rgba(248,245,255,.98)) !important;
+  color:#211a35 !important;
+}
+.home-screen:after{
+  content:"";
+  position:fixed;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  background:rgba(12,7,25,.14) !important;
+}
+.home-sidebar,.home-main{position:relative;z-index:1}
+.home-sidebar{background:linear-gradient(180deg,#2a1748,#1d1035) !important;color:#fff !important}
+.home-main{background:transparent !important;color:#211a35 !important}
+.home-topbar{
+  background:rgba(255,255,255,.96) !important;
+  color:#241936 !important;
+  box-shadow:0 5px 20px rgba(26,12,48,.08);
+}
+.home-welcome{
+  background:linear-gradient(110deg,rgba(64,37,99,.97),rgba(91,57,137,.96)) !important;
+  border:1px solid rgba(255,255,255,.24) !important;
+  color:#fff !important;
+  box-shadow:0 16px 38px rgba(25,10,45,.22) !important;
+}
+.home-welcome p{color:#eee7f7 !important}
+.home-tile{
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(244,239,250,.97)) !important;
+  color:#281b40 !important;
+  border:1px solid rgba(255,255,255,.95) !important;
+  box-shadow:0 10px 26px rgba(28,13,49,.14) !important;
+}
+.home-tile small{color:#625873 !important}
+.home-footer{color:#625873 !important}
+.creator-key-result{
+  background:rgba(42,31,61,.92) !important;
+  border-color:rgba(255,255,255,.25) !important;
+  backdrop-filter:blur(12px);
+}
+.creator-key-result code{background:rgba(0,0,0,.42) !important;color:#ffe18b !important}
