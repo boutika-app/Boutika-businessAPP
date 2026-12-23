@@ -382,7 +382,7 @@ a{color:inherit}
 }
 @media(prefers-reduced-motion:reduce){
  .startup-screen--boutika .boutika-store-image{opacity:1;animation:none;transform:translate(-50%,-50%)}
- .startup-screen--boutika .boutika-cart-image{opacity:1;animation:none;transform:translate(-50%,0)}
+ .startup-screen--boutika .boutika-cart-image{opacity:1;animation:none;transform:none}
  .startup-screen--boutika .boutika-loading-ring,.startup-screen--boutika .boutika-spark{animation:none}
  .startup-screen--boutika .boutika-loading-track span{animation:none;width:100%}
 }
@@ -1313,7 +1313,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .admin-placeholder h2{font-size:18px;margin:18px 0 8px}
 .admin-placeholder p{font-size:13px;line-height:1.65;color:#6d647a}
 .admin-placeholder small{font-size:10px;color:#8a8196}
-.startup-screen--boutika .boutika-cart-image{animation:boutikaCartReveal .85s cubic-bezier(.18,.78,.22,1) 2s forwards,boutikaCartFloat 3.2s ease-in-out 2.85s infinite}
+.startup-screen--boutika .boutika-cart-image{animation:boutikaCartFromRight 3s 2s cubic-bezier(.16,.82,.22,1) both !important}
 @media(max-width:380px){.home-topbar__right{gap:8px}.home-user-label{max-width:92px}.home-sidebar nav .home-nav-disabled{white-space:nowrap;padding:9px;font-size:10px}}
 @media(max-height:600px){.startup-screen--boutika{padding-top:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.startup-screen--boutika .boutika-splash-heading p{font-size:11px}.startup-screen--boutika .boutika-cart-image{height:44%;bottom:0}.startup-screen--boutika .boutika-splash-footer{gap:4px}.dtech-intro__logo-stage{width:min(58vw,220px)}.dtech-intro__identity{gap:12px}}
 @media(prefers-reduced-motion:reduce){.startup-screen--boutika .boutika-cart-image{opacity:1;animation:none;transform:translate(-50%,0)}.dtech-intro__caption{animation:none}}
