@@ -25,10 +25,13 @@ function loadImage(url: string): Promise<void> {
 
 async function prepareSplashAssets(urls: string[]) {
   // Never hold the user indefinitely if a slow connection cannot fetch an asset.
-  await Promise.race([
-    Promise.all(urls.map(loadImage)),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
-  ]);
+  await new Promise<void>((resolve) => {
+    const timeout = window.setTimeout(resolve, 12000);
+    void Promise.all(urls.map(loadImage)).then(() => {
+      window.clearTimeout(timeout);
+      resolve();
+    });
+  });
 }
 
 export default function SplashPage() {
