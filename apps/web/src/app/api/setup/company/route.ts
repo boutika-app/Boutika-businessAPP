@@ -31,6 +31,7 @@ export async function POST(request: NextRequest) {
         data: { organizationId: organization.id },
       });
       if (binding.count !== 1) throw new Error("LICENCE_BOUND");
+      await tx.category.create({ data: { organizationId: organization.id, name: "Général", description: "Catégorie par défaut", color: "#6B4A91" } });
       await tx.device.create({data:{deviceKey:input.deviceKey,organizationId:organization.id,licenseId:license.id,label:"Appareil principal",lastSeenAt:new Date()}});
       await tx.auditLog.create({data:{organizationId:organization.id,action:"COMPANY_CREATED",resource:"Organization",resourceId:organization.id,metadata:{licenseId:license.id}}});
       return {id:organization.id,name:organization.name,logoUrl:organization.logoUrl};
