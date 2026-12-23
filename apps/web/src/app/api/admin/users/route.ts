@@ -36,7 +36,7 @@ async function administrator() {
   return { session, response: null };
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   const auth = await administrator();
   if (!auth.session) return auth.response!;
   try {
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
   }
-  const auth = await administrator(request);
+  const auth = await administrator();
   if (!auth.session) return auth.response!;
   let input: z.infer<typeof createSchema>;
   try { input = createSchema.parse(await request.json()); }
