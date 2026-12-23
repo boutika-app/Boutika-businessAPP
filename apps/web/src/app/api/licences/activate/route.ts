@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     }
     if (license.status === "ACTIVE") {
       if (license.activationDeviceId !== input.deviceKey) return result({ error: "Cette licence est déjà activée sur un autre appareil.", valid: false }, 409);
-      return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId) });
+      return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId });
     }
     const activated = await prisma.license.updateMany({
       where: { id: license.id, status: "PENDING", activationDeviceId: null, organizationId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       }
       return result({ error: "Cette licence ne peut plus être activée. Vérifiez son statut auprès du Créateur.", valid: false }, 409);
     }
-    return result({ activated: true, resumed: false, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: false });
+    return result({ activated: true, resumed: false, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: false, organizationId: null });
   } catch {
     return result({ error: "Le serveur de licences est indisponible. Aucune activation hors ligne n'est autorisée." }, 503);
   }
