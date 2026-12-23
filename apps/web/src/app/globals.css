@@ -1317,3 +1317,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(max-width:380px){.home-topbar__right{gap:8px}.home-user-label{max-width:92px}.home-sidebar nav .home-nav-disabled{white-space:nowrap;padding:9px;font-size:10px}}
 @media(max-height:600px){.startup-screen--boutika{padding-top:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.startup-screen--boutika .boutika-splash-heading p{font-size:11px}.startup-screen--boutika .boutika-cart-image{height:44%;bottom:0}.startup-screen--boutika .boutika-splash-footer{gap:4px}.dtech-intro__logo-stage{width:min(58vw,220px)}.dtech-intro__identity{gap:12px}}
 @media(prefers-reduced-motion:reduce){.startup-screen--boutika .boutika-cart-image{opacity:1;animation:none;transform:translate(-50%,0)}.dtech-intro__caption{animation:none}}
+
+.creator-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;color:#e8deef;font-size:11px}
+@media(max-width:380px){.creator-toolbar{align-items:flex-start;flex-direction:column}}
