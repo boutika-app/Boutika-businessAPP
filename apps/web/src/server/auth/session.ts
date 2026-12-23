@@ -12,6 +12,13 @@ export async function getAuthenticatedSession() {
     include: {
       user: {
         include: {
+          roles: {
+            include: {
+              role: {
+                include: { permissions: { include: { permission: { select: { key: true } } } } },
+              },
+            },
+          },
           organization: {
             include: {
               licenses: {
@@ -28,6 +35,10 @@ export async function getAuthenticatedSession() {
   if (!session || session.expiresAt <= now || session.user.status !== "ACTIVE") return null;
   if (session.user.organization.licenses.length === 0) return null;
 
+  const permissions = [...new Set(session.user.roles.flatMap(userRole =>
+    userRole.role.permissions.map(rolePermission => rolePermission.permission.key),
+  ))];
+
   return {
     user: { id: session.user.id, fullName: session.user.fullName, username: session.user.username },
     company: {
@@ -35,5 +46,11 @@ export async function getAuthenticatedSession() {
       name: session.user.organization.name,
       logoUrl: session.user.organization.logoUrl,
     },
+    permissions,
   };
+}
+
+export async function hasPermission(permission: string): Promise<boolean> {
+  const session = await getAuthenticatedSession();
+  return session?.permissions.includes(permission) ?? false;
 }
