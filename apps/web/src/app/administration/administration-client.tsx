@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import UsersManagement from "./users-management";
 import RolesManagement from "./roles-management";
+import CompanySettings from "./company-settings";
 
 const sections = [
   ["overview", "Vue générale", "▦"],
+  ["company", "Entreprise", "⌂"],
   ["users", "Comptes", "♙"],
   ["roles", "Rôles & permissions", "⚑"],
   ["licences", "Licences", "⌑"],
@@ -29,6 +31,7 @@ const placeholders: Record<string, { title: string; description: string }> = {
   users: { title: "Comptes utilisateurs", description: "Créez des comptes et gérez leurs accès à cette entreprise." },
   roles: { title: "Rôles & permissions", description: "Définissez les droits de chaque profil et attribuez-les aux utilisateurs." },
   overview: { title: "Vue générale", description: "Les indicateurs de santé et les opérations réelles seront affichés lorsque les connecteurs de supervision seront activés." },
+  company: { title: "Configuration de l’entreprise", description: "Modifiez l’identité, les coordonnées et la devise principale de votre entreprise." },
   licences: { title: "Gestion des licences", description: "L'émission initiale existe dans l'espace Créateur. La consultation, la révocation, la suspension et l'historique administrateur restent à raccorder." },
   documents: { title: "Documents PDF", description: "Le stockage, la génération, l'archivage et le contrôle des documents seront ajoutés dans un prochain jalon." },
   database: { title: "Bases de données", description: "La base Preview et la base Production sont séparées. Les opérations de sauvegarde, restauration et contrôle de schéma ne sont pas encore pilotables depuis cette interface." },
@@ -42,6 +45,7 @@ export default function AdministrationClient() {
   const isInfrastructure = section === "infrastructure";
   const isUsers = section === "users";
   const isRoles = section === "roles";
+  const isCompany = section === "company";
   const placeholder = placeholders[section];
 
   return (
@@ -67,8 +71,9 @@ export default function AdministrationClient() {
 
           {isUsers ? <UsersManagement /> : null}
           {isRoles ? <RolesManagement /> : null}
+          {isCompany ? <CompanySettings /> : null}
 
-          {!isUsers && !isRoles && isInfrastructure ? (
+          {!isUsers && !isRoles && !isCompany && isInfrastructure ? (
             <>
               <div className="admin-overview">
                 <article><small>Références renseignées</small><strong>3 / 4</strong><em>Pas encore de test API en direct</em></article>
@@ -92,7 +97,7 @@ export default function AdministrationClient() {
               </div>
               <div className="admin-notice"><strong>Protection des migrations.</strong> Les clés API et mots de passe ne seront jamais stockés dans les paramètres publics. Avant tout basculement, BOUTIKä devra tester les accès, créer une sauvegarde vérifiée, contrôler les données transférées et proposer un retour arrière.</div>
             </>
-          ) : !isUsers && !isRoles ? (
+          ) : !isUsers && !isRoles && !isCompany ? (
             <section className="admin-placeholder">
               <span aria-hidden="true">◷</span>
               <h2>Section en cours de consolidation</h2>
