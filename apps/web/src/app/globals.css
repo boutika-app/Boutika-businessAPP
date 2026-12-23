@@ -1330,3 +1330,27 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(max-width:600px){.admin-overview{grid-template-columns:1fr}.infrastructure-grid{grid-template-columns:1fr}.admin-nav button{white-space:nowrap;padding:9px;font-size:10px}.admin-nav button span{display:none}.admin-content{padding:22px 16px 36px}}
 
 @media(prefers-reduced-motion:reduce){.startup-screen--boutika .boutika-splash-logo{width:min(66vw,260px)!important;height:clamp(112px,22svh,174px)!important}.startup-screen--boutika .boutika-cart-image{width:min(70%,330px)!important;height:min(54%,300px)!important;right:2%;left:auto;bottom:5%;opacity:1;transform:none;animation:none!important}}
+
+/* Account administration */
+.users-management{display:grid;gap:18px;margin-top:22px;max-width:1000px}
+.users-create-card,.users-list-card{padding:20px;border:1px solid #e8e2ef;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(28,13,49,.07)}
+.users-create-card h2,.users-list-heading h2{margin:0 0 6px;font-size:16px;color:#281b40}
+.users-create-card>p,.users-list-heading p{margin:0 0 16px;color:#766c83;font-size:11px;line-height:1.5}
+.users-create-card form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.users-create-card label{display:grid;gap:6px;color:#5d526d;font-size:10px;font-weight:700}
+.users-create-card input{width:100%;min-width:0;height:42px;padding:0 11px;border:1px solid #ddd5e8;border-radius:9px;background:#fff;color:#241936;font-size:12px}
+.users-create-card button,.users-list-heading button,.users-table-wrap button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:#5c3a8c;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.users-create-card button:disabled,.users-list-heading button:disabled,.users-table-wrap button:disabled{opacity:.55;cursor:not-allowed}
+.users-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.users-table-wrap{width:100%;overflow-x:auto}
+.users-table-wrap table{width:100%;border-collapse:collapse;min-width:560px;text-align:left}
+.users-table-wrap th{padding:11px 9px;color:#877b95;font-size:9px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #eee9f3}
+.users-table-wrap td{padding:12px 9px;border-bottom:1px solid #f0edf4;color:#514660;font-size:11px}
+.users-table-wrap td strong,.users-table-wrap td small{display:block}
+.users-table-wrap td strong{color:#2c203c;font-size:11px}
+.users-table-wrap td small{margin-top:3px;color:#877d91;font-size:9px}
+.users-status{display:inline-flex;padding:5px 8px;border-radius:99px;font-size:9px;font-weight:800}
+.users-status--active{background:#e4f5ed;color:#24784f}.users-status--suspended{background:#fce9e8;color:#a43b36}
+.users-empty{padding:20px;color:#7b7187;font-size:11px;text-align:center}
+.users-feedback{padding:10px 12px;border-radius:9px;background:#e9f5ed;color:#286a49;font-size:11px}.users-feedback--error{background:#fff0ef;color:#a23b35}
+@media(max-width:700px){.users-create-card form{grid-template-columns:1fr}.users-create-card button{width:100%}.users-list-heading{align-items:flex-start;flex-direction:column}.users-list-heading button{width:100%}}
