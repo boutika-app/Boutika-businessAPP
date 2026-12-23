@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
 import { verifyPassword } from "../../../../server/auth/password";
 import { createCreatorSessionToken } from "../../../../server/auth/creator-session";
+import { clearLoginFailures, loginThrottleKey, loginThrottleStatus, registerFailedLogin } from "../../../../server/auth/login-throttle";
 
 export const runtime = "nodejs";
 const schema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) }).strict();
@@ -19,38 +20,49 @@ export async function POST(request: NextRequest) {
   try { input = schema.parse(await request.json()); }
   catch { return NextResponse.json({ error: "Identifiants invalides." }, { status: 400 }); }
 
-  if (input.email.trim().toLowerCase() !== email) {
-    return NextResponse.json({ error: "Identifiants incorrects." }, { status: 401 });
-  }
-
-  let account;
+  const throttleId = loginThrottleKey(request, "creator", input.email);
   try {
-    account = await prisma.creatorAccount.findUnique({ where: { id: "primary" } });
-    const passwordHash = account?.passwordHash ?? bootstrapHash;
-    if (!verifyPassword(input.password, passwordHash)) {
-      return NextResponse.json({ error: "Identifiants incorrects." }, { status: 401 });
-    }
-    if (!account) {
-      account = await prisma.creatorAccount.upsert({
-        where: { id: "primary" },
-        create: { id: "primary", email, passwordHash: bootstrapHash },
-        update: {},
+    const throttle = await loginThrottleStatus(throttleId);
+    if (throttle.blocked) {
+      return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, {
+        status: 429, headers: { "Retry-After": String(throttle.retryAfterSeconds), "Cache-Control": "no-store" },
       });
     }
-  } catch {
-    return NextResponse.json({ error: "Stockage du compte créateur indisponible." }, { status: 503 });
-  }
+    if (input.email.trim().toLowerCase() !== email) {
+      await registerFailedLogin(throttleId);
+      return NextResponse.json({ error: "Identifiants incorrects." }, { status: 401 });
+    }
 
-  const expiresAt = Date.now() + 60 * 60 * 1000;
-  const token = createCreatorSessionToken(email, account.passwordHash, expiresAt);
-  const response = NextResponse.json({ authenticated: true, email });
-  response.headers.set("Cache-Control", "no-store");
-  response.cookies.set("boutika_creator", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/api/creator",
-    maxAge: 60 * 60,
-  });
-  return response;
+    let account;
+    try {
+      account = await prisma.creatorAccount.findUnique({ where: { id: "primary" } });
+      const passwordHash = account?.passwordHash ?? bootstrapHash;
+      if (!verifyPassword(input.password, passwordHash)) {
+        await registerFailedLogin(throttleId);
+        return NextResponse.json({ error: "Identifiants incorrects." }, { status: 401 });
+      }
+      if (!account) {
+        account = await prisma.creatorAccount.upsert({
+          where: { id: "primary" },
+          create: { id: "primary", email, passwordHash: bootstrapHash },
+          update: {},
+        });
+      }
+    } catch {
+      return NextResponse.json({ error: "Stockage du compte créateur indisponible." }, { status: 503 });
+    }
+
+    await clearLoginFailures(throttleId);
+    const expiresAt = Date.now() + 60 * 60 * 1000;
+    const token = createCreatorSessionToken(email, account.passwordHash, expiresAt);
+    const response = NextResponse.json({ authenticated: true, email });
+    response.headers.set("Cache-Control", "no-store");
+    response.cookies.set("boutika_creator", token, {
+      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict",
+      path: "/api/creator", maxAge: 60 * 60,
+    });
+    return response;
+  } catch {
+    return NextResponse.json({ error: "Service d’authentification indisponible." }, { status: 503 });
+  }
 }
