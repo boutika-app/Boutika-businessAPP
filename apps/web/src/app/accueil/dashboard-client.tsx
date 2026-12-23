@@ -18,12 +18,18 @@ const tiles = [
   { icon: "⚙", label: "Administration", description: "Paramètres et infrastructure", href: "/administration", available: true },
 ] as const;
 
-export default function DashboardClient({ company, user }: { company: Company; user: User }) {
+export default function DashboardClient({ company, user, permissions }: { company: Company; user: User; permissions: string[] }) {
   const router = useRouter();
   const [online, setOnline] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [summaryError, setSummaryError] = useState("");
+  const visibleTiles = tiles.filter(tile => {
+    if (tile.label === "Produits") return permissions.includes("products.read");
+    if (tile.label === "Stocks") return permissions.includes("stock.read");
+    if (tile.label === "Administration") return permissions.includes("infrastructure.manage");
+    return true;
+  });
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -37,6 +43,7 @@ export default function DashboardClient({ company, user }: { company: Company; u
   }, []);
 
   useEffect(() => {
+    if (!permissions.includes("reports.read")) { setSummaryError("Les indicateurs ne sont pas autorisés pour votre rôle."); return; }
     let active = true;
     fetch("/api/dashboard/summary", { cache: "no-store" }).then(async response => {
       const data = await response.json();
@@ -44,7 +51,7 @@ export default function DashboardClient({ company, user }: { company: Company; u
       if (active) setSummary(data as DashboardSummary);
     }).catch(error => { if (active) setSummaryError(error instanceof Error ? error.message : "Indicateurs indisponibles."); });
     return () => { active = false; };
-  }, []);
+  }, [permissions]);
 
   async function logout() {
     if (loggingOut) return;
@@ -63,7 +70,7 @@ export default function DashboardClient({ company, user }: { company: Company; u
         <Link href="/accueil" className="home-brand">BOUTIK<span>ä</span></Link>
         <p>ESPACE DE GESTION</p>
         <nav aria-label="Navigation principale">
-          {tiles.map((tile, index) => tile.available ? (
+          {visibleTiles.map((tile, index) => tile.available ? (
             <Link key={tile.label} href={tile.href} className={index === 0 ? "active" : ""}>
               <span>{tile.icon}</span>{tile.label}
             </Link>
@@ -110,7 +117,7 @@ export default function DashboardClient({ company, user }: { company: Company; u
           </section>
           <h2 className="home-section-title">Accès rapides</h2>
           <div className="home-tiles">
-            {tiles.map(tile => tile.available ? (
+            {visibleTiles.map(tile => tile.available ? (
               <Link key={tile.label} href={tile.href} className="home-tile">
                 <span>{tile.icon}</span><strong>{tile.label}</strong><small>{tile.description}</small><b>→</b>
               </Link>
