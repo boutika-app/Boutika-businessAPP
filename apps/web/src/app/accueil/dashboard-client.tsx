@@ -105,6 +105,7 @@ export default function DashboardClient({ company, user }: { company: Company; u
                 <article><small>Valeur d’achat du stock</small><strong>{summary.metrics.inventoryCost.toLocaleString("fr-FR")} {company.currency}</strong></article>
               </div>
               {summary.lowStock.length > 0 && <div className="dashboard-low-stock"><h3>Produits à réapprovisionner</h3>{summary.lowStock.map(item=><div key={item.id}><span>{item.name}<small>{item.sku}</small></span><strong>{item.quantity} / seuil {item.minimum}</strong></div>)}</div>}
+              {summary.recentMovements.length > 0 && <div className="dashboard-recent-movements"><h3>Derniers mouvements de stock</h3>{summary.recentMovements.map(item=><div key={item.id}><span>{item.product}<small>{item.sku} · {new Date(item.createdAt).toLocaleDateString("fr-FR")}</small></span><strong className={item.quantity<0?"movement-out":"movement-in"}>{item.quantity>0?"+":""}{item.quantity}</strong></div>)}</div>}
             </> : <p className="dashboard-summary-state">{summaryError || "Chargement des indicateurs depuis la base de données…"}</p>}
           </section>
           <h2 className="home-section-title">Accès rapides</h2>
