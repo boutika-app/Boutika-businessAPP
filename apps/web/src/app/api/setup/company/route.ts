@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
@@ -19,18 +20,18 @@ export async function POST(request: NextRequest) {
   try { input = schema.parse(await request.json()); } catch { return NextResponse.json({error:"Informations d’entreprise invalides."},{status:400}); }
   if (input.logo && !/^data:image\/(png|jpeg|webp);base64,/.test(input.logo)) return NextResponse.json({error:"Format du logo non accepté."},{status:400});
   try {
-    const keyHash = (await import("node:crypto")).createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
+    const keyHash = createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
     const result = await prisma.$transaction(async tx => {
       const license = await tx.license.findUnique({where:{keyHash}});
       if (!license || license.status !== "ACTIVE" || license.activationDeviceId !== input.deviceKey || (license.expiresAt && license.expiresAt <= new Date())) throw new Error("LICENCE_INVALID");
       if (license.organizationId) throw new Error("LICENCE_BOUND");
       const organization = await tx.organization.create({data:{name:input.name,sector:input.sector,phone:input.phone,address:input.address,logoUrl:input.logo || null}});
-      await tx.license.update({where:{id:license.id},data:{organizationId:organization.id}});
+      const binding = await tx.license.updateMany({\n        where: { id: license.id, status: "ACTIVE", activationDeviceId: input.deviceKey, organizationId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },\n        data: { organizationId: organization.id },\n      });\n      if (binding.count !== 1) throw new Error("LICENCE_BOUND");
       await tx.device.create({data:{deviceKey:input.deviceKey,organizationId:organization.id,licenseId:license.id,label:"Appareil principal",lastSeenAt:new Date()}});
       await tx.auditLog.create({data:{organizationId:organization.id,action:"COMPANY_CREATED",resource:"Organization",resourceId:organization.id,metadata:{licenseId:license.id}}});
       return {id:organization.id,name:organization.name,logoUrl:organization.logoUrl};
     });
-    return NextResponse.json({saved:true,company:result});
+    return NextResponse.json({saved:true,company:result},{headers:{"Cache-Control":"no-store"}});
   } catch(error) {
     const message = error instanceof Error ? error.message : "";
     if(message==="LICENCE_INVALID") return NextResponse.json({error:"Licence non activée sur cet appareil ou expirée."},{status:403});
