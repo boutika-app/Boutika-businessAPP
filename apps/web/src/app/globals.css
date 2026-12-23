@@ -1328,3 +1328,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){.onboarding-card,.login-panel,.home-content,.admin-content{animation:none}}
 
 @media(max-width:600px){.admin-overview{grid-template-columns:1fr}.infrastructure-grid{grid-template-columns:1fr}.admin-nav button{white-space:nowrap;padding:9px;font-size:10px}.admin-nav button span{display:none}.admin-content{padding:22px 16px 36px}}
+
+@media(prefers-reduced-motion:reduce){.startup-screen--boutika .boutika-splash-logo{width:min(66vw,260px)!important;height:clamp(112px,22svh,174px)!important}.startup-screen--boutika .boutika-cart-image{width:min(70%,330px)!important;height:min(54%,300px)!important;right:2%;left:auto;bottom:5%;opacity:1;transform:none;animation:none!important}}
