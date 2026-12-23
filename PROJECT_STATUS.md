@@ -66,4 +66,4 @@ Les écrans de splash, licence, entreprise, administrateur, connexion, tableau d
 - Toutes les modifications de cette phase sont limitées à `feat/boutika-foundation-v1`.
 - Les ajustements de schéma ont été ajoutés sous forme de migrations versionnées ; la table de limitation des tentatives a été créée uniquement dans la base Preview.
 - La base Production n'a reçu aucune migration ni donnée de test pendant cette phase.
-- Aucun déploiement Vercel ni merge vers la branche de production n'a été lancé.
+- Aucun déploiement de production ni merge vers la branche de production n'a été lancé. Les pushes GitHub ont déclenché des builds Preview automatiques ; les builds encore en attente ou en cours ont été annulés pour préserver le quota. Aucune version de cette consolidation n'est actuellement confirmée en ligne.
