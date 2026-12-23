@@ -8,8 +8,8 @@ type Company = { id: string; name: string; logoUrl: string | null };
 type User = { id: string; fullName: string; username: string };
 const tiles = [
   { icon: "▦", label: "Tableau de bord", description: "Vue d'ensemble de votre activité", href: "/accueil", available: true },
-  { icon: "▤", label: "Produits", description: "Aperçu de conception — données de démonstration", href: "/apercu/quincaillerie", available: true },
-  { icon: "▥", label: "Stocks", description: "Module en préparation", href: "", available: false },
+  { icon: "▤", label: "Produits", description: "Catalogue réel, catégories et tarifs", href: "/produits", available: true },
+  { icon: "▥", label: "Stocks", description: "Quantités, entrées et sorties", href: "/stocks", available: true },
   { icon: "▣", label: "Ventes / Caisse", description: "Module en préparation", href: "", available: false },
   { icon: "▧", label: "Achats", description: "Module en préparation", href: "", available: false },
   { icon: "▨", label: "Facturation", description: "Module en préparation", href: "", available: false },
@@ -20,7 +20,7 @@ const tiles = [
 export default function DashboardClient({ company, user }: { company: Company; user: User }) {
   const router = useRouter();
   const [online, setOnline] = useState(true);
-  const [loggingOut, setLoggingOut] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);\n  const [summary, setSummary] = useState<DashboardSummary | null>(null);\n  const [summaryError, setSummaryError] = useState("");
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -33,7 +33,7 @@ export default function DashboardClient({ company, user }: { company: Company; u
     };
   }, []);
 
-  async function logout() {
+  useEffect(() => {\n    let active = true;\n    fetch("/api/dashboard/summary", { cache: "no-store" }).then(async response => {\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "Indicateurs indisponibles.");\n      if (active) setSummary(data as DashboardSummary);\n    }).catch(error => { if (active) setSummaryError(error instanceof Error ? error.message : "Indicateurs indisponibles."); });\n    return () => { active = false; };\n  }, []);\n\n  async function logout() {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
@@ -80,6 +80,20 @@ export default function DashboardClient({ company, user }: { company: Company; u
             <div><small>ESPACE OPÉRATIONNEL</small><h2>Votre gestion commence ici.</h2><p>Retrouvez les outils disponibles et identifiez les modules en cours de préparation.</p></div>
             <span className="home-welcome-mark">Bä</span>
           </div>
+          <section className="dashboard-live">
+            <div className="dashboard-live-heading"><div><small>ACTIVITÉ RÉELLE</small><h2>Vue de votre entreprise</h2></div><span>{summary?.period || "Chargement…"}</span></div>
+            {summary ? <>
+              <div className="dashboard-metrics">
+                <article><small>Produits actifs</small><strong>{summary.metrics.productsCount}</strong></article>
+                <article><small>Catégories</small><strong>{summary.metrics.categoriesCount}</strong></article>
+                <article><small>Stocks faibles</small><strong>{summary.metrics.lowStockCount}</strong></article>
+                <article><small>Ventes enregistrées</small><strong>{summary.metrics.salesCount}</strong></article>
+                <article><small>Chiffre d’affaires calculé</small><strong>{summary.metrics.revenue.toLocaleString("fr-FR")} CDF</strong></article>
+                <article><small>Valeur d’achat du stock</small><strong>{summary.metrics.inventoryCost.toLocaleString("fr-FR")} CDF</strong></article>
+              </div>
+              {summary.lowStock.length > 0 && <div className="dashboard-low-stock"><h3>Produits à réapprovisionner</h3>{summary.lowStock.map(item=><div key={item.id}><span>{item.name}<small>{item.sku}</small></span><strong>{item.quantity} / seuil {item.minimum}</strong></div>)}</div>}
+            </> : <p className="dashboard-summary-state">{summaryError || "Chargement des indicateurs depuis la base de données…"}</p>}
+          </section>
           <h2 className="home-section-title">Accès rapides</h2>
           <div className="home-tiles">
             {tiles.map(tile => tile.available ? (
