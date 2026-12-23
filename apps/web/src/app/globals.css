@@ -1320,3 +1320,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 .creator-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;color:#e8deef;font-size:11px}
 @media(max-width:380px){.creator-toolbar{align-items:flex-start;flex-direction:column}}
+
+/* Subtle page transitions and narrow-device safeguards. */
+@keyframes boutikaPageEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.onboarding-card,.login-panel,.home-content,.admin-content{animation:boutikaPageEnter .34s ease-out both}
+@media(max-width:340px){.home-tiles{grid-template-columns:1fr}.home-tile{min-height:108px}.onboarding-card{padding-left:13px;padding-right:13px}.onboarding-progress small{font-size:7px}.login-panel{padding-left:12px!important;padding-right:12px!important}.admin-content{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){.onboarding-card,.login-panel,.home-content,.admin-content{animation:none}}
