@@ -2,7 +2,7 @@ name: BOUTIKä CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/boutika-foundation-v1]
   pull_request:
     branches: [main]
 
