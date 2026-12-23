@@ -45,6 +45,7 @@ export async function getAuthenticatedSession() {
       id: session.user.organization.id,
       name: session.user.organization.name,
       logoUrl: session.user.organization.logoUrl,
+      currency: session.user.organization.currency,
     },
     permissions,
   };
