@@ -16,6 +16,8 @@ export default function UsersManagement() {
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [resetUserId, setResetUserId] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -113,7 +115,7 @@ export default function UsersManagement() {
                     <td><strong>{user.fullName}</strong><small>@{user.username}</small></td>
                     <td>{user.roles.join(", ") || "Aucun rôle"}</td>
                     <td><span className={user.status === "ACTIVE" ? "users-status users-status--active" : "users-status users-status--suspended"}>{user.status === "ACTIVE" ? "Actif" : user.status === "SUSPENDED" ? "Suspendu" : "Invité"}</span></td>
-                    <td><button type="button" onClick={() => void changeStatus(user)} disabled={busy || user.status === "INVITED"}>{user.status === "ACTIVE" ? "Suspendre" : "Réactiver"}</button></td>
+                    <td><div className="users-row-actions"><button type="button" onClick={() => void changeStatus(user)} disabled={busy || user.status === "INVITED"}>{user.status === "ACTIVE" ? "Suspendre" : "Réactiver"}</button><button type="button" className="users-reset-toggle" onClick={() => { setResetUserId(resetUserId === user.id ? null : user.id); setNewPassword(""); }}>Mot de passe</button></div>{resetUserId === user.id && <form className="users-reset-form" onSubmit={event => void resetUserPassword(event, user.id)}><input type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} minLength={10} maxLength={200} autoComplete="new-password" placeholder="Nouveau mot de passe" required/><button type="submit" disabled={busy}>Confirmer</button></form>}</td>
                   </tr>
                 ))}
               </tbody>
