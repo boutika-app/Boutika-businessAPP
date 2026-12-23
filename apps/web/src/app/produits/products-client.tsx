@@ -10,7 +10,7 @@ type Product = {
 };
 const blank = { sku: "", name: "", description: "", categoryId: "", unit: "pièce", purchasePrice: "0", sellingPrice: "0", minimumStock: "0", initialStock: "0" };
 
-export default function ProductsClient({ canWrite }: { canWrite: boolean }) {
+export default function ProductsClient({ canWrite, currency }: { canWrite: boolean; currency: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState(blank);
@@ -149,7 +149,7 @@ export default function ProductsClient({ canWrite }: { canWrite: boolean }) {
       <section className="catalog-panel">
         <div className="catalog-list-heading"><div><h2>Catalogue des produits</h2><p>{products.length} produit(s) actif(s)</p></div><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un produit…"/></div>
         {loading ? <p className="catalog-empty">Chargement du catalogue…</p> : filtered.length===0 ? <p className="catalog-empty">Aucun produit correspondant.</p> :
-          <div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix vente</th><th>Stock</th>{canWrite&&<th>Actions</th>}</tr></thead><tbody>{filtered.map(product=><tr key={product.id}><td><strong>{product.name}</strong><small>{product.sku}</small></td><td>{product.category}</td><td>{product.sellingPrice.toLocaleString("fr-FR")} CDF</td><td><span className={product.lowStock?"catalog-stock-low":"catalog-stock-ok"}>{product.stockQuantity} {product.unit}</span></td>{canWrite&&<td><div className="catalog-actions"><button type="button" onClick={()=>edit(product)} disabled={busy}>Modifier</button><button type="button" className="catalog-archive" onClick={()=>void archive(product)} disabled={busy}>Archiver</button></div></td>}</tr>)}</tbody></table></div>}
+          <div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix vente</th><th>Stock</th>{canWrite&&<th>Actions</th>}</tr></thead><tbody>{filtered.map(product=><tr key={product.id}><td><strong>{product.name}</strong><small>{product.sku}</small></td><td>{product.category}</td><td>{product.sellingPrice.toLocaleString("fr-FR")} {currency}</td><td><span className={product.lowStock?"catalog-stock-low":"catalog-stock-ok"}>{product.stockQuantity} {product.unit}</span></td>{canWrite&&<td><div className="catalog-actions"><button type="button" onClick={()=>edit(product)} disabled={busy}>Modifier</button><button type="button" className="catalog-archive" onClick={()=>void archive(product)} disabled={busy}>Archiver</button></div></td>}</tr>)}</tbody></table></div>}
       </section>
     </div>
   );
