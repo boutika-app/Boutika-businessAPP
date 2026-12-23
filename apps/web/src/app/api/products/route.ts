@@ -109,7 +109,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const target = await prisma.product.findFirst({ where: { id: input.productId, organizationId: session.company.id, isDemo: false } });
     if (!target) return NextResponse.json({ error: "Produit introuvable." }, { status: 404 });
-    let categoryName = input.category;
+    let categoryName = input.categoryId === null ? "Général" : input.category;
     if (input.categoryId) {
       const category = await prisma.category.findFirst({ where: { id: input.categoryId, organizationId: session.company.id } });
       if (!category) return NextResponse.json({ error: "Catégorie introuvable." }, { status: 404 });
