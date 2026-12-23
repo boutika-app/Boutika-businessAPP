@@ -55,7 +55,7 @@ Les écrans de splash, licence, entreprise, administrateur, connexion, tableau d
 - [x] Navigation du centre d'administration rendue interactive ; les connecteurs non actifs sont explicitement signalés comme non activés.
 - [x] Endpoint de santé étendu pour vérifier réellement la connexion PostgreSQL.
 - [x] Workflow CI déclenché également sur la branche de fondation.
-- [ ] Résultat final CI (lint, typecheck, tests et build) à confirmer.
+- [x] CI GitHub réussie sur le commit applicatif `010efecaae4a41af55329fc4ceb820b8a277835b` : lint, typecheck, tests et build.
 - [ ] Comparaison visuelle sur téléphones réels et plusieurs dimensions ; aucune conformité aux 16 maquettes ne sera déclarée sans cette revue.
 - [ ] Déploiement Preview des derniers commits après validation CI et disponibilité du quota Vercel.
 - [ ] Exécuter et enregistrer les nouvelles migrations sur Preview ; ne pas appliquer à Production sans validation distincte.
