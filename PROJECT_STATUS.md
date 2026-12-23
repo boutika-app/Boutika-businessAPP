@@ -15,9 +15,9 @@ Dernière mise à jour : 2026-12-22
 - [x] Parcours de configuration et connexion, tableau de bord responsive et accès à l'administration.
 - [x] Raccourci DTECH à sept clics sur le pied de page de l'écran de configuration et de connexion.
 - [x] Générer et appliquer la migration initiale sur Neon : 22 tables, index, contraintes relationnelles et historique Prisma vérifié.
-- [ ] Créer et sécuriser le flux d'émission des clés de licence (aucune clé de test n'est créée sur la base de production).
-- [ ] Persister la création d'entreprise et d'administrateur en base ; le formulaire actuel d'onboarding conserve encore des données côté navigateur.
-- [ ] Authentification réelle, sessions HttpOnly, contrôle des rôles et protection des routes.
+- [x] Flux d'émission des clés de licence côté Créateur : clé aléatoire renforcée, stockage SHA-256, durée et état PENDING (Preview uniquement).
+- [x] Persistance serveur de l'entreprise et du premier administrateur ; les identifiants de parcours ne remplacent pas les validations serveur.
+- [x] Authentification réelle, sessions HttpOnly/SameSite strict, sessions stockées sous forme de hash, contrôle des permissions et protection serveur du tableau de bord et de l'administration.
 - [ ] Connecter la file IndexedDB au moteur et aux API de synchronisation.
 - [ ] Connecteurs réels Vercel, Neon et GitHub pour tester, sauvegarder et migrer l'infrastructure.
 - [ ] Tests automatisés, build de production et revue responsive sur appareils réels.
@@ -38,3 +38,30 @@ Le seed prépare dix références QNC-001 à QNC-010 en FC (CDF), marquées isDe
 
 ## Revue visuelle
 Les écrans de splash, licence, entreprise, administrateur, connexion, tableau de bord et centre d'administration doivent être comparés aux maquettes originales. Ne déclarer aucune conformité avant comparaison avec les références visuelles.
+
+
+## Consolidation technique — 23 décembre 2026
+- [x] Splash DTECH séquencé : logo puis signature, deux secondes par phase.
+- [x] Splash BOUTIKä : préchargement des ressources, animation du chariot retardée à deux secondes, adaptation aux changements de largeur et aux écrans courts.
+- [x] Respect de `prefers-reduced-motion` conservé pour les animations principales.
+- [x] Compte Créateur déclaré dans Prisma et migration versionnée ; signature de session corrigée pour les adresses e-mail avec points.
+- [x] Déconnexion Créateur et invalidation de session après changement de mot de passe.
+- [x] Émission des licences renforcée avec 128 bits aléatoires ; activation en ligne existante conservée.
+- [x] Limitation persistante des tentatives de connexion (utilisateurs et Créateur), avec empreinte de clé non réversible.
+- [x] Session applicative contrôlée côté serveur ; l'accès est refusé si la session, le compte ou la licence ne sont plus valides.
+- [x] Permissions attribuées au rôle Administrateur lors de la configuration initiale ; l'espace Infrastructure exige la permission dédiée.
+- [x] Modules métier non disponibles désactivés visuellement au tableau de bord au lieu de simuler des interactions.
+- [x] Navigation du centre d'administration rendue interactive ; les connecteurs non actifs sont explicitement signalés comme non activés.
+- [x] Endpoint de santé étendu pour vérifier réellement la connexion PostgreSQL.
+- [x] Workflow CI déclenché également sur la branche de fondation.
+- [ ] Résultat final CI (lint, typecheck, tests et build) à confirmer.
+- [ ] Comparaison visuelle sur téléphones réels et plusieurs dimensions ; aucune conformité aux 16 maquettes ne sera déclarée sans cette revue.
+- [ ] Déploiement Preview des derniers commits après validation CI et disponibilité du quota Vercel.
+- [ ] Exécuter et enregistrer les nouvelles migrations sur Preview ; ne pas appliquer à Production sans validation distincte.
+- [ ] Tests fonctionnels de bout en bout : création d'entreprise, compte administrateur, connexion, émission, activation, expiration et refus hors ligne.
+
+## Protection des environnements
+- Toutes les modifications de cette phase sont limitées à `feat/boutika-foundation-v1`.
+- Les ajustements de schéma ont été ajoutés sous forme de migrations versionnées ; la table de limitation des tentatives a été créée uniquement dans la base Preview.
+- La base Production n'a reçu aucune migration ni donnée de test pendant cette phase.
+- Aucun déploiement Vercel ni merge vers la branche de production n'a été lancé.
