@@ -58,6 +58,15 @@ enum InfrastructureKind {
   DOMAIN
 }
 
+model LoginThrottle {
+  id              String   @id
+  attempts        Int      @default(0)
+  windowStartedAt DateTime
+  lockedUntil     DateTime?
+  updatedAt       DateTime @updatedAt
+  @@index([lockedUntil])
+}
+
 model CreatorAccount {
   id           String   @id
   email        String   @unique
