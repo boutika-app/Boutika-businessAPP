@@ -87,6 +87,29 @@ export default function UsersManagement() {
     }
   }
 
+  async function resetUserPassword(event: FormEvent<HTMLFormElement>, userId: string) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, newPassword }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Réinitialisation impossible.");
+      setResetUserId(null);
+      setNewPassword("");
+      setNotice("Mot de passe réinitialisé ; les anciennes sessions ont été révoquées.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Réinitialisation impossible.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="users-management">
       <section className="users-create-card">
