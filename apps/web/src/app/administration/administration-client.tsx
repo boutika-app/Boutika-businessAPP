@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import UsersManagement from "./users-management";
 
 const sections = [
   ["overview", "Vue générale", "▦"],
+  ["users", "Comptes & rôles", "♙"],
   ["licences", "Licences", "⌑"],
   ["documents", "Documents PDF", "▤"],
   ["infrastructure", "Infrastructure & serveurs", "▣"],
@@ -22,6 +24,7 @@ const providers = [
 ];
 
 const placeholders: Record<string, { title: string; description: string }> = {
+  users: { title: "Comptes & rôles", description: "Créez des comptes standards et gérez leur accès à cette entreprise." },
   overview: { title: "Vue générale", description: "Les indicateurs de santé et les opérations réelles seront affichés lorsque les connecteurs de supervision seront activés." },
   licences: { title: "Gestion des licences", description: "L'émission initiale existe dans l'espace Créateur. La consultation, la révocation, la suspension et l'historique administrateur restent à raccorder." },
   documents: { title: "Documents PDF", description: "Le stockage, la génération, l'archivage et le contrôle des documents seront ajoutés dans un prochain jalon." },
@@ -34,6 +37,7 @@ const placeholders: Record<string, { title: string; description: string }> = {
 export default function AdministrationClient() {
   const [section, setSection] = useState("infrastructure");
   const isInfrastructure = section === "infrastructure";
+  const isUsers = section === "users";
   const placeholder = placeholders[section];
 
   return (
@@ -57,7 +61,9 @@ export default function AdministrationClient() {
           <h1>{isInfrastructure ? "Infrastructure & serveurs" : placeholder?.title}</h1>
           <p className="admin-lead">{isInfrastructure ? "Gérez les fournisseurs de BOUTIKä, préparez vos migrations et contrôlez la continuité de service sans rendre l’application dépendante d’un hébergeur unique." : placeholder?.description}</p>
 
-          {isInfrastructure ? (
+          {isUsers ? <UsersManagement /> : null}
+
+          {!isUsers && isInfrastructure ? (
             <>
               <div className="admin-overview">
                 <article><small>Références renseignées</small><strong>3 / 4</strong><em>Pas encore de test API en direct</em></article>
@@ -81,14 +87,14 @@ export default function AdministrationClient() {
               </div>
               <div className="admin-notice"><strong>Protection des migrations.</strong> Les clés API et mots de passe ne seront jamais stockés dans les paramètres publics. Avant tout basculement, BOUTIKä devra tester les accès, créer une sauvegarde vérifiée, contrôler les données transférées et proposer un retour arrière.</div>
             </>
-          ) : (
+          ) : !isUsers ? (
             <section className="admin-placeholder">
               <span aria-hidden="true">◷</span>
               <h2>Section en cours de consolidation</h2>
               <p>{placeholder?.description}</p>
               <small>Cette section ne lance actuellement aucune opération sur les données ou l’infrastructure.</small>
             </section>
-          )}
+          ) : null}
         </div>
       </section>
     </main>
