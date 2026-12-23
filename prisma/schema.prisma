@@ -87,6 +87,7 @@ model Organization {
   users     User[]
   roles     Role[]
   products  Product[]
+  categories Category[]
   stockMovements StockMovement[]
   sales     Sale[]
   purchases Purchase[]
@@ -274,6 +275,20 @@ model MigrationJob {
   @@index([status, createdAt])
 }
 
+model Category {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  color          String   @default("#6B4A91")
+  products       Product[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
 model Product {
   id             String        @id @default(cuid())
   organizationId String
@@ -282,6 +297,8 @@ model Product {
   name           String
   description    String?
   category       String        @default("Général")
+  categoryId     String?
+  categoryRecord Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   unit           String        @default("pièce")
   purchasePrice  Decimal       @default(0) @db.Decimal(18, 2)
   sellingPrice   Decimal       @default(0) @db.Decimal(18, 2)
