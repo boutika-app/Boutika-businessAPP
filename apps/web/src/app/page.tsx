@@ -35,17 +35,21 @@ export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
   const [readyStage, setReadyStage] = useState<Stage | null>(null);
+  const [showCaption, setShowCaption] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     let timer: number | undefined;
+    let captionTimer: number | undefined;
     setReadyStage(null);
+    setShowCaption(false);
 
     const background = window.matchMedia("(min-width: 700px)").matches
       ? "/assets/branding/bck_desk.png"
       : "/assets/branding/bck_mobile.png";
 
-    const isDesktop = window.matchMedia("(min-width: 700px)").matches;
+    const viewportQuery = window.matchMedia("(min-width: 700px)");
+    const isDesktop = viewportQuery.matches;
     const assets =
       stage === "dtech"
         ? [background, "/assets/branding/dtech-logo.png"]
@@ -57,9 +61,17 @@ export default function SplashPage() {
             "/assets/3d/boutika-shopping-cart-3d(1).png",
           ];
 
+    const preloadForViewport = () => {
+      const desktop = viewportQuery.matches;
+      const nextBackground = desktop ? "/assets/branding/bck_desk.png" : "/assets/branding/bck_mobile.png";
+      const nextAssets = stage === "dtech" ? [nextBackground, "/assets/branding/dtech-logo.png"] : [nextBackground, desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png", "/assets/3d/boutika-shopping-cart-3d(1).png"];
+      void prepareSplashAssets(nextAssets);
+    };
+    viewportQuery.addEventListener("change", preloadForViewport);
     void prepareSplashAssets(assets).then(() => {
       if (cancelled) return;
       setReadyStage(stage);
+      if (stage === "dtech") captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
       // The display duration starts only once this screen's visual assets are ready.
       const displayDuration = stage === "dtech" ? 4000 : 5000;
       timer = window.setTimeout(() => {
@@ -71,6 +83,8 @@ export default function SplashPage() {
     return () => {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
+      if (captionTimer !== undefined) window.clearTimeout(captionTimer);
+      viewportQuery.removeEventListener("change", preloadForViewport);
     };
   }, [stage, router]);
 
@@ -81,7 +95,7 @@ export default function SplashPage() {
           <div className="dtech-intro__logo-stage">
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" fetchPriority="high" decoding="async" />
           </div>
-          <p className="dtech-intro__caption">A DTECH Technology</p>
+          {showCaption && <p className="dtech-intro__caption">A DTECH Technology</p>}
         </section>
       </main>
     );
