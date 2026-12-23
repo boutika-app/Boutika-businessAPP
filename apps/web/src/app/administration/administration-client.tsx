@@ -40,8 +40,15 @@ const placeholders: Record<string, { title: string; description: string }> = {
   audit: { title: "Journal d’audit", description: "La table d'audit est créée. La consultation filtrée et l'export sécurisé restent à construire." },
 };
 
-export default function AdministrationClient() {
-  const [section, setSection] = useState("infrastructure");
+export default function AdministrationClient({ permissions }: { permissions: string[] }) {
+  const availableSections = sections.filter(([id]) => {
+    if (["users", "roles"].includes(id)) return permissions.includes("users.manage");
+    if (id === "company") return permissions.includes("settings.manage");
+    if (id === "infrastructure" || ["licences","documents","database","migration","devices","audit"].includes(id)) return permissions.includes("infrastructure.manage");
+    return true;
+  });
+  const initialSection = permissions.includes("infrastructure.manage") ? "infrastructure" : permissions.includes("users.manage") ? "users" : "company";
+  const [section, setSection] = useState(initialSection);
   const isInfrastructure = section === "infrastructure";
   const isUsers = section === "users";
   const isRoles = section === "roles";
@@ -54,7 +61,7 @@ export default function AdministrationClient() {
         <Link href="/accueil" className="admin-logo">BOUTIK<span>ä</span></Link>
         <p className="admin-nav-label">CENTRE D’ADMINISTRATION</p>
         <nav className="admin-nav" aria-label="Sections d'administration">
-          {sections.map(([id, label, icon]) => (
+          {availableSections.map(([id, label, icon]) => (
             <button key={id} type="button" className={section === id ? "active" : ""} aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>
               <span>{icon}</span>{label}
             </button>
