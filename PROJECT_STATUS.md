@@ -1,6 +1,6 @@
 # BOUTIKä — suivi du développement
 
-Dernière mise à jour : 2026-12-22
+Dernière mise à jour : 2026-12-23
 
 ## Jalon Fondation v1 — en cours de revue
 - [x] Base Neon PostgreSQL du projet provisionnée et connectivité initiale vérifiée.
@@ -12,7 +12,16 @@ Dernière mise à jour : 2026-12-22
 - [x] Interface d'activation bloquée hors connexion.
 - [x] Centre de présentation de l'infrastructure Vercel / Neon / GitHub.
 - [x] Configuration de référence des quatre connexions (Vercel, Neon, GitHub, domaine) enregistrée dans InfrastructureConfig sans secrets.
-- [x] Parcours de configuration et connexion, tableau de bord responsive et accès à l'administration.
+- [x] Parcours de création d'entreprise, configuration du profil, connexion et administration sécurisés.
+- [x] API de configuration du profil d'entreprise : identité, secteur, téléphone, adresse, devise et logo.
+- [x] Validation en ligne des licences : activation initiale obligatoire, vérification de statut, expiration, suspension, révocation et reprise contrôlée sur le même appareil.
+- [x] Authentification utilisateur avec limitation persistante des tentatives, sessions HttpOnly stockées sous forme de hash et contrôle des licences côté serveur.
+- [x] Gestion des comptes : création, suspension, réactivation, réinitialisation des mots de passe et révocation des sessions.
+- [x] Gestion des rôles personnalisés et permissions granulaires, avec attribution sécurisée aux utilisateurs.
+- [x] Tableau de bord dynamique alimenté par les données réelles : produits, catégories, ventes enregistrées, valeur du stock, alertes de seuil et derniers mouvements.
+- [x] Catalogue produits : création, modification, archivage, prix, unités, catégories et stock initial.
+- [x] Gestion des catégories : création, renommage, suppression avec conservation des produits associés.
+- [x] Gestion des stocks : entrées, sorties, retours, ajustements, historique et prévention des sorties supérieures au stock disponible.
 - [x] Raccourci DTECH à sept clics sur le pied de page de l'écran de configuration et de connexion.
 - [x] Générer et appliquer la migration initiale sur Neon : 22 tables, index, contraintes relationnelles et historique Prisma vérifié.
 - [x] Flux d'émission des clés de licence côté Créateur : clé aléatoire renforcée, stockage SHA-256, durée et état PENDING (Preview uniquement).
@@ -27,9 +36,9 @@ Le seed prépare dix références QNC-001 à QNC-010 en FC (CDF), marquées isDe
 
 ## Sécurité et limites de cette version
 - L'activation initiale nécessite une requête en ligne au serveur et ne peut pas être effectuée en mode avion.
-- Le raccourci de sept clics n'authentifie pas le créateur ; la route créateur reste une porte protégée à configurer.
+- Le raccourci DTECH n'accorde aucun privilège : l'espace Créateur exige toujours une session Créateur vérifiée côté serveur.
 - Les boutons du centre d'infrastructure sont volontairement désactivés tant que les autorisations API et les connecteurs ne sont pas installés.
-- L'aperçu du tableau de bord n'est pas une authentification et ne doit pas être utilisé pour des données commerciales réelles.
+- La page `/apercu/quincaillerie` reste une maquette de démonstration ; le tableau de bord `/accueil` et les modules `/produits` et `/stocks` sont protégés et utilisent les données de l'entreprise.
 - Le socle PWA et la file locale ne suffisent pas à déclarer tous les modules pleinement Offline-First.
 
 ## Environnement de prévisualisation
@@ -49,21 +58,22 @@ Les écrans de splash, licence, entreprise, administrateur, connexion, tableau d
 - [x] Émission des licences renforcée avec 128 bits aléatoires ; activation en ligne existante conservée.
 - [x] Limitation persistante des tentatives de connexion (utilisateurs et Créateur), avec empreinte de clé non réversible.
 - [x] Session applicative contrôlée côté serveur ; l'accès est refusé si la session, le compte ou la licence ne sont plus valides.
-- [x] Permissions attribuées au rôle Administrateur lors de la configuration initiale ; l'espace Infrastructure exige la permission dédiée.
+- [x] Permissions attribuées au rôle Administrateur lors de la configuration initiale ; les sections d'administration sont filtrées selon les permissions de la session.
 - [x] Gestion des comptes dans l'administration : liste par entreprise, création avec rôle standard, suspension/réactivation, réinitialisation du mot de passe, révocation des sessions et journalisation ; protection contre la suspension du dernier administrateur.
 - [x] Modules métier non disponibles désactivés visuellement au tableau de bord au lieu de simuler des interactions.
 - [x] Navigation du centre d'administration rendue interactive ; les connecteurs non actifs sont explicitement signalés comme non activés.
 - [x] Endpoint de santé étendu pour vérifier réellement la connexion PostgreSQL.
 - [x] Workflow CI déclenché également sur la branche de fondation.
-- [x] CI GitHub réussie sur le commit applicatif `010efecaae4a41af55329fc4ceb820b8a277835b` : lint, typecheck, tests et build.
+- [x] CI GitHub réussie sur le commit applicatif `a730dc27336a9c4bdea96442c45c34ee15f931e8` : lint, typecheck, tests et build.
 - [ ] Comparaison visuelle sur téléphones réels et plusieurs dimensions ; aucune conformité aux 16 maquettes ne sera déclarée sans cette revue.
 - [ ] Déploiement Preview des derniers commits après validation CI et disponibilité du quota Vercel.
-- [ ] Exécuter et enregistrer les nouvelles migrations sur Preview ; ne pas appliquer à Production sans validation distincte.
-- [ ] Tests fonctionnels de bout en bout : création d'entreprise, compte administrateur, gestion des comptes, connexion, émission, activation, expiration et refus hors ligne.
-- [ ] Éditeur visuel de rôles personnalisés et permissions granulaires ; les rôles standards sont actuellement attribués par les règles serveur.
+- [x] Migrations CreatorAccount, LoginThrottle et Category exécutées et enregistrées dans l'historique Prisma de la base Preview ; la colonne Product.categoryId et ses contraintes sont présentes.
+- [x] Aucune donnée commerciale de test créée lors de cette migration ; Preview conserve zéro entreprise et zéro utilisateur.
+- [ ] Tests fonctionnels de bout en bout sur une version déployée : création d'entreprise, compte administrateur, gestion des comptes, connexion, émission, activation, expiration et refus hors ligne.
+- [x] Éditeur de rôles personnalisés et permissions granulaires ; attribution à un utilisateur et révocation de ses sessions après changement de rôle.
 
 ## Protection des environnements
 - Toutes les modifications de cette phase sont limitées à `feat/boutika-foundation-v1`.
-- Les ajustements de schéma ont été ajoutés sous forme de migrations versionnées ; la table de limitation des tentatives a été créée uniquement dans la base Preview.
+- Les ajustements de schéma sont versionnés et appliqués uniquement dans la base Neon Preview ; l'historique Prisma est à jour.
 - La base Production n'a reçu aucune migration ni donnée de test pendant cette phase.
-- Aucun déploiement de production ni merge vers la branche de production n'a été lancé. Les pushes GitHub ont déclenché des builds Preview automatiques ; les builds encore en attente ou en cours ont été annulés pour préserver le quota. Aucune version de cette consolidation n'est actuellement confirmée en ligne.
+- Aucun déploiement de production ni merge vers la branche de production n'a été lancé. Le dernier code est sur `feat/boutika-foundation-v1` ; le déploiement Preview reste à effectuer dès que le quota Vercel le permettra. Aucune version de cette consolidation n'est actuellement confirmée en ligne.
