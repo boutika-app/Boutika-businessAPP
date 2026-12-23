@@ -50,6 +50,7 @@ Les écrans de splash, licence, entreprise, administrateur, connexion, tableau d
 - [x] Limitation persistante des tentatives de connexion (utilisateurs et Créateur), avec empreinte de clé non réversible.
 - [x] Session applicative contrôlée côté serveur ; l'accès est refusé si la session, le compte ou la licence ne sont plus valides.
 - [x] Permissions attribuées au rôle Administrateur lors de la configuration initiale ; l'espace Infrastructure exige la permission dédiée.
+- [x] Gestion des comptes dans l'administration : liste par entreprise, création avec rôle standard, suspension/réactivation, réinitialisation du mot de passe, révocation des sessions et journalisation ; protection contre la suspension du dernier administrateur.
 - [x] Modules métier non disponibles désactivés visuellement au tableau de bord au lieu de simuler des interactions.
 - [x] Navigation du centre d'administration rendue interactive ; les connecteurs non actifs sont explicitement signalés comme non activés.
 - [x] Endpoint de santé étendu pour vérifier réellement la connexion PostgreSQL.
@@ -58,7 +59,8 @@ Les écrans de splash, licence, entreprise, administrateur, connexion, tableau d
 - [ ] Comparaison visuelle sur téléphones réels et plusieurs dimensions ; aucune conformité aux 16 maquettes ne sera déclarée sans cette revue.
 - [ ] Déploiement Preview des derniers commits après validation CI et disponibilité du quota Vercel.
 - [ ] Exécuter et enregistrer les nouvelles migrations sur Preview ; ne pas appliquer à Production sans validation distincte.
-- [ ] Tests fonctionnels de bout en bout : création d'entreprise, compte administrateur, connexion, émission, activation, expiration et refus hors ligne.
+- [ ] Tests fonctionnels de bout en bout : création d'entreprise, compte administrateur, gestion des comptes, connexion, émission, activation, expiration et refus hors ligne.
+- [ ] Éditeur visuel de rôles personnalisés et permissions granulaires ; les rôles standards sont actuellement attribués par les règles serveur.
 
 ## Protection des environnements
 - Toutes les modifications de cette phase sont limitées à `feat/boutika-foundation-v1`.
