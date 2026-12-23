@@ -33,7 +33,8 @@ export async function POST(request: NextRequest) {
     }
     if (license.status === "ACTIVE") {
       if (license.activationDeviceId !== input.deviceKey) return result({ error: "Cette licence est déjà activée sur un autre appareil.", valid: false }, 409);
-      return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId });
+      const linkedCompany = license.organizationId ? await prisma.organization.findUnique({ where: { id: license.organizationId }, select: { id: true, users: { select: { id: true }, take: 1 } } }) : null;
+      return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId, setupPending: Boolean(linkedCompany && linkedCompany.users.length === 0) });
     }
     const activated = await prisma.license.updateMany({
       where: { id: license.id, status: "PENDING", activationDeviceId: null, organizationId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
@@ -42,7 +43,8 @@ export async function POST(request: NextRequest) {
     if (activated.count !== 1) {
       const current = await prisma.license.findUnique({ where: { id: license.id }, select: { status: true, activationDeviceId: true } });
       if (current?.status === "ACTIVE" && current.activationDeviceId === input.deviceKey) {
-        return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId });
+        const linkedCompany = license.organizationId ? await prisma.organization.findUnique({ where: { id: license.organizationId }, select: { id: true, users: { select: { id: true }, take: 1 } } }) : null;
+        return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId, setupPending: Boolean(linkedCompany && linkedCompany.users.length === 0) });
       }
       return result({ error: "Cette licence ne peut plus être activée. Vérifiez son statut auprès du Créateur.", valid: false }, 409);
     }
