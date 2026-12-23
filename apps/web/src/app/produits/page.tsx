@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getAuthenticatedSession } from "../../server/auth/session";
 import ProductsClient from "./products-client";
 
@@ -10,7 +11,7 @@ export default async function ProductsPage() {
   if (!session.permissions.includes("products.read")) redirect("/accueil");
   return (
     <main className="module-screen">
-      <header className="module-header"><a href="/accueil">← Tableau de bord</a><div><strong>BOUTIKä</strong><span>Catalogue & catégories</span></div></header>
+      <header className="module-header"><Link href="/accueil">← Tableau de bord</Link><div><strong>BOUTIKä</strong><span>Catalogue & catégories</span></div></header>
       <section className="module-content"><p className="module-kicker">GESTION COMMERCIALE</p><h1>Produits et catégories</h1><p className="module-subtitle">Gérez votre catalogue, vos prix et vos niveaux de stock.</p><ProductsClient canWrite={session.permissions.includes("products.write")} currency={session.company.currency} /></section>
     </main>
   );
