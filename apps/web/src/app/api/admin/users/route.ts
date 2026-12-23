@@ -27,7 +27,7 @@ const standardPermissions = [
   ["reports.read", "Consulter les rapports"],
 ] as const;
 
-async function administrator(request: NextRequest) {
+async function administrator() {
   const session = await getAuthenticatedSession();
   if (!session) return { session: null, response: NextResponse.json({ error: "Authentification requise." }, { status: 401 }) };
   if (!session.permissions.includes("users.manage")) {
@@ -37,7 +37,7 @@ async function administrator(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await administrator(request);
+  const auth = await administrator();
   if (!auth.session) return auth.response!;
   try {
     const users = await prisma.user.findMany({
