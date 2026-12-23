@@ -7,5 +7,5 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const session = await getAuthenticatedSession();
   if (!session) redirect("/connexion");
-  return <DashboardClient company={session.company} user={session.user} />;
+  return <DashboardClient company={session.company} user={session.user} permissions={session.permissions} />;
 }
