@@ -58,6 +58,13 @@ enum InfrastructureKind {
   DOMAIN
 }
 
+model CreatorAccount {
+  id           String   @id
+  email        String   @unique
+  passwordHash String
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+}
+
 model Organization {
   id        String   @id @default(cuid())
   name      String
