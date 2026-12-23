@@ -41,10 +41,10 @@ export async function POST(request: NextRequest) {
       data: { status: "ACTIVE", activatedAt: now, activationDeviceId: input.deviceKey },
     });
     if (activated.count !== 1) {
-      const current = await prisma.license.findUnique({ where: { id: license.id }, select: { status: true, activationDeviceId: true } });
+      const current = await prisma.license.findUnique({ where: { id: license.id } });
       if (current?.status === "ACTIVE" && current.activationDeviceId === input.deviceKey) {
-        const linkedCompany = license.organizationId ? await prisma.organization.findUnique({ where: { id: license.organizationId }, select: { id: true, users: { select: { id: true }, take: 1 } } }) : null;
-        return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId, setupPending: Boolean(linkedCompany && linkedCompany.users.length === 0) });
+        const linkedCompany = current.organizationId ? await prisma.organization.findUnique({ where: { id: current.organizationId }, select: { id: true, users: { select: { id: true }, take: 1 } } }) : null;
+        return result({ activated: true, resumed: true, valid: true, expiresAt: current.expiresAt?.toISOString() ?? null, organizationBound: Boolean(current.organizationId), organizationId: current.organizationId, setupPending: Boolean(linkedCompany && linkedCompany.users.length === 0) });
       }
       return result({ error: "Cette licence ne peut plus être activée. Vérifiez son statut auprès du Créateur.", valid: false }, 409);
     }
