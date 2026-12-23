@@ -316,6 +316,7 @@ model Product {
   @@unique([organizationId, sku])
   @@index([organizationId, status])
   @@index([organizationId, isDemo])
+  @@index([categoryId])
 }
 
 model StockMovement {
