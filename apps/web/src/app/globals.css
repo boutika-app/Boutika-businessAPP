@@ -1397,3 +1397,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(max-width:520px){.company-settings-grid{grid-template-columns:1fr}.company-settings form>button{width:100%}}
 
 .category-edit-input{flex:1;min-width:80px;height:32px;padding:5px 8px;border:1px solid #ddd5e8;border-radius:7px;color:#2c203c;font-size:10px}.category-edit-button{padding:6px 9px;border:0;border-radius:7px;background:#eee9f5;color:#5c3a8c;font-size:9px;font-weight:700}
+
+.dashboard-recent-movements{margin-top:16px}.dashboard-recent-movements h3{margin:0 0 8px;color:#49365f;font-size:12px}.dashboard-recent-movements>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #eee9f3;color:#5f536e;font-size:10px}.dashboard-recent-movements small{display:block;margin-top:3px;color:#8a8093}.dashboard-recent-movements .movement-in{color:#24784f}.dashboard-recent-movements .movement-out{color:#a43b36}
