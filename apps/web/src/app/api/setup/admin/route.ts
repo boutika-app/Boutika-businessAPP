@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
@@ -7,6 +7,8 @@ import { hashPassword, hashSessionToken } from "../../../../server/auth/password
 export const runtime = "nodejs";
 const schema = z.object({
   organizationId: z.string().min(1),
+  licenseKey: z.string().trim().min(8).max(128),
+  deviceKey: z.string().uuid(),
   fullName: z.string().trim().min(2).max(120),
   username: z.string().trim().min(3).max(40).regex(/^[a-zA-Z0-9._-]+$/),
   password: z.string().min(10).max(200),
@@ -44,8 +46,9 @@ export async function POST(request: NextRequest) {
         where: { id: input.organizationId },
         include: { licenses: true, users: { select: { id: true } } },
       });
+      const keyHash = createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
       const activeLicense = organization?.licenses.some(license =>
-        license.status === "ACTIVE" && (!license.expiresAt || license.expiresAt > new Date()),
+        license.keyHash === keyHash && license.status === "ACTIVE" && license.activationDeviceId === input.deviceKey && (!license.expiresAt || license.expiresAt > new Date()),
       );
       if (!organization || organization.users.length > 0 || !activeLicense) throw new Error("SETUP_NOT_ALLOWED");
 
@@ -79,7 +82,7 @@ export async function POST(request: NextRequest) {
         data: { organizationId: organization.id, actorUserId: created.id, action: "ADMIN_CREATED", resource: "User", resourceId: created.id },
       });
       return created;
-    });
+    }, { isolationLevel: "Serializable" });
 
     const response = NextResponse.json({
       authenticated: true,
