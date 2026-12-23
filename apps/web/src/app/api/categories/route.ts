@@ -60,7 +60,7 @@ export async function PATCH(request: NextRequest) {
         await tx.auditLog.create({ data: { organizationId: session.company.id, actorUserId: session.user.id, action: "CATEGORY_DELETED", resource: "Category", resourceId: category.id } });
       });
     } else {
-      const { categoryId, delete: _delete, ...changes } = input;
+      const changes = { name: input.name, description: input.description, color: input.color };
       await prisma.$transaction(async tx => {
         await tx.category.update({ where: { id: category.id }, data: changes });
         if (changes.name) await tx.product.updateMany({ where: { organizationId: session.company.id, categoryId: category.id }, data: { category: changes.name } });
