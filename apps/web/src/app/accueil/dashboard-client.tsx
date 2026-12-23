@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Company = { id: string; name: string; logoUrl: string | null };
+type Company = { id: string; name: string; logoUrl: string | null; currency: string };
 type User = { id: string; fullName: string; username: string };
 type DashboardSummary = { period: string; metrics: { productsCount: number; categoriesCount: number; lowStockCount: number; salesCount: number; revenue: number; inventoryCost: number }; lowStock: { id: string; name: string; sku: string; quantity: number; minimum: number }[]; recentMovements: { id: string; type: string; quantity: number; product: string; sku: string; createdAt: string }[] };
 const tiles = [
@@ -101,8 +101,8 @@ export default function DashboardClient({ company, user }: { company: Company; u
                 <article><small>Catégories</small><strong>{summary.metrics.categoriesCount}</strong></article>
                 <article><small>Stocks faibles</small><strong>{summary.metrics.lowStockCount}</strong></article>
                 <article><small>Ventes enregistrées</small><strong>{summary.metrics.salesCount}</strong></article>
-                <article><small>Chiffre d’affaires calculé</small><strong>{summary.metrics.revenue.toLocaleString("fr-FR")} CDF</strong></article>
-                <article><small>Valeur d’achat du stock</small><strong>{summary.metrics.inventoryCost.toLocaleString("fr-FR")} CDF</strong></article>
+                <article><small>Chiffre d’affaires calculé</small><strong>{summary.metrics.revenue.toLocaleString("fr-FR")} {company.currency}</strong></article>
+                <article><small>Valeur d’achat du stock</small><strong>{summary.metrics.inventoryCost.toLocaleString("fr-FR")} {company.currency}</strong></article>
               </div>
               {summary.lowStock.length > 0 && <div className="dashboard-low-stock"><h3>Produits à réapprovisionner</h3>{summary.lowStock.map(item=><div key={item.id}><span>{item.name}<small>{item.sku}</small></span><strong>{item.quantity} / seuil {item.minimum}</strong></div>)}</div>}
             </> : <p className="dashboard-summary-state">{summaryError || "Chargement des indicateurs depuis la base de données…"}</p>}
