@@ -15,6 +15,8 @@ export default function ProductsClient({ canWrite, currency }: { canWrite: boole
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState(blank);
   const [categoryName, setCategoryName] = useState("");
+  const [editingCategory, setEditingCategory] = useState<string | null>(null);
+  const [editCategoryName, setEditCategoryName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -80,6 +82,18 @@ export default function ProductsClient({ canWrite, currency }: { canWrite: boole
     finally { setBusy(false); }
   }
 
+  async function saveCategory(category: Category) {
+    if (editCategoryName.trim().length < 2) { setError("Le nom de catégorie est trop court."); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/categories", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ categoryId: category.id, name: editCategoryName.trim() }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Modification impossible.");
+      setEditingCategory(null); setNotice("Catégorie renommée ; les produits associés ont été mis à jour."); await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Modification impossible."); }
+    finally { setBusy(false); }
+  }
+
   async function deleteCategory(category: Category) {
     if (!window.confirm("Supprimer la catégorie « " + category.name + " » ? Les produits seront conservés dans Général.")) return;
     setBusy(true); setError(""); setNotice("");
@@ -142,7 +156,7 @@ export default function ProductsClient({ canWrite, currency }: { canWrite: boole
         <section className="catalog-panel">
           <h2>Catégories</h2>
           <form className="category-create" onSubmit={createCategory}><input value={categoryName} onChange={e=>setCategoryName(e.target.value)} placeholder="Nom de la catégorie" minLength={2} maxLength={80} required/><button type="submit" disabled={busy}>Ajouter</button></form>
-          <div className="category-list">{categories.map(category=><div key={category.id} className="category-row"><i style={{background:category.color}}/><span>{category.name}<small>{category.productsCount ?? products.filter(p=>p.categoryId===category.id).length} produit(s)</small></span><button type="button" disabled={busy} onClick={()=>void deleteCategory(category)} aria-label={"Supprimer "+category.name}>×</button></div>)}{categories.length===0&&<p className="catalog-empty">Aucune catégorie personnalisée.</p>}</div>
+          <div className="category-list">{categories.map(category=><div key={category.id} className="category-row"><i style={{background:category.color}}/>{editingCategory===category.id?<><input className="category-edit-input" value={editCategoryName} onChange={e=>setEditCategoryName(e.target.value)} maxLength={80}/><button type="button" disabled={busy} onClick={()=>void saveCategory(category)}>OK</button><button type="button" onClick={()=>setEditingCategory(null)}>×</button></>:<><span>{category.name}<small>{category.productsCount ?? products.filter(p=>p.categoryId===category.id).length} produit(s)</small></span><button type="button" className="category-edit-button" disabled={busy} onClick={()=>{setEditingCategory(category.id);setEditCategoryName(category.name)}}>Modifier</button><button type="button" disabled={busy} onClick={()=>void deleteCategory(category)} aria-label={"Supprimer "+category.name}>×</button></>}</div>)}{categories.length===0&&<p className="catalog-empty">Aucune catégorie personnalisée.</p>}</div>
         </section>
       </div>}
       {!canWrite && <p className="catalog-readonly">Votre rôle permet la consultation du catalogue, mais pas sa modification.</p>}
