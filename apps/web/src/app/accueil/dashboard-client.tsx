@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 type Company = { id: string; name: string; logoUrl: string | null };
 type User = { id: string; fullName: string; username: string };
+type DashboardSummary = { period: string; metrics: { productsCount: number; categoriesCount: number; lowStockCount: number; salesCount: number; revenue: number; inventoryCost: number }; lowStock: { id: string; name: string; sku: string; quantity: number; minimum: number }[]; recentMovements: { id: string; type: string; quantity: number; product: string; sku: string; createdAt: string }[] };
 const tiles = [
   { icon: "▦", label: "Tableau de bord", description: "Vue d'ensemble de votre activité", href: "/accueil", available: true },
   { icon: "▤", label: "Produits", description: "Catalogue réel, catégories et tarifs", href: "/produits", available: true },
@@ -20,7 +21,9 @@ const tiles = [
 export default function DashboardClient({ company, user }: { company: Company; user: User }) {
   const router = useRouter();
   const [online, setOnline] = useState(true);
-  const [loggingOut, setLoggingOut] = useState(false);\n  const [summary, setSummary] = useState<DashboardSummary | null>(null);\n  const [summaryError, setSummaryError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [summaryError, setSummaryError] = useState("");
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -33,7 +36,17 @@ export default function DashboardClient({ company, user }: { company: Company; u
     };
   }, []);
 
-  useEffect(() => {\n    let active = true;\n    fetch("/api/dashboard/summary", { cache: "no-store" }).then(async response => {\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "Indicateurs indisponibles.");\n      if (active) setSummary(data as DashboardSummary);\n    }).catch(error => { if (active) setSummaryError(error instanceof Error ? error.message : "Indicateurs indisponibles."); });\n    return () => { active = false; };\n  }, []);\n\n  async function logout() {
+  useEffect(() => {
+    let active = true;
+    fetch("/api/dashboard/summary", { cache: "no-store" }).then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Indicateurs indisponibles.");
+      if (active) setSummary(data as DashboardSummary);
+    }).catch(error => { if (active) setSummaryError(error instanceof Error ? error.message : "Indicateurs indisponibles."); });
+    return () => { active = false; };
+  }, []);
+
+  async function logout() {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
