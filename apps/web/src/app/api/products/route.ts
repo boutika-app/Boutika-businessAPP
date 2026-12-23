@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../../server/auth/session";
@@ -115,7 +116,7 @@ export async function PATCH(request: NextRequest) {
       categoryName = category.name;
     }
     const { productId, ...changes } = input;
-    const data: Record<string, unknown> = { ...changes };
+    const data: Prisma.ProductUncheckedUpdateInput = { ...changes };
     if (input.categoryId === null) data.categoryId = null;
     if (categoryName) data.category = categoryName;
     await prisma.$transaction([
