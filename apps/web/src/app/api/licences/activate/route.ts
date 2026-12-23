@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     if (activated.count !== 1) {
       const current = await prisma.license.findUnique({ where: { id: license.id }, select: { status: true, activationDeviceId: true } });
       if (current?.status === "ACTIVE" && current.activationDeviceId === input.deviceKey) {
-        return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId) });
+        return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId });
       }
       return result({ error: "Cette licence ne peut plus être activée. Vérifiez son statut auprès du Créateur.", valid: false }, 409);
     }
