@@ -29,10 +29,10 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   if(input.status==="ACTIVE"&&current.status!=="SUSPENDED"&&current.status!=="ACTIVE")return NextResponse.json({error:"Seule une licence suspendue peut être réactivée."},{status:409});
   const data:any={};
   if(input.status)data.status=input.status;
-  if(input.expiresAt!==undefined)data.expiresAt=input.expiresAt?new Date(input.expiresAt):null;
+  if(input.expiresAt!==undefined){data.expiresAt=input.expiresAt?new Date(input.expiresAt):null;if(current.status==="EXPIRED"&&(!input.expiresAt||new Date(input.expiresAt)>new Date()))data.status="ACTIVE";}
   for(const field of ["companyName","contactName","companyPhone","companyAddress"] as const)if(input[field]!==undefined)data[field]=input[field];
   if(input.companyEmail!==undefined)data.companyEmail=input.companyEmail||null;
-  const updated=await prisma.license.update({where:{id},data});
+  const updated=await prisma.$transaction(async tx=>{const saved=await tx.license.update({where:{id},data});if(saved.organizationId){const orgData:any={};if(input.companyName!==undefined)orgData.name=input.companyName;if(input.companyPhone!==undefined)orgData.phone=input.companyPhone;if(input.companyAddress!==undefined)orgData.address=input.companyAddress;if(Object.keys(orgData).length)await tx.organization.update({where:{id:saved.organizationId},data:orgData});}return saved;});
   return NextResponse.json({updated:true,license:{id:updated.id,status:updated.status,expiresAt:updated.expiresAt?.toISOString()||null,companyName:updated.companyName}},{headers:{"Cache-Control":"no-store"}});
  }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Informations de modification invalides."},{status:400});return NextResponse.json({error:"Modification impossible."},{status:503})}
 }
