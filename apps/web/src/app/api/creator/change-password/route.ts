@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
   let input: z.infer<typeof schema>;
   try { input = schema.parse(await request.json()); }
-  catch { return NextResponse.json({ error: "Le nouveau mot de passe doit contenir au moins 10 caractères." }, { status: 400 }); }
+  catch { return NextResponse.json({ error: "Le nouveau mot de passe doit contenir au moins 6 caractères." }, { status: 400 }); }
 
   try {
     const account = await prisma.creatorAccount.findUnique({ where: { id: "primary" } });
