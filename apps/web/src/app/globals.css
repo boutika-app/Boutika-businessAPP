@@ -1507,3 +1507,38 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .creator-password summary{color:#fff;font-weight:800;cursor:pointer}
 .creator-password form{margin-top:14px}
 @media(max-width:600px){.creator-issue-grid{grid-template-columns:1fr}.creator-submit{grid-column:1}.creator-section{padding:13px}.creator-license-heading{flex-direction:column}.creator-license-actions>*{flex:1;text-align:center}}
+
+
+/* Splash visual correction: deep shadow in the upper half, softer but visible below. */
+.dtech-intro,
+.startup-screen--boutika {
+  background-color: #080511 !important;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, .82) 0%,
+      rgba(0, 0, 0, .70) 24%,
+      rgba(0, 0, 0, .56) 52%,
+      rgba(0, 0, 0, .38) 78%,
+      rgba(0, 0, 0, .30) 100%
+    ),
+    url("/assets/branding/bck_mobile.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+@media (min-width: 700px) {
+  .dtech-intro,
+  .startup-screen--boutika {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(0, 0, 0, .82) 0%,
+        rgba(0, 0, 0, .70) 24%,
+        rgba(0, 0, 0, .56) 52%,
+        rgba(0, 0, 0, .38) 78%,
+        rgba(0, 0, 0, .30) 100%
+      ),
+      url("/assets/branding/bck_desk.png") !important;
+  }
+}
