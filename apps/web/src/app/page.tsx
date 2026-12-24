@@ -26,8 +26,6 @@ export default function SplashPage() {
   const [showCaption, setShowCaption] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    let timer: number | undefined;
     let captionTimer: number | undefined;
     setReadyStage(stage);
     setShowCaption(false);
@@ -38,14 +36,13 @@ export default function SplashPage() {
 
     if (stage === "dtech") captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
     const displayDuration = stage === "dtech" ? 4000 : 5000;
-    timer = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (stage === "dtech") setStage("boutika");
       else router.replace(window.localStorage.getItem("boutika_setup_complete") === "true" && Boolean(window.localStorage.getItem("boutika_organization_id")) ? "/connexion" : "/licence");
     }, displayDuration);
 
     return () => {
-      cancelled = true;
-      if (timer !== undefined) window.clearTimeout(timer);
+      window.clearTimeout(timer);
       if (captionTimer !== undefined) window.clearTimeout(captionTimer);
       viewportQuery.removeEventListener("change", preloadForViewport);
     };
