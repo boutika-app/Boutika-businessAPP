@@ -181,6 +181,11 @@ model AuditLog {
 model License {
   id                String @id @default(cuid())
   keyHash           String @unique
+  companyName       String?
+  contactName       String?
+  companyPhone      String?
+  companyAddress    String?
+  companyEmail      String?
   status            LicenseStatus @default(PENDING)
   organizationId    String?
   organization      Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
