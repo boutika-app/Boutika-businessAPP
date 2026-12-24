@@ -5,20 +5,44 @@ import { useRouter } from "next/navigation";
 
 type Stage = "dtech" | "boutika";
 
-function preloadSplashAssets(stage: Stage) {
+function loadSplashImage(url: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = async () => {
+      try {
+        if (typeof image.decode === "function") await image.decode();
+        resolve();
+      } catch {
+        // A successful load with valid dimensions is usable even if decode() is unsupported.
+        if (image.naturalWidth > 0) resolve();
+        else reject(new Error(`Unable to decode splash image: ${url}`));
+      }
+    };
+    image.onerror = () => reject(new Error(`Unable to load splash image: ${url}`));
+    image.src = url;
+    if (image.complete && image.naturalWidth > 0) {
+      void image.decode?.().catch(() => undefined).then(() => resolve());
+    }
+  });
+}
+
+async function waitForSplashAssets(stage: Stage): Promise<void> {
   const desktop = window.matchMedia("(min-width: 700px)").matches;
   const background = desktop ? "/assets/branding/bck_desk.png" : "/assets/branding/bck_mobile.png";
   const assets = stage === "dtech"
     ? [background, "/assets/branding/dtech-logo.png"]
-    : [background, desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png", "/assets/3d/boutika-shopping-cart-3d(1).png"];
+    : [
+        background,
+        desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png",
+        "/assets/3d/boutika-shopping-cart-3d(1).png",
+      ];
 
-  // Start fetching immediately, but never block the splash animation on a large decorative asset.
-  for (const url of assets) {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = url;
-  }
+  // Every visible asset, including the CSS background and animated cart artwork,
+  // must be downloaded and decoded before the stage timer is allowed to start.
+  await Promise.all(assets.map(loadSplashImage));
 }
+
 export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
@@ -26,31 +50,65 @@ export default function SplashPage() {
   const [showCaption, setShowCaption] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    let timer: number | undefined;
     let captionTimer: number | undefined;
-    setReadyStage(stage);
-    setShowCaption(false);
-    const viewportQuery = window.matchMedia("(min-width: 700px)");
-    preloadSplashAssets(stage);
-    const preloadForViewport = () => preloadSplashAssets(stage);
-    viewportQuery.addEventListener("change", preloadForViewport);
+    let viewportQuery: MediaQueryList | undefined;
 
-    if (stage === "dtech") captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
-    const displayDuration = stage === "dtech" ? 4000 : 5000;
-    const timer = window.setTimeout(() => {
-      if (stage === "dtech") setStage("boutika");
-      else router.replace(window.localStorage.getItem("boutika_setup_complete") === "true" && Boolean(window.localStorage.getItem("boutika_organization_id")) ? "/connexion" : "/licence");
-    }, displayDuration);
+    setReadyStage(null);
+    setShowCaption(false);
+
+    const prepareAndStart = async () => {
+      try {
+        await waitForSplashAssets(stage);
+        if (cancelled) return;
+
+        // Start the visual sequence only after the full stage is ready.
+        setReadyStage(stage);
+        if (stage === "dtech") {
+          captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
+        }
+
+        const displayDuration = stage === "dtech" ? 4000 : 5000;
+        timer = window.setTimeout(() => {
+          if (stage === "dtech") {
+            setStage("boutika");
+          } else {
+            router.replace(
+              window.localStorage.getItem("boutika_setup_complete") === "true" &&
+              Boolean(window.localStorage.getItem("boutika_organization_id"))
+                ? "/connexion"
+                : "/licence",
+            );
+          }
+        }, displayDuration);
+      } catch (error) {
+        // Do not advance to another splash with missing artwork.
+        console.error("BOUTIKä splash assets could not be prepared:", error);
+      }
+    };
+
+    void prepareAndStart();
+
+    viewportQuery = window.matchMedia("(min-width: 700px)");
+    const handleViewportChange = () => {
+      // A viewport change requires a fresh complete image set before continuing.
+      cancelled = true;
+      setReadyStage(null);
+    };
+    viewportQuery.addEventListener("change", handleViewportChange);
 
     return () => {
-      window.clearTimeout(timer);
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
       if (captionTimer !== undefined) window.clearTimeout(captionTimer);
-      viewportQuery.removeEventListener("change", preloadForViewport);
+      viewportQuery?.removeEventListener("change", handleViewportChange);
     };
   }, [stage, router]);
 
   if (stage === "dtech") {
     return (
-      <main className={`dtech-intro ${readyStage === "dtech" ? "splash-assets-ready" : ""}`} aria-label="DTECH, une technologie DSQUARE">
+      <main className={`dtech-intro ${readyStage === "dtech" ? "splash-assets-ready" : "splash-assets-loading"}`} aria-label="DTECH, une technologie DSQUARE">
         <section className="dtech-intro__identity">
           <div className="dtech-intro__logo-stage">
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" fetchPriority="high" decoding="async" />
@@ -62,7 +120,7 @@ export default function SplashPage() {
   }
 
   return (
-    <main className={`startup-screen startup-screen--boutika ${readyStage === "boutika" ? "splash-assets-ready" : ""}`} aria-label="Démarrage de BOUTIKä">
+    <main className={`startup-screen startup-screen--boutika ${readyStage === "boutika" ? "splash-assets-ready" : "splash-assets-loading"}`} aria-label="Démarrage de BOUTIKä">
       <header className="boutika-splash-heading">
         <picture className="boutika-splash-logo">
           <source media="(min-width: 700px)" srcSet="/assets/branding/Boutika_logo_horizontal.png" />
