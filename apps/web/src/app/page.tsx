@@ -27,6 +27,22 @@ function loadSplashImage(url: string): Promise<void> {
   });
 }
 
+async function loadSplashImageWithRetry(url: string): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await loadSplashImage(url);
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) {
+        await new Promise((resolve) => window.setTimeout(resolve, 350 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(`Splash image unavailable: ${url}`);
+}
+
 async function waitForSplashAssets(stage: Stage): Promise<void> {
   const desktop = window.matchMedia("(min-width: 700px)").matches;
   const background = desktop ? "/assets/branding/bck_desk.png" : "/assets/branding/bck_mobile.png";
@@ -40,7 +56,7 @@ async function waitForSplashAssets(stage: Stage): Promise<void> {
 
   // Every visible asset, including the CSS background and animated cart artwork,
   // must be downloaded and decoded before the stage timer is allowed to start.
-  await Promise.all(assets.map(loadSplashImage));
+  await Promise.all(assets.map(loadSplashImageWithRetry));
 }
 
 export default function SplashPage() {
