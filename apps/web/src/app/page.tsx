@@ -5,35 +5,20 @@ import { useRouter } from "next/navigation";
 
 type Stage = "dtech" | "boutika";
 
-function loadImage(url: string): Promise<void> {
-  return new Promise((resolve) => {
+function preloadSplashAssets(stage: Stage) {
+  const desktop = window.matchMedia("(min-width: 700px)").matches;
+  const background = desktop ? "/assets/branding/bck_desk.png" : "/assets/branding/bck_mobile.png";
+  const assets = stage === "dtech"
+    ? [background, "/assets/branding/dtech-logo.png"]
+    : [background, desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png", "/assets/3d/boutika-shopping-cart-3d(1).png"];
+
+  // Start fetching immediately, but never block the splash animation on a large decorative asset.
+  for (const url of assets) {
     const image = new Image();
-    const finish = () => resolve();
-    image.onload = async () => {
-      try {
-        if (typeof image.decode === "function") await image.decode();
-      } catch {
-        // The image is loaded; decoding support varies by browser.
-      }
-      finish();
-    };
-    image.onerror = finish;
+    image.decoding = "async";
     image.src = url;
-    if (image.complete && image.naturalWidth > 0) finish();
-  });
+  }
 }
-
-async function prepareSplashAssets(urls: string[]) {
-  // Never hold the user indefinitely if a slow connection cannot fetch an asset.
-  await new Promise<void>((resolve) => {
-    const timeout = window.setTimeout(resolve, 12000);
-    void Promise.all(urls.map(loadImage)).then(() => {
-      window.clearTimeout(timeout);
-      resolve();
-    });
-  });
-}
-
 export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
@@ -44,44 +29,19 @@ export default function SplashPage() {
     let cancelled = false;
     let timer: number | undefined;
     let captionTimer: number | undefined;
-    setReadyStage(null);
+    setReadyStage(stage);
     setShowCaption(false);
-
-    const background = window.matchMedia("(min-width: 700px)").matches
-      ? "/assets/branding/bck_desk.png"
-      : "/assets/branding/bck_mobile.png";
-
     const viewportQuery = window.matchMedia("(min-width: 700px)");
-    const isDesktop = viewportQuery.matches;
-    const assets =
-      stage === "dtech"
-        ? [background, "/assets/branding/dtech-logo.png"]
-        : [
-            background,
-            isDesktop
-              ? "/assets/branding/Boutika_logo_horizontal.png"
-              : "/assets/branding/boutika_logo_vertical.png",
-            "/assets/3d/boutika-shopping-cart-3d(1).png",
-          ];
-
-    const preloadForViewport = () => {
-      const desktop = viewportQuery.matches;
-      const nextBackground = desktop ? "/assets/branding/bck_desk.png" : "/assets/branding/bck_mobile.png";
-      const nextAssets = stage === "dtech" ? [nextBackground, "/assets/branding/dtech-logo.png"] : [nextBackground, desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png", "/assets/3d/boutika-shopping-cart-3d(1).png"];
-      void prepareSplashAssets(nextAssets);
-    };
+    preloadSplashAssets(stage);
+    const preloadForViewport = () => preloadSplashAssets(stage);
     viewportQuery.addEventListener("change", preloadForViewport);
-    void prepareSplashAssets(assets).then(() => {
-      if (cancelled) return;
-      setReadyStage(stage);
-      if (stage === "dtech") captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
-      // The display duration starts only once this screen's visual assets are ready.
-      const displayDuration = stage === "dtech" ? 4000 : 5000;
-      timer = window.setTimeout(() => {
-        if (stage === "dtech") setStage("boutika");
-        else router.replace(window.localStorage.getItem("boutika_setup_complete") === "true" && Boolean(window.localStorage.getItem("boutika_organization_id")) ? "/connexion" : "/licence");
-      }, displayDuration);
-    });
+
+    if (stage === "dtech") captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
+    const displayDuration = stage === "dtech" ? 4000 : 5000;
+    timer = window.setTimeout(() => {
+      if (stage === "dtech") setStage("boutika");
+      else router.replace(window.localStorage.getItem("boutika_setup_complete") === "true" && Boolean(window.localStorage.getItem("boutika_organization_id")) ? "/connexion" : "/licence");
+    }, displayDuration);
 
     return () => {
       cancelled = true;
