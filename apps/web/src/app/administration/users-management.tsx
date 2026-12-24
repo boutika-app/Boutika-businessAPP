@@ -118,7 +118,7 @@ export default function UsersManagement() {
         <form onSubmit={createUser}>
           <label>Nom complet<input value={fullName} onChange={event => setFullName(event.target.value)} required minLength={2} maxLength={120} /></label>
           <label>Nom d’utilisateur<input value={username} onChange={event => setUsername(event.target.value)} required minLength={3} maxLength={40} autoComplete="off" /></label>
-          <label>Mot de passe initial<input type="password" value={password} onChange={event => setPassword(event.target.value)} required minLength={10} maxLength={200} autoComplete="new-password" /></label>
+          <label>Mot de passe initial<input type="password" value={password} onChange={event => setPassword(event.target.value)} required minLength={6} maxLength={200} autoComplete="new-password" /></label>
           <button type="submit" disabled={busy}>{busy ? "Traitement…" : "Créer le compte"}</button>
         </form>
       </section>
@@ -138,7 +138,7 @@ export default function UsersManagement() {
                     <td><strong>{user.fullName}</strong><small>@{user.username}</small></td>
                     <td>{user.roles.join(", ") || "Aucun rôle"}</td>
                     <td><span className={user.status === "ACTIVE" ? "users-status users-status--active" : "users-status users-status--suspended"}>{user.status === "ACTIVE" ? "Actif" : user.status === "SUSPENDED" ? "Suspendu" : "Invité"}</span></td>
-                    <td><div className="users-row-actions"><button type="button" onClick={() => void changeStatus(user)} disabled={busy || user.status === "INVITED"}>{user.status === "ACTIVE" ? "Suspendre" : "Réactiver"}</button><button type="button" className="users-reset-toggle" onClick={() => { setResetUserId(resetUserId === user.id ? null : user.id); setNewPassword(""); }}>Mot de passe</button></div>{resetUserId === user.id && <form className="users-reset-form" onSubmit={event => void resetUserPassword(event, user.id)}><input type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} minLength={10} maxLength={200} autoComplete="new-password" placeholder="Nouveau mot de passe" required/><button type="submit" disabled={busy}>Confirmer</button></form>}</td>
+                    <td><div className="users-row-actions"><button type="button" onClick={() => void changeStatus(user)} disabled={busy || user.status === "INVITED"}>{user.status === "ACTIVE" ? "Suspendre" : "Réactiver"}</button><button type="button" className="users-reset-toggle" onClick={() => { setResetUserId(resetUserId === user.id ? null : user.id); setNewPassword(""); }}>Mot de passe</button></div>{resetUserId === user.id && <form className="users-reset-form" onSubmit={event => void resetUserPassword(event, user.id)}><input type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} minLength={6} maxLength={200} autoComplete="new-password" placeholder="Nouveau mot de passe" required/><button type="submit" disabled={busy}>Confirmer</button></form>}</td>
                   </tr>
                 ))}
               </tbody>
