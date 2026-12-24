@@ -40,7 +40,11 @@ export async function POST(request:NextRequest){
   const input=schema.parse(await request.json());
   const raw="BTA-"+randomBytes(16).toString("hex").toUpperCase().match(/.{1,4}/g)!.join("-");
   const expiresAt=expiry(input.duration);
-  const license=await prisma.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),status:"PENDING",expiresAt,maxDevices:1,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
-  return NextResponse.json({created:true,id:license.id,licenseKey:raw,expiresAt:expiresAt?.toISOString()||null},{headers:{"Cache-Control":"no-store"}});
+  const created=await prisma.$transaction(async tx=>{
+   const organization=await tx.organization.create({data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress}});
+   const license=await tx.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),status:"PENDING",expiresAt,maxDevices:1,organizationId:organization.id,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
+   return {license,organization};
+  });
+  return NextResponse.json({created:true,id:created.license.id,organizationId:created.organization.id,licenseKey:raw,expiresAt:expiresAt?.toISOString()||null},{headers:{"Cache-Control":"no-store"}});
  }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Renseignez correctement les informations de l’entreprise et la durée."},{status:400});return NextResponse.json({error:"Émission de licence indisponible. Vérifiez la base de données."},{status:503})}
 }
