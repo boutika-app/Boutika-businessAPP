@@ -53,7 +53,6 @@ export default function SplashPage() {
     let cancelled = false;
     let timer: number | undefined;
     let captionTimer: number | undefined;
-    let viewportQuery: MediaQueryList | undefined;
 
     setReadyStage(null);
     setShowCaption(false);
@@ -90,19 +89,11 @@ export default function SplashPage() {
 
     void prepareAndStart();
 
-    viewportQuery = window.matchMedia("(min-width: 700px)");
-    const handleViewportChange = () => {
-      // A viewport change requires a fresh complete image set before continuing.
-      cancelled = true;
-      setReadyStage(null);
-    };
-    viewportQuery.addEventListener("change", handleViewportChange);
 
     return () => {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
       if (captionTimer !== undefined) window.clearTimeout(captionTimer);
-      viewportQuery?.removeEventListener("change", handleViewportChange);
     };
   }, [stage, router]);
 
