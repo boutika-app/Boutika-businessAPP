@@ -10,12 +10,12 @@ export const dynamic = "force-dynamic";
 const createSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   username: z.string().trim().min(3).max(40).regex(/^[a-zA-Z0-9._-]+$/),
-  password: z.string().min(10).max(200),
+  password: z.string().min(6).max(200),
 }).strict();
 const updateSchema = z.object({
   userId: z.string().min(1),
   status: z.enum(["ACTIVE", "SUSPENDED"]).optional(),
-  newPassword: z.string().min(10).max(200).optional(),
+  newPassword: z.string().min(6).max(200).optional(),
 }).strict().refine(data => data.status !== undefined || data.newPassword !== undefined);
 
 const standardPermissions = [
