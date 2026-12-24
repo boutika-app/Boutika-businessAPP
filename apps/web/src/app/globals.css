@@ -1543,4 +1543,19 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   }
 }
 
-
+/* Splash sequence stabilization: the cart reveal starts only after its own image
+   has loaded, so a slow decorative asset cannot consume its entrance animation. */
+.startup-screen--boutika .boutika-cart-image:not(.boutika-cart-image--ready){
+  opacity:0;
+  animation:none;
+}
+.startup-screen--boutika .boutika-cart-image--ready{
+  opacity:0;
+  animation:boutikaCartReveal .85s cubic-bezier(.18,.78,.22,1) 0s forwards,
+            boutikaCartFloat 3.2s ease-in-out .85s infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .startup-screen--boutika .boutika-cart-image--ready{
+    opacity:1;animation:none;transform:translate(-50%,0) scale(1);
+  }
+}
