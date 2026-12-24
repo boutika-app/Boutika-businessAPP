@@ -1542,3 +1542,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
       url("/assets/branding/bck_desk.png") !important;
   }
 }
+
+
+/* Keep the scene artwork hidden until the exact CSS background image is decoded. */
+.dtech-intro.splash-assets-loading,
+.startup-screen--boutika.splash-assets-loading {
+  background-image: none !important;
+  background-color: #10052a !important;
+}
