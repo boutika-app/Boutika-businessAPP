@@ -56,7 +56,8 @@ export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
   const [readyStage, setReadyStage] = useState<Stage | null>(null);
-  const [showCaption, setShowCaption] = useState(false);\n  const [cartReady, setCartReady] = useState(false);
+  const [showCaption, setShowCaption] = useState(false);
+  const [cartReady, setCartReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,7 +65,8 @@ export default function SplashPage() {
     let captionTimer: number | undefined;
 
     setReadyStage(null);
-    setShowCaption(false);\n    setCartReady(false);
+    setShowCaption(false);
+    setCartReady(false);
 
     const prepareAndStart = async () => {
       try {
