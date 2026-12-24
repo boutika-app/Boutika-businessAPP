@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId, setupPending: Boolean(linkedCompany && linkedCompany.users.length === 0) });
     }
     const activated = await prisma.license.updateMany({
-      where: { id: license.id, status: "PENDING", activationDeviceId: null, organizationId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+      where: { id: license.id, status: "PENDING", activationDeviceId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
       data: { status: "ACTIVE", activatedAt: now, activationDeviceId: input.deviceKey },
     });
     if (activated.count !== 1) {
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       }
       return result({ error: "Cette licence ne peut plus être activée. Vérifiez son statut auprès du Créateur.", valid: false }, 409);
     }
-    return result({ activated: true, resumed: false, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: false, organizationId: null });
+    const linkedCompany = license.organizationId ? await prisma.organization.findUnique({ where: { id: license.organizationId }, select: { id: true, users: { select: { id: true }, take: 1 } } }) : null;\n    return result({ activated: true, resumed: false, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId, setupPending: Boolean(linkedCompany && linkedCompany.users.length === 0) });
   } catch {
     return result({ error: "Le serveur de licences est indisponible. Aucune activation hors ligne n'est autorisée." }, 503);
   }
