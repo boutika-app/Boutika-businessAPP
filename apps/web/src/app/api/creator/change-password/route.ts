@@ -5,7 +5,7 @@ import { hashPassword, verifyPassword } from "../../../../server/auth/password";
 import { verifyCreatorSessionToken } from "../../../../server/auth/creator-session";
 
 export const runtime = "nodejs";
-const schema = z.object({ currentPassword: z.string().min(1).max(256), newPassword: z.string().min(10).max(256) }).strict();
+const schema = z.object({ currentPassword: z.string().min(1).max(256), newPassword: z.string().min(6).max(256) }).strict();
 
 export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
