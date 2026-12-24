@@ -11,7 +11,11 @@ export async function GET() {
   if (!session.permissions.includes("reports.read")) return NextResponse.json({ error: "Permission insuffisante." }, { status: 403 });
   try {
     const organizationId = session.company.id;
-    const now = new Date();\n    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());\n    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);\n    const yearStart = new Date(now.getFullYear(), 0, 1);\n    const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+    const now = new Date();
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const yearStart = new Date(now.getFullYear(), 0, 1);
+    const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
     const [productsCount, categoriesCount, products, sales, recentSales, recentMovements, salesYear] = await Promise.all([
       prisma.product.count({ where: { organizationId, status: "ACTIVE", isDemo: false } }),
       prisma.category.count({ where: { organizationId } }),
@@ -43,7 +47,8 @@ export async function GET() {
       period: "Année en cours",
       metrics: { productsCount, categoriesCount, lowStockCount: lowStock.length, salesCount: sales, revenue, revenueToday, revenueMonth, revenueYear, inventoryCost },
       lowStock: lowStock.slice(0, 6).map(p => ({ id: p.id, name: p.name, sku: p.sku, quantity: Number(p.stockQuantity), minimum: Number(p.minimumStock) })),
-      recentMovements: recentMovements.map(m => ({ id: m.id, type: m.type, quantity: Number(m.quantity), product: m.product.name, sku: m.product.sku, createdAt: m.createdAt.toISOString() })),\n      recentSales: salesYear.slice(0, 3).map(s => ({id:s.id,reference:s.reference,amount:s.items.reduce((sum,item)=>sum+Number(item.quantity)*Number(item.unitPrice),0),createdAt:s.createdAt.toISOString()})),
+      recentMovements: recentMovements.map(m => ({ id: m.id, type: m.type, quantity: Number(m.quantity), product: m.product.name, sku: m.product.sku, createdAt: m.createdAt.toISOString() })),
+      recentSales: salesYear.slice(0, 3).map(s => ({id:s.id,reference:s.reference,amount:s.items.reduce((sum,item)=>sum+Number(item.quantity)*Number(item.unitPrice),0),createdAt:s.createdAt.toISOString()})),
     });
     response.headers.set("Cache-Control", "no-store");
     return response;
