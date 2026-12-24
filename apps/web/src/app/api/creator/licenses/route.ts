@@ -5,7 +5,14 @@ import { prisma } from "../../../../server/infrastructure/prisma";
 import { verifyCreatorSessionToken } from "../../../../server/auth/creator-session";
 
 export const runtime = "nodejs";
-const schema = z.object({ duration: z.enum(["24h", "48h", "1y", "5y", "indefinite"]) }).strict();
+const schema = z.object({
+  duration: z.enum(["24h", "48h", "1y", "5y", "indefinite"]),
+  companyName: z.string().trim().min(2).max(140),
+  contactName: z.string().trim().min(2).max(120),
+  companyPhone: z.string().trim().min(5).max(40),
+  companyAddress: z.string().trim().min(2).max(220),
+  companyEmail: z.union([z.string().trim().email().max(254), z.literal("")]).optional().default("")
+}).strict();
 
 async function authorized(request: NextRequest): Promise<boolean> {
   const email = process.env.DTECH_CREATOR_EMAIL?.trim().toLowerCase();
@@ -14,34 +21,26 @@ async function authorized(request: NextRequest): Promise<boolean> {
   const account = await prisma.creatorAccount.findUnique({ where: { id: "primary" } });
   return Boolean(account && verifyCreatorSessionToken(token, email, account.passwordHash));
 }
-
-export async function POST(request: NextRequest) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
-  }
-  try {
-    if (!(await authorized(request))) {
-      return NextResponse.json({ error: "Session créateur expirée. Reconnectez-vous." }, { status: 401 });
-    }
-    let input: z.infer<typeof schema>;
-    try { input = schema.parse(await request.json()); }
-    catch { return NextResponse.json({ error: "Durée de licence invalide." }, { status: 400 }); }
-
-    const raw = "BTA-" + randomBytes(16).toString("hex").toUpperCase().match(/.{1,4}/g)!.join("-");
-    const durations: Record<Exclude<z.infer<typeof schema>["duration"], "indefinite">, number> = {
-      "24h": 86_400_000,
-      "48h": 172_800_000,
-      "1y": 365 * 86_400_000,
-      "5y": 5 * 365 * 86_400_000,
-    };
-    const expiresAt = input.duration === "indefinite" ? null : new Date(Date.now() + durations[input.duration]);
-    await prisma.license.create({
-      data: { keyHash: createHash("sha256").update(raw).digest("hex"), status: "PENDING", expiresAt, maxDevices: 1 },
-    });
-    const response = NextResponse.json({ created: true, licenseKey: raw, duration: input.duration, expiresAt: expiresAt?.toISOString() ?? null });
-    response.headers.set("Cache-Control", "no-store");
-    return response;
-  } catch {
-    return NextResponse.json({ error: "Émission de licence indisponible. Vérifiez la base de données." }, { status: 503 });
-  }
+function unauthorized(){return NextResponse.json({error:"Session créateur expirée. Reconnectez-vous."},{status:401,headers:{"Cache-Control":"no-store"}})}
+function expiry(duration:z.infer<typeof schema>["duration"]){
+ const ms:Record<Exclude<typeof duration,"indefinite">,number>={"24h":86400000,"48h":172800000,"1y":365*86400000,"5y":5*365*86400000};
+ return duration==="indefinite"?null:new Date(Date.now()+ms[duration]);
+}
+export async function GET(request:NextRequest){
+ try{
+  if(!(await authorized(request)))return unauthorized();
+  const licenses=await prisma.license.findMany({orderBy:{createdAt:"desc"},include:{organization:{select:{id:true,name:true,phone:true,address:true}}}});
+  return NextResponse.json({licenses:licenses.map(l=>({id:l.id,status:l.status,companyName:l.companyName||l.organization?.name||"",contactName:l.contactName||"",companyPhone:l.companyPhone||l.organization?.phone||"",companyAddress:l.companyAddress||l.organization?.address||"",companyEmail:l.companyEmail||"",expiresAt:l.expiresAt?.toISOString()||null,createdAt:l.createdAt.toISOString(),activatedAt:l.activatedAt?.toISOString()||null,organizationId:l.organizationId,activationDeviceId:l.activationDeviceId}))},{headers:{"Cache-Control":"no-store"}});
+ }catch{return NextResponse.json({error:"Impossible de charger les licences."},{status:503})}
+}
+export async function POST(request:NextRequest){
+ if(request.headers.get("origin")!==new URL(request.url).origin)return NextResponse.json({error:"Origine non autorisée."},{status:403});
+ try{
+  if(!(await authorized(request)))return unauthorized();
+  const input=schema.parse(await request.json());
+  const raw="BTA-"+randomBytes(16).toString("hex").toUpperCase().match(/.{1,4}/g)!.join("-");
+  const expiresAt=expiry(input.duration);
+  const license=await prisma.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),status:"PENDING",expiresAt,maxDevices:1,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
+  return NextResponse.json({created:true,id:license.id,licenseKey:raw,expiresAt:expiresAt?.toISOString()||null},{headers:{"Cache-Control":"no-store"}});
+ }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Renseignez correctement les informations de l’entreprise et la durée."},{status:400});return NextResponse.json({error:"Émission de licence indisponible. Vérifiez la base de données."},{status:503})}
 }
