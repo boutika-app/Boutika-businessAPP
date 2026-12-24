@@ -11,7 +11,7 @@ const schema = z.object({
   deviceKey: z.string().uuid(),
   fullName: z.string().trim().min(2).max(120),
   username: z.string().trim().min(3).max(40).regex(/^[a-zA-Z0-9._-]+$/),
-  password: z.string().min(10).max(200),
+  password: z.string().min(6).max(200),
 }).strict();
 
 const administratorPermissions = [
