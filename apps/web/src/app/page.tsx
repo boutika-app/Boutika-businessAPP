@@ -9,35 +9,33 @@ function loadSplashImage(url: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.decoding = "async";
-    image.onload = async () => {
+    const finish = async () => {
       try {
         if (typeof image.decode === "function") await image.decode();
         resolve();
       } catch {
-        // A successful load with valid dimensions is usable even if decode() is unsupported.
+        // A loaded image with natural dimensions is still paintable in browsers
+        // where decode() rejects after a successful network load.
         if (image.naturalWidth > 0) resolve();
         else reject(new Error(`Unable to decode splash image: ${url}`));
       }
     };
+    image.onload = () => { void finish(); };
     image.onerror = () => reject(new Error(`Unable to load splash image: ${url}`));
     image.src = url;
-    if (image.complete && image.naturalWidth > 0) {
-      void image.decode?.().catch(() => undefined).then(() => resolve());
-    }
+    if (image.complete && image.naturalWidth > 0) void finish();
   });
 }
 
 async function loadSplashImageWithRetry(url: string): Promise<void> {
   let lastError: unknown;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       await loadSplashImage(url);
       return;
     } catch (error) {
       lastError = error;
-      if (attempt < 2) {
-        await new Promise((resolve) => window.setTimeout(resolve, 350 * (attempt + 1)));
-      }
+      if (attempt === 0) await new Promise((resolve) => window.setTimeout(resolve, 250));
     }
   }
   throw lastError instanceof Error ? lastError : new Error(`Splash image unavailable: ${url}`);
@@ -46,24 +44,19 @@ async function loadSplashImageWithRetry(url: string): Promise<void> {
 async function waitForSplashAssets(stage: Stage): Promise<void> {
   const desktop = window.matchMedia("(min-width: 700px)").matches;
   const background = desktop ? "/assets/branding/bck_desk.png" : "/assets/branding/bck_mobile.png";
-  const assets = stage === "dtech"
-    ? [background, "/assets/branding/dtech-logo.png"]
-    : [
-        background,
-        desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png",
-        "/assets/3d/boutika-shopping-cart-3d(1).png",
-      ];
+  const logo = stage === "dtech"
+    ? "/assets/branding/dtech-logo.png"
+    : desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png";
 
-  // Every visible asset, including the CSS background and animated cart artwork,
-  // must be downloaded and decoded before the stage timer is allowed to start.
-  await Promise.all(assets.map(loadSplashImageWithRetry));
+  // Only the scene background and the stage logo are critical to opening the
+  // splash. The cart is prepared separately and must never hold the whole scene.
+  await Promise.all([background, logo].map(loadSplashImageWithRetry));
 }
-
 export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
   const [readyStage, setReadyStage] = useState<Stage | null>(null);
-  const [showCaption, setShowCaption] = useState(false);
+  const [showCaption, setShowCaption] = useState(false);\n  const [cartReady, setCartReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +64,7 @@ export default function SplashPage() {
     let captionTimer: number | undefined;
 
     setReadyStage(null);
-    setShowCaption(false);
+    setShowCaption(false);\n    setCartReady(false);
 
     const prepareAndStart = async () => {
       try {
@@ -111,7 +104,7 @@ export default function SplashPage() {
       if (timer !== undefined) window.clearTimeout(timer);
       if (captionTimer !== undefined) window.clearTimeout(captionTimer);
     };
-  }, [stage, router]);
+  }, [stage, router]);\n\n  useEffect(() => {\n    // Warm the animated artwork while the first splash is on screen.\n    void loadSplashImageWithRetry("/assets/3d/boutika-shopping-cart-3d(1).png").catch((error) => {\n      console.warn("BOUTIKä cart artwork is unavailable:", error);\n    });\n  }, []);
 
   if (stage === "dtech") {
     return (
@@ -136,7 +129,7 @@ export default function SplashPage() {
         <p>Gérez votre boutique<br />en toute simplicité</p>
       </header>
       <section className="boutika-splash-art" aria-label="Animation du chariot BOUTIKä">
-        <img className="boutika-cart-image" src="/assets/3d/boutika-shopping-cart-3d(1).png" alt="Chariot de courses BOUTIKä" fetchPriority="high" decoding="async" />
+        <img className={`boutika-cart-image ${cartReady ? "boutika-cart-image--ready" : ""}`} src="/assets/3d/boutika-shopping-cart-3d(1).png" alt="Chariot de courses BOUTIKä" fetchPriority="high" decoding="async" onLoad={() => setCartReady(true)} onError={() => console.error("BOUTIKä cart artwork failed to load.")} />
       </section>
       <footer className="boutika-splash-footer">
         <div className="boutika-loading-ring" aria-hidden="true" />
