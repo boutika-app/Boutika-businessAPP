@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image as NextImage from "next/image";
+import { Image as NextImage } from "next/image";
 import { useRouter } from "next/navigation";
 
 type Stage = "dtech" | "boutika";
