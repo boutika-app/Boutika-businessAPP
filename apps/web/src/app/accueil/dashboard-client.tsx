@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -126,7 +127,12 @@ export default function DashboardClient({ company, user, permissions }: { compan
         <span className="dashboard-cart-mark"><Icon name="cart" size={66} /></span>
         <div><strong>BOUTIK<span>ä</span></strong><small>Gérez votre boutique,<br />simplifiez votre quotidien !</small></div>
       </div>
-      <div className="dashboard-hero-store" aria-hidden="true"><div className="hero-store-shelves"><i /><i /><i /><i /></div></div>
+      <div className="dashboard-company-watermark" aria-hidden="true">
+        {company.logoUrl
+          ? <Image src={company.logoUrl} alt="" fill unoptimized sizes="(max-width: 420px) 42vw, 320px" className="dashboard-company-logo" />
+          : <div className="dashboard-company-fallback"><Icon name="cart" size={76} /><span>{company.name.slice(0, 22)}</span></div>}
+        <span className="dashboard-company-logo-filter" />
+      </div>
       <div className="dashboard-profile">
         <div className="dashboard-profile-avatar"><span>{user.fullName.trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase()}</span><i /></div>
         <div className="dashboard-profile-copy"><strong>{user.fullName}</strong><small>Bienvenue sur votre espace<br />{company.name}</small></div>
