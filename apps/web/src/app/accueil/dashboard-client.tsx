@@ -153,8 +153,8 @@ export default function DashboardClient({ company, user, permissions }: { compan
     </section>
 
     <section id="dashboard-activity" className="dashboard-activity">
-      <header><div><span><Icon name="clock" size={25} /></span><strong>Activités récentes</strong></div><a href="#dashboard-activity-list" className="dashboard-activity-all">Voir tout <b>→</b></a></header>
-      {recent.length ? recent.map((a) => <article key={a.id} className="dashboard-activity-row" id="dashboard-activity-list">
+      <header><div><span><Icon name="clock" size={25} /></span><strong>Activités récentes</strong></div><a href="#dashboard-activity" className="dashboard-activity-all">Voir tout <b>→</b></a></header>
+      {recent.length ? recent.map((a) => <article key={a.id} className="dashboard-activity-row" >
         <span className={"activity-icon activity-icon--" + a.kind}><Icon name={a.kind === "sale" ? "cart" : "box"} size={31} /></span>
         <div><strong>{a.title}</strong><small>{a.detail}</small></div><b className={a.kind === "sale" ? "activity-value-sale" : "activity-value-stock"}>{a.value}</b>
       </article>) : <p className="dashboard-activity-empty">{summary ? "Aucune activité commerciale enregistrée pour le moment." : "Chargement des activités…"}</p>}
