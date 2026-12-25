@@ -107,16 +107,16 @@ export default function DashboardClient({ company, user, permissions }: { compan
 
   const recent = [
     ...(summary?.recentSales || []).map((s) => ({
-      id: s.id, kind: "sale", title: "Nouvelle vente enregistrée",
+      id: s.id, createdAt: s.createdAt, kind: "sale", title: "Nouvelle vente enregistrée",
       detail: "Il y a " + Math.max(1, Math.round((Date.now() - new Date(s.createdAt).getTime()) / 60000)) + " min · N° " + s.reference,
       value: money(s.amount, company.currency),
     })),
     ...(summary?.recentMovements || []).map((m) => ({
-      id: m.id, kind: "stock", title: m.quantity > 0 ? "Produit ajouté en stock" : "Sortie de stock",
+      id: m.id, createdAt: m.createdAt, kind: "stock", title: m.quantity > 0 ? "Produit ajouté en stock" : "Sortie de stock",
       detail: "Il y a " + Math.max(1, Math.round((Date.now() - new Date(m.createdAt).getTime()) / 60000)) + " min · " + m.product,
       value: (m.quantity > 0 ? "+" : "") + m.quantity + " pcs",
     })),
-  ].sort((a, b) => b.id.localeCompare(a.id)).slice(0, 4);
+  ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 4);
 
   return <main className="boutika-dashboard">
     <section className="dashboard-hero">
