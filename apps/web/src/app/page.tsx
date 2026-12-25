@@ -80,7 +80,6 @@ export default function SplashPage() {
 
     setReadyStage(null);
     setShowCaption(false);
-    setCartReady(false);
 
     const startStage = () => {
       if (cancelled) return;
