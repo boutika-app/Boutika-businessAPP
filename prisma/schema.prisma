@@ -181,6 +181,9 @@ model AuditLog {
 model License {
   id                String @id @default(cuid())
   keyHash           String @unique
+  keyEncrypted      String?
+  keyEncryptionIv   String?
+  keyEncryptionTag  String?
   companyName       String?
   contactName       String?
   companyPhone      String?
