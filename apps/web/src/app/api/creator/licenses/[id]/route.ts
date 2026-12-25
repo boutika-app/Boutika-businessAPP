@@ -12,6 +12,7 @@ async function authorized(request:NextRequest){
 }
 const schema=z.object({
  status:z.enum(["ACTIVE","SUSPENDED","REVOKED"]).optional(),
+ extendBy:z.enum(["24h","48h","1w","2m","1y","2y","3y","5y","indefinite"]).optional(),
  expiresAt:z.union([z.string().datetime(),z.null()]).optional(),
  companyName:z.string().trim().min(2).max(140).optional(),
  contactName:z.string().trim().min(2).max(120).optional(),
@@ -30,6 +31,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   if(input.status==="ACTIVE"&&current.status!=="SUSPENDED"&&current.status!=="ACTIVE")return NextResponse.json({error:"Seule une licence suspendue peut être réactivée."},{status:409});
   const data:Prisma.LicenseUpdateInput={};
   if(input.status)data.status=input.status;
+  if(input.extendBy){const now=new Date();const base=current.expiresAt&&current.expiresAt>now?current.expiresAt:now;const days:Record<Exclude<typeof input.extendBy,"indefinite">,number>={"24h":1,"48h":2,"1w":7,"2m":60,"1y":365,"2y":730,"3y":1095,"5y":1825};data.expiresAt=input.extendBy==="indefinite"?null:new Date(base.getTime()+days[input.extendBy]*86400000);if(current.status==="EXPIRED")data.status="ACTIVE";}
   if(input.expiresAt!==undefined){data.expiresAt=input.expiresAt?new Date(input.expiresAt):null;if(current.status==="EXPIRED"&&(!input.expiresAt||new Date(input.expiresAt)>new Date()))data.status="ACTIVE";}
   for(const field of ["companyName","contactName","companyPhone","companyAddress"] as const)if(input[field]!==undefined)data[field]=input[field];
   if(input.companyEmail!==undefined)data.companyEmail=input.companyEmail||null;
