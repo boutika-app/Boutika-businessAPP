@@ -9,19 +9,43 @@ function loadSplashImage(url: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.decoding = "async";
+    let settled = false;
+    let timeout: number | undefined;
     const finish = async () => {
+      if (settled) return;
       try {
         if (typeof image.decode === "function") await image.decode();
+        if (settled) return;
+        settled = true;
+        if (timeout !== undefined) window.clearTimeout(timeout);
         resolve();
       } catch {
         // A loaded image with natural dimensions is still paintable in browsers
         // where decode() rejects after a successful network load.
-        if (image.naturalWidth > 0) resolve();
-        else reject(new Error(`Unable to decode splash image: ${url}`));
+        if (image.naturalWidth > 0) {
+          if (settled) return;
+          settled = true;
+          if (timeout !== undefined) window.clearTimeout(timeout);
+          resolve();
+        } else if (!settled) {
+          settled = true;
+          if (timeout !== undefined) window.clearTimeout(timeout);
+          reject(new Error(`Unable to decode splash image: ${url}`));
+        }
       }
     };
     image.onload = () => { void finish(); };
-    image.onerror = () => reject(new Error(`Unable to load splash image: ${url}`));
+    image.onerror = () => {
+      if (settled) return;
+      settled = true;
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      reject(new Error(`Unable to load splash image: ${url}`));
+    };
+    timeout = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(`Splash image timed out: ${url}`));
+    }, 6000);
     image.src = url;
     if (image.complete && image.naturalWidth > 0) void finish();
   });
@@ -68,34 +92,36 @@ export default function SplashPage() {
     setShowCaption(false);
     setCartReady(false);
 
+    const startStage = () => {
+      if (cancelled) return;
+      // Keep a CSS fallback visible if a network image fails or times out.
+      setReadyStage(stage);
+      if (stage === "dtech") {
+        captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
+      }
+
+      const displayDuration = stage === "dtech" ? 4000 : 5000;
+      timer = window.setTimeout(() => {
+        if (stage === "dtech") {
+          setStage("boutika");
+        } else {
+          router.replace(
+            window.localStorage.getItem("boutika_setup_complete") === "true" &&
+            Boolean(window.localStorage.getItem("boutika_organization_id"))
+              ? "/connexion"
+              : "/licence",
+          );
+        }
+      }, displayDuration);
+    };
+
     const prepareAndStart = async () => {
       try {
         await waitForSplashAssets(stage);
-        if (cancelled) return;
-
-        // Start the visual sequence only after the full stage is ready.
-        setReadyStage(stage);
-        if (stage === "dtech") {
-          captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
-        }
-
-        const displayDuration = stage === "dtech" ? 4000 : 5000;
-        timer = window.setTimeout(() => {
-          if (stage === "dtech") {
-            setStage("boutika");
-          } else {
-            router.replace(
-              window.localStorage.getItem("boutika_setup_complete") === "true" &&
-              Boolean(window.localStorage.getItem("boutika_organization_id"))
-                ? "/connexion"
-                : "/licence",
-            );
-          }
-        }, displayDuration);
       } catch (error) {
-        // Do not advance to another splash with missing artwork.
-        console.error("BOUTIKä splash assets could not be prepared:", error);
+        console.error("BOUTIKä splash artwork unavailable; using the CSS fallback:", error);
       }
+      if (!cancelled) startStage();
     };
 
     void prepareAndStart();
