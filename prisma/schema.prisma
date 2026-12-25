@@ -80,6 +80,7 @@ model Organization {
   name      String
   sector    String?
   phone     String?
+  email     String?
   address   String?
   logoUrl   String?
   currency  String   @default("CDF")
