@@ -5,9 +5,9 @@ import { getCreatorEmail, recordCreatorAudit } from "../../../../../../server/au
 export const runtime = "nodejs";
 
 const providers = {
-  VERCEL: { env: "DTECH_VERCEL_API_TOKEN", host: "api.vercel.com" },
-  NEON: { env: "DTECH_NEON_API_KEY", host: "console.neon.tech" },
-  GITHUB: { env: "DTECH_GITHUB_TOKEN", host: "api.github.com" },
+  VERCEL: { env: "DTECH_VERCEL_API_TOKEN", host: "api.vercel.com", path: "/v2/user" },
+  NEON: { env: "DTECH_NEON_API_KEY", host: "console.neon.tech", path: "/api/v2/projects" },
+  GITHUB: { env: "DTECH_GITHUB_TOKEN", host: "api.github.com", path: "/user" },
 } as const;
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -22,8 +22,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const provider = providers[config.provider as keyof typeof providers];
     if (!config.endpointUrl) return NextResponse.json({ error: "Renseignez d’abord l’endpoint API du fournisseur." }, { status: 400 });
     const endpoint = new URL(config.endpointUrl);
-    if (endpoint.protocol !== "https:" || endpoint.hostname !== provider.host) {
-      return NextResponse.json({ error: "L’endpoint doit appartenir au domaine API officiel du fournisseur." }, { status: 400 });
+    if (
+      endpoint.protocol !== "https:" ||
+      endpoint.hostname !== provider.host ||
+      endpoint.pathname !== provider.path ||
+      endpoint.username ||
+      endpoint.password ||
+      endpoint.search ||
+      endpoint.hash
+    ) {
+      return NextResponse.json({ error: "Utilisez uniquement l’endpoint HTTPS officiel de vérification du fournisseur, sans paramètres ni redirection personnalisée." }, { status: 400 });
     }
     const expectedRef = provider.env;
     if (config.credentialRef && config.credentialRef !== expectedRef) {
@@ -44,6 +52,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         ...(config.provider === "GITHUB" ? { "X-GitHub-Api-Version": "2022-11-28" } : {}),
       },
       cache: "no-store",
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
     });
     const success = response.ok;
