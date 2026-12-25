@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
 import { verifyCreatorSessionToken } from "../../../../server/auth/creator-session";
+import { recordCreatorAudit } from "../../../../server/auth/creator-admin";
 
 export const runtime = "nodejs";
 const inputSchema = z.object({
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
         }
       });
     });
+    await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "INFRASTRUCTURE_CONFIG_CREATED", "InfrastructureConfig", created.id, { provider: created.provider, kind: created.kind, displayName: created.displayName });
     return NextResponse.json({ created: true, config: { id: created.id, provider: created.provider, kind: created.kind, displayName: created.displayName, endpointUrl: created.endpointUrl, isDefault: created.isDefault, isActive: created.isActive } }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: "Vérifiez les informations de configuration." }, { status: 400 });
