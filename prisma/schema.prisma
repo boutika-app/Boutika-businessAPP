@@ -411,3 +411,40 @@ model InvoiceItem {
   unitPrice Decimal @db.Decimal(18, 2)
   @@index([productId])
 }
+
+model CreatorAuditLog {
+  id          String   @id @default(cuid())
+  actorEmail  String?
+  action      String
+  resource    String
+  resourceId  String?
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  @@index([createdAt])
+  @@index([resource, resourceId])
+  @@index([actorEmail, createdAt])
+}
+
+model CreatorCase {
+  id           String   @id @default(cuid())
+  reference    String   @unique
+  companyName  String
+  contactName  String?
+  contactEmail String?
+  contactPhone String?
+  category     String
+  priority     String   @default("NORMAL")
+  status       String   @default("OPEN")
+  subject      String
+  description  String
+  resolution   String?
+  createdBy    String?
+  updatedBy    String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+  closedAt     DateTime? @db.Timestamptz(6)
+  @@index([status, priority, createdAt])
+  @@index([companyName, createdAt])
+}
