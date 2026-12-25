@@ -1,19 +1,187 @@
-import {NextRequest,NextResponse} from "next/server";
-import {prisma} from "../../../../../../server/infrastructure/prisma";
-import {verifyCreatorSessionToken} from "../../../../../../server/auth/creator-session";
-export const runtime="nodejs",dynamic="force-dynamic";
-const esc=(v:string)=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
-export async function GET(request:NextRequest,{params}:{params:Promise<{id:string}>}){
- const email=process.env.DTECH_CREATOR_EMAIL?.trim().toLowerCase(),token=request.cookies.get("boutika_creator")?.value;
- const account=email&&token?await prisma.creatorAccount.findUnique({where:{id:"primary"}}):null;
- if(!email||!token||!account||!verifyCreatorSessionToken(token,email,account.passwordHash))return new NextResponse("Session créateur requise.",{status:401});
- const {id}=await params,license=await prisma.license.findUnique({where:{id},include:{organization:{select:{id:true,name:true}}}});
- if(!license)return new NextResponse("Licence introuvable.",{status:404});
- const company=esc(license.companyName||license.organization?.name||"Entreprise cliente"),contact=esc(license.contactName||"Responsable"),phone=esc(license.companyPhone||"—"),address=esc(license.companyAddress||"—"),companyEmail=esc(license.companyEmail||"—");
- const status=({PENDING:"En attente d’activation",ACTIVE:"Active",SUSPENDED:"Suspendue",REVOKED:"Révoquée",EXPIRED:"Expirée"} as Record<string,string>)[license.status];
- const valid=license.expiresAt?license.expiresAt.toLocaleDateString("fr-FR"):"Durée indéterminée",companyId=license.organizationId?esc(license.organizationId):"Attribué lors de l’activation";
- const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Attestation de licence BOUTIKä</title><style>
- *{box-sizing:border-box}body{margin:0;background:#f3eff9;color:#24143d;font:15px Arial,sans-serif}.sheet{max-width:850px;min-height:1100px;margin:24px auto;padding:58px 64px;background:#fff;box-shadow:0 12px 40px #24143d20;position:relative}.brand{display:flex;align-items:center;gap:18px;border-bottom:3px solid #5b20ad;padding-bottom:22px}.brand img{width:82px;height:82px;object-fit:contain}.brand h1{margin:0;color:#4f159c;font-size:25px}.brand p{margin:5px 0 0;color:#756986;font-size:11px;letter-spacing:2px}.date{text-align:right;color:#766b82;font-size:12px;margin:22px 0}.title{text-align:center;margin:34px 0;color:#43128a;font-size:25px}.greeting{line-height:1.8;color:#463957}.details{margin:28px 0;border:1px solid #e5dced;border-radius:12px;overflow:hidden}.details h2{margin:0;padding:13px 17px;background:#f3edfb;color:#4f159c;font-size:14px}.details table{width:100%;border-collapse:collapse}.details td{padding:12px 17px;border-top:1px solid #eee8f4;font-size:13px}.details td:first-child{width:38%;color:#776b85}.details td:last-child{font-weight:700;color:#302044;overflow-wrap:anywhere}.notice{padding:17px;border-left:4px solid #f39819;background:#fff8ec;line-height:1.65;color:#59432a;font-size:13px}.closing{margin-top:30px;line-height:1.7}.signature{margin-top:45px;color:#39244f}.signature strong{display:block;margin-top:5px}.foot{position:absolute;bottom:38px;left:64px;right:64px;padding-top:14px;border-top:1px solid #e8e0ef;color:#796f85;font-size:10px;display:flex;justify-content:space-between;gap:12px}.actions{max-width:850px;margin:0 auto 24px;display:flex;justify-content:flex-end;gap:10px}.actions button{border:0;border-radius:9px;padding:12px 18px;background:#5c20ad;color:#fff;font-weight:700}@media print{body{background:#fff}.sheet{margin:0;max-width:none;min-height:100vh;box-shadow:none;padding:38px 46px}.actions{display:none}.foot{left:46px;right:46px;bottom:25px}}@media(max-width:600px){.sheet{margin:0;padding:28px 20px;min-height:100vh}.brand img{width:60px;height:60px}.brand h1{font-size:19px}.title{font-size:20px}.details td{padding:10px;font-size:11px}.foot{left:20px;right:20px;bottom:20px;flex-direction:column}}
- </style></head><body><div class="actions"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></div><main class="sheet"><header class="brand"><img src="/assets/branding/dtech-logo.png" alt="DTECH"><div><h1>DSQUARE TECHNOLOGIES · DTECH</h1><p>ÉDITEUR DE LA SOLUTION BOUTIKä</p></div></header><p class="date">Émis le ${new Date().toLocaleDateString("fr-FR")}</p><h2 class="title">Votre licence BOUTIKä</h2><p class="greeting">Très cher client,<br>Nous sommes ravis de vous accueillir parmi nos partenaires et vous remercions d’avoir fait confiance à <strong>DSQUARE Technologies _ DTECH</strong> pour vous accompagner dans la gestion de votre activité. Veuillez trouver ci-dessous les informations relatives à votre licence BOUTIKä.</p><section class="details"><h2>Informations de l’entreprise</h2><table><tr><td>Entreprise</td><td>${company}</td></tr><tr><td>Responsable</td><td>${contact}</td></tr><tr><td>Téléphone</td><td>${phone}</td></tr><tr><td>Adresse</td><td>${address}</td></tr><tr><td>E-mail</td><td>${companyEmail}</td></tr><tr><td>Identifiant entreprise</td><td>${companyId}</td></tr></table></section><section class="details"><h2>Détails de la licence</h2><table><tr><td>Référence licence</td><td>${esc(license.id)}</td></tr><tr><td>Statut</td><td>${esc(status)}</td></tr><tr><td>Date d’émission</td><td>${license.createdAt.toLocaleDateString("fr-FR")}</td></tr><tr><td>Valable jusqu’au</td><td>${esc(valid)}</td></tr><tr><td>Appareils autorisés</td><td>${license.maxDevices}</td></tr></table></section><p class="notice">Votre licence peut faire l’objet d’un renouvellement ou d’une prolongation. Elle peut également être suspendue ou révoquée conformément aux conditions d’utilisation. IMPORTANT — PROLONGATION ET RENOUVELLEMENT : toute demande de prolongation ou de renouvellement de votre licence BOUTIKä doit être adressée directement aux créateurs de l’application, son entreprise éditrice DSQUARE Technologies – DTECH. Veuillez contacter directement le Directeur général (CEO), Musagara Daniel, au +243 83 37 62 345 ou par e-mail à danielmusagara@gmail.com. Aucune prolongation ne peut être considérée comme accordée sans confirmation officielle de DTECH. La clé d’activation sécurisée vous est communiquée séparément.</p><p class="closing">Merci encore pour votre confiance. Nous vous souhaitons une excellente expérience avec BOUTIKä et beaucoup de réussite dans vos activités.</p><div class="signature">Cordialement,<br><strong>Musagara Daniel</strong>DSQUARE Technologies – DTECH<br>Directeur général / CEO<br>Tél. : +243 83 37 62 345<br>E-mail : danielmusagara@gmail.com</div><footer class="foot"><span>Built with DSQUARE Technologies _ DTECH by Musagara Daniel</span><span>Copyright © 2027</span></footer></main></body></html>`;
- return new NextResponse(html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+import { NextRequest, NextResponse } from "next/server";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { prisma } from "../../../../../../server/infrastructure/prisma";
+import { verifyCreatorSessionToken } from "../../../../../../server/auth/creator-session";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const ink = rgb(0.16, 0.10, 0.25);
+const purple = rgb(0.31, 0.10, 0.57);
+const muted = rgb(0.43, 0.39, 0.48);
+const pale = rgb(0.96, 0.93, 0.98);
+const orange = rgb(0.94, 0.48, 0.08);
+const pageWidth = 595.28;
+const pageHeight = 841.89;
+const margin = 48;
+
+function safeText(value: string) {
+  return value.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...");
+}
+function drawWrapped(page: PDFPage, text: string, x: number, y: number, width: number, font: PDFFont, size: number, color = ink, lineGap = 5) {
+  const words = safeText(text).split(/\s+/);
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? line + " " + word : word;
+    if (font.widthOfTextAtSize(candidate, size) > width && line) {
+      page.drawText(line, { x, y, size, font, color });
+      y -= size + lineGap;
+      line = word;
+    } else line = candidate;
+  }
+  if (line) {
+    page.drawText(line, { x, y, size, font, color });
+    y -= size + lineGap;
+  }
+  return y;
+}
+function heading(page: PDFPage, title: string, y: number, bold: PDFFont) {
+  page.drawText(safeText(title), { x: margin, y, size: 15, font: bold, color: purple });
+  page.drawLine({ start: { x: margin, y: y - 9 }, end: { x: pageWidth - margin, y: y - 9 }, thickness: 1, color: pale });
+  return y - 30;
+}
+function footer(page: PDFPage, regular: PDFFont, pageNo: number) {
+  page.drawLine({ start: { x: margin, y: 42 }, end: { x: pageWidth - margin, y: 42 }, thickness: 0.7, color: pale });
+  page.drawText("Built with DSQUARE Technologies _ DTECH by Musagara Daniel", { x: margin, y: 27, size: 7.5, font: regular, color: muted });
+  page.drawText("Copyright © 2027", { x: pageWidth - margin - 82, y: 27, size: 7.5, font: regular, color: muted });
+  page.drawText(String(pageNo), { x: pageWidth - margin, y: 12, size: 7, font: regular, color: muted });
+}
+function drawField(page: PDFPage, label: string, value: string, y: number, regular: PDFFont, bold: PDFFont) {
+  page.drawText(safeText(label), { x: margin + 14, y, size: 9, font: regular, color: muted });
+  page.drawText(safeText(value || "-"), { x: margin + 175, y, size: 9, font: bold, color: ink, maxWidth: pageWidth - 2 * margin - 195 });
+  return y - 24;
+}
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const email = process.env.DTECH_CREATOR_EMAIL?.trim().toLowerCase();
+  const token = request.cookies.get("boutika_creator")?.value;
+  const account = email && token ? await prisma.creatorAccount.findUnique({ where: { id: "primary" } }) : null;
+  if (!email || !token || !account || !verifyCreatorSessionToken(token, email, account.passwordHash)) {
+    return NextResponse.json({ error: "Session créateur requise." }, { status: 401 });
+  }
+
+  try {
+    const { id } = await params;
+    const license = await prisma.license.findUnique({ where: { id }, include: { organization: { select: { id: true, name: true } } } });
+    if (!license) return NextResponse.json({ error: "Licence introuvable." }, { status: 404 });
+
+    const pdf = await PDFDocument.create();
+    pdf.setTitle("Attestation de licence BOUTIKä");
+    pdf.setAuthor("DSQUARE Technologies - DTECH");
+    pdf.setSubject("Licence logicielle BOUTIKä");
+    pdf.setCreator("Espace Créateur BOUTIKä");
+    const regular = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+
+    const company = license.companyName || license.organization?.name || "Entreprise cliente";
+    const contact = license.contactName || "Non renseigné";
+    const status = ({ PENDING: "En attente d'activation", ACTIVE: "Active", SUSPENDED: "Suspendue", REVOKED: "Révoquée", EXPIRED: "Expirée" } as Record<string, string>)[license.status];
+    const validity = license.expiresAt ? license.expiresAt.toLocaleDateString("fr-FR") : "Indéterminée";
+    const dateCreated = license.createdAt.toLocaleDateString("fr-FR");
+
+    const first = pdf.addPage([pageWidth, pageHeight]);
+    let y = pageHeight - 62;
+    try {
+      const logoResponse = await fetch(new URL("/assets/branding/dtech-logo.png", request.url));
+      if (logoResponse.ok) {
+        const logoBytes = new Uint8Array(await logoResponse.arrayBuffer());
+        const logo = await pdf.embedPng(logoBytes);
+        const scale = Math.min(62 / logo.width, 62 / logo.height);
+        first.drawImage(logo, { x: margin, y: y - 42, width: logo.width * scale, height: logo.height * scale });
+      }
+    } catch { /* Logo facultatif : le document reste lisible sans image. */ }
+    first.drawText("DSQUARE TECHNOLOGIES - DTECH", { x: margin + 78, y, size: 15, font: bold, color: purple });
+    first.drawText("EDITEUR DE LA SOLUTION BOUTIKä", { x: margin + 78, y: y - 19, size: 8, font: regular, color: muted });
+    y -= 78;
+    first.drawLine({ start: { x: margin, y }, end: { x: pageWidth - margin, y }, thickness: 2, color: purple });
+    y -= 35;
+    first.drawText("ATTESTATION DE LICENCE BOUTIKä", { x: margin, y, size: 18, font: bold, color: purple });
+    y -= 27;
+    first.drawText("Date d'emission : " + dateCreated, { x: margin, y, size: 9, font: regular, color: muted });
+    y -= 34;
+    y = drawWrapped(first, "Cher client, merci d'avoir choisi BOUTIKä pour accompagner la gestion de votre activite. Cette attestation reprend les informations de votre entreprise et les conditions principales de votre licence.", margin, y, pageWidth - 2 * margin, regular, 10, ink, 6);
+    y -= 14;
+    y = heading(first, "1. Informations de l'entreprise", y, bold);
+    const boxTop = y + 12;
+    y = drawField(first, "Entreprise", company, y, regular, bold);
+    y = drawField(first, "Responsable", contact, y, regular, bold);
+    y = drawField(first, "Telephone", license.companyPhone || "-", y, regular, bold);
+    y = drawField(first, "Adresse", license.companyAddress || "-", y, regular, bold);
+    y = drawField(first, "E-mail", license.companyEmail || "-", y, regular, bold);
+    y = drawField(first, "Identifiant entreprise", license.organizationId || "Attribue lors de l'activation", y, regular, bold);
+    first.drawRectangle({ x: margin, y: y - 7, width: pageWidth - 2 * margin, height: boxTop - y + 17, borderColor: pale, borderWidth: 1 });
+    y -= 27;
+    y = heading(first, "2. Informations de la licence", y, bold);
+    y = drawField(first, "Reference", license.id, y, regular, bold);
+    y = drawField(first, "Statut", status, y, regular, bold);
+    y = drawField(first, "Date de creation", dateCreated, y, regular, bold);
+    y = drawField(first, "Valable jusqu'au", validity, y, regular, bold);
+    y = drawField(first, "Appareils autorises", String(license.maxDevices), y, regular, bold);
+    y -= 10;
+    first.drawRectangle({ x: margin, y: y - 70, width: pageWidth - 2 * margin, height: 78, color: pale, borderColor: pale });
+    drawWrapped(first, "PROLONGATION ET RENOUVELLEMENT : toute demande de prolongation ou de renouvellement doit etre adressee directement aux createurs de BOUTIKä, son entreprise editrice DSQUARE Technologies - DTECH. Contactez directement le Directeur general / CEO, Musagara Daniel, au +243 83 37 62 345 ou par e-mail a danielmusagara@gmail.com. Une prolongation n'est valide qu'apres confirmation officielle de DTECH.", margin + 12, y - 13, pageWidth - 2 * margin - 24, bold, 9, ink, 4);
+    y -= 103;
+    drawWrapped(first, "Cle d'activation : communiquee separement. La cle n'est pas reconstituee a partir de son empreinte securisee dans le registre actuel.", margin, y, pageWidth - 2 * margin, regular, 8, muted, 4);
+    footer(first, regular, 1);
+
+    const termsPages = [
+      {
+        title: "CONDITIONS D'UTILISATION - 1/3",
+        sections: [
+          ["3. Objet et droit d'utilisation", "BOUTIKä est une solution logicielle de gestion commerciale éditée par DSQUARE Technologies - DTECH. Sous réserve du paiement ou de l'attribution convenue et du respect des présentes conditions, DTECH accorde à l'entreprise identifiée dans l'attestation un droit d'utilisation personnel, non exclusif, non cessible et limité à la durée de validité de la licence. La licence ne transfère aucun droit de propriété intellectuelle sur le logiciel, son code source, ses marques, ses interfaces ou sa documentation."],
+          ["4. Périmètre de la licence", "Le nombre d'appareils autorisés est celui indiqué sur l'attestation ou dans l'espace de gestion. Toute extension d'appareils, d'utilisateurs ou de fonctionnalités doit être autorisée par DTECH. Le client s'interdit de revendre, louer, sous-licencier, distribuer, décompiler, désassembler, contourner les contrôles de licence ou tenter d'accéder au code source, sauf disposition impérative contraire de la loi applicable."],
+          ["5. Activation et validité", "L'activation initiale de la licence exige une connexion Internet et une validation auprès du serveur officiel de licences DTECH. Une activation initiale hors ligne n'est pas autorisée. La durée commence à la date indiquée dans le système de licence. Une licence expirée, suspendue ou révoquée peut limiter ou empêcher l'accès aux fonctions protégées. Une prolongation n'est effective qu'après validation officielle par DTECH."],
+          ["6. Compte et utilisateurs", "Le client est responsable de la création, de la gestion et de la suppression des comptes de ses employés, de l'attribution des rôles et permissions, de la confidentialité des identifiants et de la révocation rapide des accès devenus inutiles. Les opérations réalisées au moyen des comptes de l'entreprise sont présumées provenir de ses utilisateurs autorisés, sous réserve de preuve contraire."]
+        ]
+      },
+      {
+        title: "CONDITIONS D'UTILISATION - 2/3",
+        sections: [
+          ["7. Données et confidentialité", "Les données commerciales saisies dans BOUTIKä restent sous la responsabilité de l'entreprise cliente. DTECH traite uniquement les informations nécessaires à l'activation de la licence, à la sécurité, au support, à la synchronisation et au fonctionnement des services convenus. Le client doit informer ses propres employés et clients des traitements de données qu'il effectue et respecter les lois applicables en matière de protection des données."],
+          ["8. Fonctionnement hors ligne et synchronisation", "Certaines fonctions peuvent être utilisées hors ligne lorsque la version installée le permet. Les opérations locales sont synchronisées lorsque la connexion revient. Le client doit laisser la synchronisation se terminer et éviter les manipulations concurrentes susceptibles de créer des conflits. Les règles de résolution des conflits, les journaux et les contrôles d'intégrité du logiciel doivent être respectés. L'utilisation hors ligne ne remplace jamais la validation Internet obligatoire de l'activation initiale."],
+          ["9. Sauvegardes et sécurité", "Le client doit protéger ses appareils, utiliser des mots de passe robustes, limiter les privilèges, maintenir ses systèmes à jour et effectuer régulièrement des sauvegardes indépendantes. La disponibilité d'une fonction de sauvegarde ou de synchronisation ne dispense pas le client de conserver ses propres copies vérifiées. Toute perte d'appareil, suspicion de compromission ou accès non autorisé doit être signalé rapidement à DTECH."],
+          ["10. Support et évolution", "DTECH peut publier des corrections, mises à jour et améliorations. Le support dépend du canal et du niveau de service convenus. Le client doit fournir une description exacte du problème, la version utilisée et les éléments techniques non sensibles nécessaires au diagnostic. Il ne doit jamais transmettre ses mots de passe, clés privées ou secrets d'accès."]
+        ]
+      },
+      {
+        title: "CONDITIONS D'UTILISATION - 3/3",
+        sections: [
+          ["11. Paiement, suspension et résiliation", "Les frais, échéances et modalités de paiement sont ceux convenus séparément avec DTECH. En cas d'impayé, d'utilisation frauduleuse, de violation substantielle des conditions ou de risque pour la sécurité du service, DTECH peut suspendre la licence après notification lorsque cela est raisonnablement possible. La révocation met fin au droit d'utilisation. Les obligations relatives à la confidentialité, à la propriété intellectuelle et aux responsabilités survivent à la fin de la licence."],
+          ["12. Responsabilités", "Le client demeure responsable de l'exactitude de ses saisies, de ses décisions commerciales, de sa conformité fiscale et comptable, de la gestion de sa trésorerie et de ses obligations envers les tiers. BOUTIKä est un outil d'assistance à la gestion et ne remplace pas les conseils d'un comptable, d'un juriste ou d'une autorité compétente. Dans les limites autorisées par la loi, DTECH ne répond pas des dommages dus à une mauvaise utilisation, à un appareil défaillant, à un réseau indisponible ou à une sauvegarde négligée."],
+          ["13. Modifications et contact officiel", "DTECH peut mettre à jour les présentes conditions pour tenir compte des évolutions légales, techniques ou commerciales. La version applicable doit être identifiée par son numéro et sa date. Toute demande de prolongation, renouvellement, assistance ou clarification doit être adressée à DSQUARE Technologies - DTECH, à l'attention de Musagara Daniel, Directeur général / CEO : +243 83 37 62 345 ; danielmusagara@gmail.com."],
+          ["14. Acceptation des conditions", "L'entreprise cliente confirme avoir eu la possibilité de lire les présentes conditions et s'engage à les respecter en utilisant BOUTIKä. Pour constituer une preuve d'acceptation, la version des conditions, la date et l'identité du compte ayant accepté doivent être enregistrées explicitement lors de l'activation. Cette attestation PDF ne doit pas être interprétée comme une preuve d'acceptation enregistrée si ces données ne figurent pas dans le système. Une signature manuscrite peut également être recueillie ci-dessous."],
+          ["Signature du représentant de l'entreprise", "Nom : ____________________________________    Fonction : ______________________________\nDate : ____________________________________    Signature : ______________________________"]
+        ]
+      }
+    ];
+
+    for (let i = 0; i < termsPages.length; i++) {
+      const spec = termsPages[i];
+      const page = pdf.addPage([pageWidth, pageHeight]);
+      let cursor = pageHeight - 65;
+      page.drawText("BOUTIKä", { x: margin, y: cursor, size: 23, font: bold, color: purple });
+      cursor -= 35;
+      cursor = heading(page, spec.title, cursor, bold);
+      page.drawText("Version des conditions : 1.0 - 25/12/2026", { x: margin, y: cursor, size: 8, font: regular, color: muted });
+      cursor -= 24;
+      for (const [title, body] of spec.sections) {
+        page.drawText(safeText(title), { x: margin, y: cursor, size: 10.5, font: bold, color: purple });
+        cursor -= 17;
+        cursor = drawWrapped(page, body, margin, cursor, pageWidth - 2 * margin, regular, 8.7, ink, 3.7);
+        cursor -= 10;
+      }
+      footer(page, regular, i + 2);
+    }
+
+    const bytes = await pdf.save();
+    return new NextResponse(new Uint8Array(bytes), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="BOUTIKa-attestation-licence.pdf"',
+        "Cache-Control": "no-store"
+      }
+    });
+  } catch {
+    return NextResponse.json({ error: "Génération du PDF impossible pour le moment." }, { status: 503 });
+  }
 }
