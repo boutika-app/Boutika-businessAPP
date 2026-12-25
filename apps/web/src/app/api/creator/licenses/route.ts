@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
 import { verifyCreatorSessionToken } from "../../../../server/auth/creator-session";
+import { encryptLicenseKey } from "../../../../server/licensing/license-key-crypto";
 
 export const runtime = "nodejs";
 const schema = z.object({
@@ -40,9 +41,10 @@ export async function POST(request:NextRequest){
   const input=schema.parse(await request.json());
   const raw="BTA-"+randomBytes(16).toString("hex").toUpperCase().match(/.{1,4}/g)!.join("-");
   const expiresAt=expiry(input.duration);
+  const encryptedKey=encryptLicenseKey(raw);
   const created=await prisma.$transaction(async tx=>{
    const organization=await tx.organization.create({data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress}});
-   const license=await tx.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),status:"PENDING",expiresAt,maxDevices:1,organizationId:organization.id,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
+   const license=await tx.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),...encryptedKey,status:"PENDING",expiresAt,maxDevices:1,organizationId:organization.id,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
    return {license,organization};
   });
   return NextResponse.json({created:true,id:created.license.id,organizationId:created.organization.id,licenseKey:raw,expiresAt:expiresAt?.toISOString()||null},{headers:{"Cache-Control":"no-store"}});
