@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../../../../server/infrastructure/prisma";
 import { verifyCreatorSessionToken } from "../../../../../server/auth/creator-session";
+import { recordCreatorAudit } from "../../../../../server/auth/creator-admin";
 export const runtime="nodejs";
 async function authorized(request:NextRequest){
  const email=process.env.DTECH_CREATOR_EMAIL?.trim().toLowerCase(),token=request.cookies.get("boutika_creator")?.value;
@@ -43,6 +44,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   for(const field of ["companyName","contactName","companyPhone","companyAddress"] as const)if(input[field]!==undefined)data[field]=input[field];
   if(input.companyEmail!==undefined)data.companyEmail=input.companyEmail||null;
   const updated=await prisma.$transaction(async tx=>{const saved=await tx.license.update({where:{id},data});if(saved.organizationId){const orgData:Prisma.OrganizationUpdateInput={};if(input.companyName!==undefined)orgData.name=input.companyName;if(input.companyPhone!==undefined)orgData.phone=input.companyPhone;if(input.companyAddress!==undefined)orgData.address=input.companyAddress;if(Object.keys(orgData).length)await tx.organization.update({where:{id:saved.organizationId},data:orgData});}return saved;});
+  await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "LICENSE_UPDATED", "License", updated.id, { status: updated.status, expiresAt: updated.expiresAt?.toISOString() || null });
   return NextResponse.json({updated:true,license:{id:updated.id,status:updated.status,expiresAt:updated.expiresAt?.toISOString()||null,companyName:updated.companyName}},{headers:{"Cache-Control":"no-store"}});
  }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Informations de modification invalides."},{status:400});return NextResponse.json({error:"Modification impossible."},{status:503})}
 }
@@ -55,6 +57,7 @@ export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:st
   if(!license)return NextResponse.json({error:"Licence introuvable."},{status:404});
   if(license.status!=="PENDING"||license.organizationId||license.activatedAt)return NextResponse.json({error:"Suppression refusée : une licence activée ou utilisée doit être révoquée pour conserver sa traçabilité."},{status:409});
   await prisma.license.delete({where:{id}});
+  await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "LICENSE_DELETED", "License", id, { companyName: license.companyName || "" });
   return NextResponse.json({deleted:true});
  }catch{return NextResponse.json({error:"Suppression impossible."},{status:503})}
 }
