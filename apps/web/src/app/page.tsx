@@ -65,17 +65,7 @@ async function loadSplashImageWithRetry(url: string): Promise<void> {
   throw lastError instanceof Error ? lastError : new Error(`Splash image unavailable: ${url}`);
 }
 
-async function waitForSplashAssets(stage: Stage): Promise<void> {
-  const desktop = window.matchMedia("(min-width: 700px)").matches;
-  const background = desktop ? "/assets/branding/bck_desk.png" : "/assets/branding/bck_mobile.png";
-  const logo = stage === "dtech"
-    ? "/assets/branding/dtech-logo.png"
-    : desktop ? "/assets/branding/Boutika_logo_horizontal.png" : "/assets/branding/boutika_logo_vertical.png";
 
-  // Only the scene background and the stage logo are critical to opening the
-  // splash. The cart is prepared separately and must never hold the whole scene.
-  await Promise.all([background, logo].map(loadSplashImageWithRetry));
-}
 export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
@@ -115,16 +105,7 @@ export default function SplashPage() {
       }, displayDuration);
     };
 
-    const prepareAndStart = async () => {
-      try {
-        await waitForSplashAssets(stage);
-      } catch (error) {
-        console.error("BOUTIKä splash artwork unavailable; using the CSS fallback:", error);
-      }
-      if (!cancelled) startStage();
-    };
-
-    void prepareAndStart();
+    if (!cancelled) startStage();
 
 
     return () => {
