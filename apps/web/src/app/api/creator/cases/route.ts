@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "../../../../../server/infrastructure/prisma";
-import { getCreatorEmail, recordCreatorAudit } from "../../../../../server/auth/creator-admin";
+import { prisma } from "../../../../server/infrastructure/prisma";
+import { getCreatorEmail, recordCreatorAudit } from "../../../../server/auth/creator-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

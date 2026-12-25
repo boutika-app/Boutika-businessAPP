@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "../../../../../server/infrastructure/prisma";
-import { getCreatorEmail } from "../../../../../server/auth/creator-admin";
+import { prisma } from "../../../../server/infrastructure/prisma";
+import { getCreatorEmail } from "../../../../server/auth/creator-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
