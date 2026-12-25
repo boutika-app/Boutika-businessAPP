@@ -1552,12 +1552,13 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 .startup-screen--boutika .boutika-cart-image--ready{
   opacity:0;
-  animation:boutikaCartReveal .85s cubic-bezier(.18,.78,.22,1) 0s forwards,
-            boutikaCartFloat 3.2s ease-in-out .85s infinite;
+  transform:translateX(115%) scale(.86);
+  animation:boutikaCartFromRight 1.05s cubic-bezier(.16,.82,.22,1) 2s forwards,
+            boutikaCartFloat 3.6s ease-in-out 3.05s infinite;
 }
 @media(prefers-reduced-motion:reduce){
   .startup-screen--boutika .boutika-cart-image--ready{
-    opacity:1;animation:none;transform:translate(-50%,0) scale(1);
+    opacity:1;animation:none;transform:translateX(0) scale(1);
   }
 }
 
@@ -1602,8 +1603,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .creator-row-actions select{min-width:140px}
 @media(max-width:640px){.creator-audit-row{grid-template-columns:1fr}.creator-audit-row time{white-space:normal}.creator-field-wide{grid-column:auto}.creator-row-actions select{width:100%}}
 
-/* Splash backgrounds are decoded first, then revealed as a complete image layer. */
-.splash-background-layer{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0}
+/* Keep the background visible as soon as the browser paints it; never fade it in after the logo preload. */
+.splash-background-layer{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:1}
 .splash-background-layer--ready{opacity:1}
 .splash-background-layer picture{position:absolute;inset:0;display:block;width:100%;height:100%}
 .splash-background-layer img{object-fit:cover!important;object-position:center!important}
