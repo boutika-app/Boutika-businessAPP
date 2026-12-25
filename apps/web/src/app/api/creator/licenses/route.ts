@@ -9,6 +9,7 @@ import { recordCreatorAudit } from "../../../../server/auth/creator-admin";
 export const runtime = "nodejs";
 const schema = z.object({
   duration: z.enum(["24h", "48h", "1w", "2m", "1y", "2y", "3y", "5y", "indefinite"]),
+  organizationId: z.string().trim().min(1).optional(),
   companyName: z.string().trim().min(2).max(140),
   contactName: z.string().trim().min(2).max(120),
   companyPhone: z.string().trim().min(5).max(40),
@@ -55,11 +56,15 @@ export async function POST(request:NextRequest){
   const expiresAt=expiry(input.duration);
   const encryptedKey=encryptLicenseKey(raw);
   const created=await prisma.$transaction(async tx=>{
-   const organization=await tx.organization.create({data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress}});
+   const existing=input.organizationId?await tx.organization.findUnique({where:{id:input.organizationId}}):null;
+   if(input.organizationId&&!existing)throw new Error("CREATOR_COMPANY_NOT_FOUND");
+   const organization=existing
+    ?await tx.organization.update({where:{id:existing.id},data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress,email:input.companyEmail||null}})
+    :await tx.organization.create({data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress,email:input.companyEmail||null}});
    const license=await tx.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),...encryptedKey,status:"PENDING",expiresAt,maxDevices:1,organizationId:organization.id,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
    return {license,organization};
   });
   await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "LICENSE_CREATED", "License", created.license.id, { companyName: input.companyName, duration: input.duration, organizationId: created.organization.id });
   return NextResponse.json({created:true,id:created.license.id,organizationId:created.organization.id,licenseKey:raw,expiresAt:expiresAt?.toISOString()||null},{headers:{"Cache-Control":"no-store"}});
- }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Renseignez correctement les informations de l’entreprise et la durée."},{status:400});return NextResponse.json({error:"Émission de licence indisponible. Vérifiez la base de données."},{status:503})}
+ }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Renseignez correctement les informations de l’entreprise et la durée."},{status:400});if(error instanceof Error&&error.message==="CREATOR_COMPANY_NOT_FOUND")return NextResponse.json({error:"Entreprise sélectionnée introuvable."},{status:404});return NextResponse.json({error:"Émission de licence indisponible. Vérifiez la base de données."},{status:503})}
 }
