@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
       where: { id: "primary" },
       data: { sessionVersion: randomBytes(18).toString("base64url") },
     });
-    await recordCreatorAudit(request, email, "CREATOR_SESSIONS_REVOKED", "CreatorAccount", "primary");
+    await recordCreatorAudit(request, email, "CREATOR_SESSIONS_REVOKED", "CreatorAccount", "primary").catch(() => undefined);
     const response = NextResponse.json({ revoked: true });
     response.headers.set("Cache-Control", "no-store");
     response.cookies.set("boutika_creator", "", {
