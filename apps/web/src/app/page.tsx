@@ -86,10 +86,10 @@ export default function SplashPage() {
       // Keep a CSS fallback visible if a network image fails or times out.
       setReadyStage(stage);
       if (stage === "dtech") {
-        captionTimer = window.setTimeout(() => setShowCaption(true), 2000);
+        captionTimer = window.setTimeout(() => setShowCaption(true), 1900);
       }
 
-      const displayDuration = stage === "dtech" ? 4000 : 5000;
+      const displayDuration = stage === "dtech" ? 4600 : 5000;
       timer = window.setTimeout(() => {
         if (stage === "dtech") {
           setStage("boutika");
@@ -135,7 +135,7 @@ export default function SplashPage() {
           <div className="dtech-intro__logo-stage">
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" fetchPriority="high" decoding="async" />
           </div>
-          {showCaption && <p className="dtech-intro__caption">A DTECH Technology</p>}
+          <p className={`dtech-intro__caption ${showCaption ? "is-visible" : ""}`} aria-hidden={!showCaption}>A DTECH Technology</p>
         </section>
       </main>
     );
