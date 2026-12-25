@@ -76,6 +76,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
   const [summaryError, setSummaryError] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [showAllActivities, setShowAllActivities] = useState(false);
   const allowed = modules.map((m) => ({
     ...m,
     available: m.available && (m.label === "Produits" ? permissions.includes("products.read") : m.label === "Stock" ? permissions.includes("stock.read") : true),
@@ -153,8 +154,8 @@ export default function DashboardClient({ company, user, permissions }: { compan
     </section>
 
     <section id="dashboard-activity" className="dashboard-activity">
-      <header><div><span><Icon name="clock" size={25} /></span><strong>Activités récentes</strong></div><a href="#dashboard-activity" className="dashboard-activity-all">Voir tout <b>→</b></a></header>
-      {recent.length ? recent.map((a) => <article key={a.id} className="dashboard-activity-row" >
+      <header><div><span><Icon name="clock" size={25} /></span><strong>Activités récentes</strong></div><button type="button" className="dashboard-activity-all" onClick={() => setShowAllActivities((value) => !value)}>{showAllActivities ? "Voir moins" : "Voir tout"} <b>{showAllActivities ? "↑" : "→"}</b></button></header>
+      {recent.length ? (showAllActivities ? recent : recent.slice(0, 4)).map((a) => <article key={a.id} className="dashboard-activity-row" >
         <span className={"activity-icon activity-icon--" + a.kind}><Icon name={a.kind === "sale" ? "cart" : "box"} size={31} /></span>
         <div><strong>{a.title}</strong><small>{a.detail}</small></div><b className={a.kind === "sale" ? "activity-value-sale" : "activity-value-stock"}>{a.value}</b>
       </article>) : <p className="dashboard-activity-empty">{summary ? "Aucune activité commerciale enregistrée pour le moment." : "Chargement des activités…"}</p>}
