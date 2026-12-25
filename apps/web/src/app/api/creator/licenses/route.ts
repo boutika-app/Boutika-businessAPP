@@ -23,10 +23,21 @@ async function authorized(request: NextRequest): Promise<boolean> {
   return Boolean(account && verifyCreatorSessionToken(token, email, account.passwordHash));
 }
 function unauthorized(){return NextResponse.json({error:"Session créateur expirée. Reconnectez-vous."},{status:401,headers:{"Cache-Control":"no-store"}})}
-function expiry(duration:z.infer<typeof schema>["duration"]){
- const ms:Record<Exclude<typeof duration,"indefinite">,number>={"24h":86400000,"48h":172800000,"1w":7*86400000,"2m":60*86400000,"1y":365*86400000,"2y":2*365*86400000,"3y":3*365*86400000,"5y":5*365*86400000};
- return duration==="indefinite"?null:new Date(Date.now()+ms[duration]);
+function addDuration(base:Date,duration:z.infer<typeof schema>["duration"]){
+ const date=new Date(base);
+ if(duration==="indefinite")return null;
+ if(duration==="24h"){date.setHours(date.getHours()+24);return date;}
+ if(duration==="48h"){date.setHours(date.getHours()+48);return date;}
+ if(duration==="1w"){date.setDate(date.getDate()+7);return date;}
+ const months:Record<"2m"|"1y"|"2y"|"3y"|"5y",number>={"2m":2,"1y":12,"2y":24,"3y":36,"5y":60};
+ const originalDay=date.getDate();
+ date.setDate(1);
+ date.setMonth(date.getMonth()+months[duration as keyof typeof months]);
+ const lastDay=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+ date.setDate(Math.min(originalDay,lastDay));
+ return date;
 }
+function expiry(duration:z.infer<typeof schema>["duration"]){return addDuration(new Date(),duration)}
 export async function GET(request:NextRequest){
  try{
   if(!(await authorized(request)))return unauthorized();
