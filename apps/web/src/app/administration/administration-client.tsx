@@ -47,8 +47,9 @@ export default function AdministrationClient({ permissions }: { permissions: str
     if (id === "infrastructure" || ["licences","documents","database","migration","devices","audit"].includes(id)) return permissions.includes("infrastructure.manage");
     return true;
   });
-  const initialSection = permissions.includes("infrastructure.manage") ? "infrastructure" : permissions.includes("users.manage") ? "users" : "company";
+  const initialSection = "overview";
   const [section, setSection] = useState(initialSection);
+  const isOverview = section === "overview";
   const isInfrastructure = section === "infrastructure";
   const isUsers = section === "users";
   const isRoles = section === "roles";
@@ -76,11 +77,21 @@ export default function AdministrationClient({ permissions }: { permissions: str
           <h1>{isInfrastructure ? "Infrastructure & serveurs" : placeholder?.title}</h1>
           <p className="admin-lead">{isInfrastructure ? "Gérez les fournisseurs de BOUTIKä, préparez vos migrations et contrôlez la continuité de service sans rendre l’application dépendante d’un hébergeur unique." : placeholder?.description}</p>
 
+          {isOverview ? (
+            <div className="admin-section-grid" aria-label="Accès rapides à l’administration">
+              {availableSections.filter(([id]) => id !== "overview").map(([id, label, icon]) => (
+                <button key={id} type="button" className="admin-section-card" onClick={() => setSection(id)}>
+                  <span aria-hidden="true">{icon}</span><strong>{label}</strong><small>Ouvrir le module</small><b aria-hidden="true">→</b>
+                </button>
+              ))}
+            </div>
+          ) : null}
+
           {isUsers ? <UsersManagement /> : null}
           {isRoles ? <RolesManagement /> : null}
           {isCompany ? <CompanySettings /> : null}
 
-          {!isUsers && !isRoles && !isCompany && isInfrastructure ? (
+          {!isOverview && !isUsers && !isRoles && !isCompany && isInfrastructure ? (
             <>
               <div className="admin-overview">
                 <article><small>Références renseignées</small><strong>3 / 4</strong><em>Pas encore de test API en direct</em></article>
@@ -104,7 +115,7 @@ export default function AdministrationClient({ permissions }: { permissions: str
               </div>
               <div className="admin-notice"><strong>Protection des migrations.</strong> Les clés API et mots de passe ne seront jamais stockés dans les paramètres publics. Avant tout basculement, BOUTIKä devra tester les accès, créer une sauvegarde vérifiée, contrôler les données transférées et proposer un retour arrière.</div>
             </>
-          ) : !isUsers && !isRoles && !isCompany ? (
+          ) : !isOverview && !isUsers && !isRoles && !isCompany ? (
             <section className="admin-placeholder">
               <span aria-hidden="true">◷</span>
               <h2>Section en cours de consolidation</h2>
