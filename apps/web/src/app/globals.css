@@ -1902,3 +1902,89 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .admin-section-card:focus-visible{outline:3px solid #e88a37;outline-offset:3px}
 @media(max-width:850px){.admin-section-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-section-card{min-height:132px;padding:16px}}
 @media(max-width:420px){.admin-section-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-section-card{min-height:120px;padding:13px;border-radius:15px}.admin-section-card>span{width:38px;height:38px}.admin-section-card strong{font-size:11px}.admin-section-card small{font-size:9px}}
+
+
+/* Restore the established dark configuration theme and the requested black splash gradient. */
+.onboarding-screen{
+  color:#fff!important;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(112,28,210,.28),transparent 42%),
+    linear-gradient(145deg,#10002f 0%,#180044 54%,#09001f 100%)!important;
+}
+.onboarding-screen:before{
+  background:
+    radial-gradient(ellipse at 88% 18%,rgba(110,38,190,.18),transparent 46%),
+    linear-gradient(145deg,rgba(13,0,37,.92),rgba(24,0,61,.88) 56%,rgba(7,0,25,.96))!important;
+}
+.onboarding-violet-wash{
+  background:
+    radial-gradient(ellipse at 12% 5%,rgba(119,38,220,.28),transparent 55%),
+    linear-gradient(145deg,rgba(40,0,91,.22),rgba(8,0,28,.2))!important;
+}
+.onboarding-wordmark{color:#fff!important}
+.onboarding-header-tag{color:#c6addf!important}
+.onboarding-card{
+  background:linear-gradient(145deg,rgba(42,19,72,.96),rgba(24,8,49,.97))!important;
+  border:1px solid rgba(191,151,232,.25)!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;
+  color:#fff!important;
+}
+.onboarding-progress>div{color:#a997bc}
+.onboarding-progress>div:after{background:#49345f}
+.onboarding-progress .is-active{color:#f0dcff}
+.onboarding-progress .is-active span{background:#7024bd;color:#fff;border-color:#a86be4}
+.onboarding-eyebrow{color:#c18aef!important}
+.onboarding-card h1{color:#fff!important}
+.onboarding-subtitle{color:#c7b8d7!important}
+.onboarding-label{color:#eee3f7!important}
+.onboarding-input{
+  background:linear-gradient(145deg,#302044,#21142f)!important;
+  color:#fff!important;border:1px solid #59416e!important;
+  box-shadow:inset 0 2px 5px #05000b88,0 4px 12px #08001244!important;
+}
+.onboarding-input::placeholder{color:#bbaacb!important}
+.onboarding-input:focus{border-color:#a86be4!important;box-shadow:0 0 0 3px #9b55d633!important}
+.onboarding-choice{
+  border:1px solid #654b7c!important;
+  background:linear-gradient(135deg,#342044,#241331)!important;
+  color:#f8efff!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.25)!important;
+}
+.onboarding-choice:first-child{
+  background:linear-gradient(110deg,#55149a,#310766)!important;
+  color:#fff!important;border-color:#7938b7!important;
+}
+.onboarding-choice:last-child{
+  background:linear-gradient(110deg,#ff9b3d,#ed741c)!important;
+  color:#24102e!important;border-color:#f18b34!important;
+}
+.onboarding-choice.selected{outline:3px solid #a86be4!important;outline-offset:2px}
+.onboarding-primary{
+  background:linear-gradient(105deg,#7021b6,#3a0872)!important;
+  color:#fff!important;box-shadow:0 10px 24px #16002788!important;
+}
+.onboarding-hint,.onboarding-footer{color:#b8a7c9!important}
+.onboarding-error{color:#ff8b8b!important}
+.company-logo-upload{
+  background:linear-gradient(145deg,#302044,#21142f)!important;
+  border-color:#684d80!important;color:#f2e6ff!important;
+}
+.company-logo-upload small{color:#bbaacb!important}
+.onboarding-terms-check{color:#d9cce7!important}
+.license-network{color:#d8c8e8!important}
+.license-network--online{color:#7ee2a1!important}
+.license-network--offline{color:#ffb56b!important}
+
+/* The top remains almost black; the lower edge stays black but visibly softer. */
+.splash-background-shade{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  pointer-events:none!important;
+  background:linear-gradient(
+    180deg,
+    rgba(0,0,0,.94) 0%,
+    rgba(0,0,0,.88) 24%,
+    rgba(0,0,0,.72) 48%,
+    rgba(0,0,0,.52) 72%,
+    rgba(0,0,0,.34) 100%
+  )!important;
+}
