@@ -31,14 +31,14 @@ export async function GET() {
       prisma.stockMovement.findMany({
         where: { organizationId, isDemo: false },
         orderBy: { createdAt: "desc" },
-        take: 5,
+        take: 10,
         include: { product: { select: { name: true, sku: true } } },
       }),
       prisma.sale.findMany({where:{organizationId,isDemo:false,createdAt:{gte:yearStart}},include:{items:{select:{quantity:true,unitPrice:true}},},orderBy:{createdAt:"desc"}}),
       prisma.sale.findMany({
         where: { organizationId, isDemo: false },
         orderBy: { createdAt: "desc" },
-        take: 5,
+        take: 10,
         include: { items: { select: { quantity: true, unitPrice: true } } },
       }),
     ]);
