@@ -18,7 +18,7 @@ type Summary = {
 };
 
 const modules = [
-  { icon: "cart", label: "Ventes", description: "Enregistrer les ventes", href: "", available: false, tone: "violet", count: "1" },
+  { icon: "cart", label: "Ventes", description: "Enregistrer les ventes", href: "", available: false, tone: "violet" },
   { icon: "box", label: "Produits", description: "Catalogue et tarifs", href: "/produits", available: true, tone: "orange" },
   { icon: "boxes", label: "Stock", description: "Entrées et sorties", href: "/stocks", available: true, tone: "violet" },
   { icon: "calculator", label: "Comptabilité", description: "Suivi financier", href: "", available: false, tone: "orange" },
@@ -131,7 +131,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
         <div className="dashboard-profile-copy"><strong>{user.fullName}</strong><small>Bienvenue sur votre espace<br />{company.name}</small></div>
         <button type="button" className="dashboard-profile-switch" onClick={() => setMoreOpen((v) => !v)} aria-label="Afficher les options">⌄</button>
         <div className="dashboard-profile-actions">
-          <button type="button" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Notifications"><Icon name="bell" size={25} /><i>3</i></button>
+          <button type="button" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Notifications"><Icon name="bell" size={25} /></button>
           <button type="button" onClick={() => router.push("/administration")} aria-label="Paramètres"><Icon name="settings" size={27} /></button>
         </div>
       </div>
@@ -148,13 +148,13 @@ export default function DashboardClient({ company, user, permissions }: { compan
 
     <section className="dashboard-module-grid" aria-label="Modules de gestion">
       {allowed.map((m) => m.available
-        ? <Link key={m.label} href={m.href} className={"dashboard-module dashboard-module--" + m.tone}><span><Icon name={m.icon} size={48} /></span><strong>{m.label}</strong>{"count" in m && m.count && <i>{m.count}</i>}</Link>
+        ? <Link key={m.label} href={m.href} className={"dashboard-module dashboard-module--" + m.tone}><span><Icon name={m.icon} size={48} /></span><strong>{m.label}</strong></Link>
         : <article key={m.label} className={"dashboard-module dashboard-module--" + m.tone + " dashboard-module--locked"} title="Module en cours de développement"><span><Icon name={m.icon} size={48} /></span><strong>{m.label}</strong></article>)}
     </section>
 
-    <section className="dashboard-activity">
-      <header><div><span><Icon name="clock" size={25} /></span><strong>Activités récentes</strong></div><button type="button" onClick={() => router.push("/accueil")}>Voir tout <b>→</b></button></header>
-      {recent.length ? recent.map((a) => <article key={a.id} className="dashboard-activity-row">
+    <section id="dashboard-activity" className="dashboard-activity">
+      <header><div><span><Icon name="clock" size={25} /></span><strong>Activités récentes</strong></div><a href="#dashboard-activity-list" className="dashboard-activity-all">Voir tout <b>→</b></a></header>
+      {recent.length ? recent.map((a) => <article key={a.id} className="dashboard-activity-row" id="dashboard-activity-list">
         <span className={"activity-icon activity-icon--" + a.kind}><Icon name={a.kind === "sale" ? "cart" : "box"} size={31} /></span>
         <div><strong>{a.title}</strong><small>{a.detail}</small></div><b className={a.kind === "sale" ? "activity-value-sale" : "activity-value-stock"}>{a.value}</b>
       </article>) : <p className="dashboard-activity-empty">{summary ? "Aucune activité commerciale enregistrée pour le moment." : "Chargement des activités…"}</p>}
@@ -164,9 +164,9 @@ export default function DashboardClient({ company, user, permissions }: { compan
 
     <nav className="dashboard-bottom-nav" aria-label="Navigation principale">
       <Link className="active" href="/accueil"><span><Icon name="home" size={27} /></span>Accueil</Link>
-      <button type="button" onClick={() => router.push("/rapports")} disabled={!permissions.includes("reports.read")}><span><Icon name="chart" size={27} /></span>Rapports</button>
-      <button type="button" className="dashboard-scan" disabled aria-label="Scanner"><Icon name="scan" size={34} /></button>
-      <button type="button" onClick={() => router.push("/clients")} disabled={!permissions.includes("clients.read")}><span><Icon name="users" size={29} /></span>Clients</button>
+      <Link href="/produits"><span><Icon name="box" size={27} /></span>Produits</Link>
+      <span className="dashboard-scan" aria-hidden="true"><Icon name="scan" size={34} /></span>
+      <Link href="/stocks"><span><Icon name="boxes" size={29} /></span>Stock</Link>
       <button type="button" onClick={() => setMoreOpen((v) => !v)}><span><Icon name="more" size={27} /></span>Plus</button>
     </nav>
     <footer className="dashboard-footer">Built with DSQUARE Technologies _ DTECH by Musagara Daniel<br />Copyright © 2027</footer>
