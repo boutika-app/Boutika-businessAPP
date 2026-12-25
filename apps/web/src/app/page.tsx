@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 type Stage = "dtech" | "boutika";
@@ -10,7 +11,11 @@ function loadSplashImage(url: string): Promise<void> {
     const image = new Image();
     image.decoding = "async";
     let settled = false;
-    let timeout: number | undefined;
+    const timeout = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(`Splash image timed out: ${url}`));
+    }, 6000);
     const finish = async () => {
       if (settled) return;
       try {
@@ -41,11 +46,6 @@ function loadSplashImage(url: string): Promise<void> {
       if (timeout !== undefined) window.clearTimeout(timeout);
       reject(new Error(`Unable to load splash image: ${url}`));
     };
-    timeout = window.setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      reject(new Error(`Splash image timed out: ${url}`));
-    }, 6000);
     image.src = url;
     if (image.complete && image.naturalWidth > 0) void finish();
   });
@@ -144,6 +144,13 @@ export default function SplashPage() {
   if (stage === "dtech") {
     return (
       <main className={`dtech-intro ${readyStage === "dtech" ? "splash-assets-ready" : "splash-assets-loading"}`} aria-label="DTECH, une technologie DSQUARE">
+        <div className={`splash-background-layer ${readyStage === "dtech" ? "splash-background-layer--ready" : ""}`} aria-hidden="true">
+          <picture>
+            <source media="(min-width: 700px)" srcSet="/assets/branding/bck_desk.png" />
+            <Image src="/assets/branding/bck_mobile.png" alt="" fill priority sizes="100vw" />
+          </picture>
+          <span className="splash-background-shade" />
+        </div>
         <section className="dtech-intro__identity">
           <div className="dtech-intro__logo-stage">
             <img className="dtech-intro__logo" src="/assets/branding/dtech-logo.png" alt="DTECH" fetchPriority="high" decoding="async" />
@@ -156,6 +163,13 @@ export default function SplashPage() {
 
   return (
     <main className={`startup-screen startup-screen--boutika ${readyStage === "boutika" ? "splash-assets-ready" : "splash-assets-loading"}`} aria-label="Démarrage de BOUTIKä">
+      <div className={`splash-background-layer ${readyStage === "boutika" ? "splash-background-layer--ready" : ""}`} aria-hidden="true">
+        <picture>
+          <source media="(min-width: 700px)" srcSet="/assets/branding/bck_desk.png" />
+          <Image src="/assets/branding/bck_mobile.png" alt="" fill priority sizes="100vw" />
+        </picture>
+        <span className="splash-background-shade" />
+      </div>
       <header className="boutika-splash-heading">
         <picture className="boutika-splash-logo">
           <source media="(min-width: 700px)" srcSet="/assets/branding/Boutika_logo_horizontal.png" />
