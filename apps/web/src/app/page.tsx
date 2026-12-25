@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import Image as NextImage from "next/image";
 import { useRouter } from "next/navigation";
 
 type Stage = "dtech" | "boutika";
 
 function loadSplashImage(url: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const image = new Image();
+    const image = new window.Image();
     image.decoding = "async";
     let settled = false;
     const timeout = window.setTimeout(() => {
@@ -147,7 +147,7 @@ export default function SplashPage() {
         <div className={`splash-background-layer ${readyStage === "dtech" ? "splash-background-layer--ready" : ""}`} aria-hidden="true">
           <picture>
             <source media="(min-width: 700px)" srcSet="/assets/branding/bck_desk.png" />
-            <Image src="/assets/branding/bck_mobile.png" alt="" fill priority sizes="100vw" />
+            <NextImage src="/assets/branding/bck_mobile.png" alt="" fill priority sizes="100vw" />
           </picture>
           <span className="splash-background-shade" />
         </div>
