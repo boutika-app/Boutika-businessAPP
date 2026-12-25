@@ -117,6 +117,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     y = drawField(first, "Date de creation", dateCreated, y, regular, bold);
     y = drawField(first, "Valable jusqu'au", validity, y, regular, bold);
     y = drawField(first, "Appareils autorises", String(license.maxDevices), y, regular, bold);
+    y = drawField(first, "Conditions acceptees le", license.termsAcceptedAt ? license.termsAcceptedAt.toLocaleString("fr-FR") : "Non enregistree", y, regular, bold);
+    y = drawField(first, "Version des conditions", license.termsVersion || "1.0 (a accepter)", y, regular, bold);
     y -= 10;
     first.drawRectangle({ x: margin, y: y - 70, width: pageWidth - 2 * margin, height: 78, color: pale, borderColor: pale });
     drawWrapped(first, "PROLONGATION ET RENOUVELLEMENT : toute demande de prolongation ou de renouvellement doit etre adressee directement aux createurs de BOUTIKä, son entreprise editrice DSQUARE Technologies - DTECH. Contactez directement le Directeur general / CEO, Musagara Daniel, au +243 83 37 62 345 ou par e-mail a danielmusagara@gmail.com. Une prolongation n'est valide qu'apres confirmation officielle de DTECH.", margin + 12, y - 13, pageWidth - 2 * margin - 24, bold, 9, ink, 4);
