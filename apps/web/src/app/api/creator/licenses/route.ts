@@ -62,7 +62,6 @@ export async function POST(request:NextRequest){
     ?await tx.organization.update({where:{id:existing.id},data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress,email:input.companyEmail||null}})
     :await tx.organization.create({data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress,email:input.companyEmail||null}});
    if(existing)await tx.license.updateMany({where:{organizationId:organization.id},data:{companyName:input.companyName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
-   if(existing)await tx.license.updateMany({where:{organizationId:organization.id},data:{companyName:input.companyName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
    const license=await tx.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),...encryptedKey,status:"PENDING",expiresAt,maxDevices:1,organizationId:organization.id,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
    return {license,organization,reused:Boolean(existing)};
   });
