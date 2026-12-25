@@ -7,7 +7,7 @@ export async function getCreatorEmail(request: NextRequest): Promise<string | nu
   const token = request.cookies.get("boutika_creator")?.value;
   if (!email || !token) return null;
   const account = await prisma.creatorAccount.findUnique({ where: { id: "primary" } });
-  return account && verifyCreatorSessionToken(token, email, account.passwordHash) ? email : null;
+  return account && verifyCreatorSessionToken(token, email, account.passwordHash, Date.now(), account.sessionVersion) ? email : null;
 }
 
 export async function recordCreatorAudit(

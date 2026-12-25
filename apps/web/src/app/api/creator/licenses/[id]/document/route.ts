@@ -57,7 +57,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const email = process.env.DTECH_CREATOR_EMAIL?.trim().toLowerCase();
   const token = request.cookies.get("boutika_creator")?.value;
   const account = email && token ? await prisma.creatorAccount.findUnique({ where: { id: "primary" } }) : null;
-  if (!email || !token || !account || !verifyCreatorSessionToken(token, email, account.passwordHash)) {
+  if (!email || !token || !account || !verifyCreatorSessionToken(token, email, account.passwordHash, Date.now(), account.sessionVersion)) {
     return NextResponse.json({ error: "Session créateur requise." }, { status: 401 });
   }
 

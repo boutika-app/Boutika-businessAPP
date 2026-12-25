@@ -9,7 +9,7 @@ async function authorized(request:NextRequest){
  const email=process.env.DTECH_CREATOR_EMAIL?.trim().toLowerCase(),token=request.cookies.get("boutika_creator")?.value;
  if(!email||!token)return false;
  const account=await prisma.creatorAccount.findUnique({where:{id:"primary"}});
- return Boolean(account&&verifyCreatorSessionToken(token,email,account.passwordHash));
+ return Boolean(account&&verifyCreatorSessionToken(token,email,account.passwordHash,Date.now(),account.sessionVersion));
 }
 const schema=z.object({
  status:z.enum(["ACTIVE","SUSPENDED","REVOKED"]).optional(),

@@ -21,7 +21,7 @@ async function authorized(request: NextRequest): Promise<boolean> {
   const token = request.cookies.get("boutika_creator")?.value;
   if (!email || !token) return false;
   const account = await prisma.creatorAccount.findUnique({ where: { id: "primary" } });
-  return Boolean(account && verifyCreatorSessionToken(token, email, account.passwordHash));
+  return Boolean(account && verifyCreatorSessionToken(token, email, account.passwordHash, Date.now(), account.sessionVersion));
 }
 function unauthorized(){return NextResponse.json({error:"Session créateur expirée. Reconnectez-vous."},{status:401,headers:{"Cache-Control":"no-store"}})}
 function addDuration(base:Date,duration:z.infer<typeof schema>["duration"]){

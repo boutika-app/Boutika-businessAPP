@@ -11,6 +11,12 @@ describe("creator session tokens", () => {
     expect(verifyCreatorSessionToken(token, email, passwordHash, now)).toBe(true);
   });
 
+  it("invalidates sessions when the session version changes", () => {
+    const token = createCreatorSessionToken(email, passwordHash, now + 60_000, "version-two");
+    expect(verifyCreatorSessionToken(token, email, passwordHash, now, "version-one")).toBe(false);
+    expect(verifyCreatorSessionToken(token, email, passwordHash, now, "version-two")).toBe(true);
+  });
+
   it("rejects expired sessions", () => {
     const token = createCreatorSessionToken(email, passwordHash, now);
     expect(verifyCreatorSessionToken(token, email, passwordHash, now)).toBe(false);

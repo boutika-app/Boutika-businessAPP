@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   try {
     const account = await prisma.creatorAccount.findUnique({ where: { id: "primary" } });
     if (!account) return NextResponse.json({ error: "Compte créateur introuvable." }, { status: 404 });
-    if (!verifyCreatorSessionToken(token, email, account.passwordHash) || !verifyPassword(input.currentPassword, account.passwordHash)) {
+    if (!verifyCreatorSessionToken(token, email, account.passwordHash, Date.now(), account.sessionVersion) || !verifyPassword(input.currentPassword, account.passwordHash)) {
       return NextResponse.json({ error: "Session ou mot de passe actuel incorrect." }, { status: 401 });
     }
     await prisma.creatorAccount.update({

@@ -71,6 +71,7 @@ model CreatorAccount {
   id           String   @id
   email        String   @unique
   passwordHash String
+  sessionVersion String @default("1")
   updatedAt    DateTime @updatedAt @db.Timestamptz(6)
 }
 

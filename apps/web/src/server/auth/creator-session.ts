@@ -1,13 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export function createCreatorSessionToken(email: string, passwordHash: string, expiresAt: number): string {
+export function createCreatorSessionToken(email: string, passwordHash: string, expiresAt: number, sessionVersion = "1"): string {
   const subject = Buffer.from(email.trim().toLowerCase(), "utf8").toString("base64url");
   const payload = subject + "." + String(expiresAt);
-  const signature = createHmac("sha256", passwordHash).update(payload).digest("base64url");
+  const signature = createHmac("sha256", passwordHash).update(payload + "." + sessionVersion).digest("base64url");
   return payload + "." + signature;
 }
 
-export function verifyCreatorSessionToken(token: string, expectedEmail: string, passwordHash: string, now = Date.now()): boolean {
+export function verifyCreatorSessionToken(token: string, expectedEmail: string, passwordHash: string, now = Date.now(), sessionVersion = "1"): boolean {
   const parts = token.split(".");
   if (parts.length !== 3) return false;
   const [subject, expiry, signature] = parts;
@@ -21,7 +21,7 @@ export function verifyCreatorSessionToken(token: string, expectedEmail: string, 
   }
   if (email !== expectedEmail.trim().toLowerCase()) return false;
   const payload = subject + "." + expiry;
-  const expected = Buffer.from(createHmac("sha256", passwordHash).update(payload).digest("base64url"));
+  const expected = Buffer.from(createHmac("sha256", passwordHash).update(payload + "." + sessionVersion).digest("base64url"));
   const actual = Buffer.from(signature);
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }

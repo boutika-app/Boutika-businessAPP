@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     await clearLoginFailures(throttleId);
     await prisma.creatorAuditLog.create({ data: { actorEmail: email, action: "CREATOR_LOGIN", resource: "CreatorAccount", resourceId: "primary", ipAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || null, userAgent: request.headers.get("user-agent")?.slice(0, 500) || null } }).catch(() => undefined);
     const expiresAt = Date.now() + 60 * 60 * 1000;
-    const token = createCreatorSessionToken(email, account.passwordHash, expiresAt);
+    const token = createCreatorSessionToken(email, account.passwordHash, expiresAt, account.sessionVersion);
     const response = NextResponse.json({ authenticated: true, email });
     response.headers.set("Cache-Control", "no-store");
     response.cookies.set("boutika_creator", token, {
