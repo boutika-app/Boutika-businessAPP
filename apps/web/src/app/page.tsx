@@ -106,7 +106,14 @@ export default function SplashPage() {
       if (timer !== undefined) window.clearTimeout(timer);
       if (captionTimer !== undefined) window.clearTimeout(captionTimer);
     };
-  }, [stage, router]);\n\n  useEffect(() => {\n    // Warm the animated artwork while the first splash is on screen.\n    void loadSplashImageWithRetry("/assets/3d/boutika-shopping-cart-3d(1).png").catch((error) => {\n      console.warn("BOUTIKä cart artwork is unavailable:", error);\n    });\n  }, []);
+  }, [stage, router]);
+
+  useEffect(() => {
+    // Warm the animated artwork while the first splash is on screen.
+    void loadSplashImageWithRetry("/assets/3d/boutika-shopping-cart-3d(1).png").catch((error) => {
+      console.warn("BOUTIKä cart artwork is unavailable:", error);
+    });
+  }, []);
 
   if (stage === "dtech") {
     return (
