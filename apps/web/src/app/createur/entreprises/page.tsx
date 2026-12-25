@@ -1,10 +1,10 @@
 "use client";
-import{useEffect,useMemo,useState}from"react";import Link from"next/link";import{useRouter}from"next/navigation";
+import{useCallback,useEffect,useMemo,useState}from"react";import Link from"next/link";import{useRouter}from"next/navigation";
 type L={id:string;status:string;companyName:string;contactName:string;companyPhone:string;companyAddress:string;companyEmail:string;organizationId:string|null};
 type C={name:string;id:string|null;licenses:L[]};
 export default function Companies(){
  const router=useRouter();const[rows,setRows]=useState<L[]>([]);const[q,setQ]=useState("");const[error,setError]=useState("");const[notice,setNotice]=useState("");const[editing,setEditing]=useState("");const[name,setName]=useState("");const[phone,setPhone]=useState("");const[address,setAddress]=useState("");const[email,setEmail]=useState("");const[busy,setBusy]=useState(false);
- async function load(){const r=await fetch("/api/creator/licenses",{cache:"no-store"});if(r.status===401){router.replace("/createur");return}const d=await r.json();if(!r.ok)throw Error(d.error);setRows(d.licenses||[])}
+ const load=useCallback(async()=>{const r=await fetch("/api/creator/licenses",{cache:"no-store"});if(r.status===401){router.replace("/createur");return}const d=await r.json();if(!r.ok)throw Error(d.error);setRows(d.licenses||[])},[router])
  useEffect(()=>{load().catch(e=>setError(e.message))},[router]);
  const companies=useMemo(()=>{const m=new Map<string,C>();rows.forEach(l=>{const k=l.organizationId||l.companyName||l.id;const v=m.get(k)||{name:l.companyName||"Entreprise non renseignée",id:l.organizationId,licenses:[]};v.licenses.push(l);m.set(k,v)});return [...m.values()].filter(c=>(c.name+" "+c.id).toLowerCase().includes(q.toLowerCase()))},[rows,q]);
  function startEdit(c:C){const l=c.licenses[0];setEditing(l.id);setName(c.name);setPhone(l.companyPhone||"");setAddress(l.companyAddress||"");setEmail(l.companyEmail||"");setError("");setNotice("")}
