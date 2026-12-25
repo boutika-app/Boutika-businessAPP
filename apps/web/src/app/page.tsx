@@ -166,7 +166,7 @@ export default function SplashPage() {
       <div className={`splash-background-layer ${readyStage === "boutika" ? "splash-background-layer--ready" : ""}`} aria-hidden="true">
         <picture>
           <source media="(min-width: 700px)" srcSet="/assets/branding/bck_desk.png" />
-          <Image src="/assets/branding/bck_mobile.png" alt="" fill priority sizes="100vw" />
+          <NextImage src="/assets/branding/bck_mobile.png" alt="" fill priority sizes="100vw" />
         </picture>
         <span className="splash-background-shade" />
       </div>
