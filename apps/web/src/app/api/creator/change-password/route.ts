@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
 import { hashPassword, verifyPassword } from "../../../../server/auth/password";
 import { verifyCreatorSessionToken } from "../../../../server/auth/creator-session";
+import { recordCreatorAudit } from "../../../../server/auth/creator-admin";
 
 export const runtime = "nodejs";
 const schema = z.object({ currentPassword: z.string().min(1).max(256), newPassword: z.string().min(6).max(256) }).strict();
@@ -29,6 +30,7 @@ export async function POST(request: NextRequest) {
       where: { id: "primary" },
       data: { passwordHash: hashPassword(input.newPassword) },
     });
+    await recordCreatorAudit(request, email, "CREATOR_PASSWORD_CHANGED", "CreatorAccount", "primary");
     const response = NextResponse.json({ updated: true });
     response.headers.set("Cache-Control", "no-store");
     response.cookies.set("boutika_creator", "", {
