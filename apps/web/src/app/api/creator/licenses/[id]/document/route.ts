@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { prisma } from "../../../../../../server/infrastructure/prisma";
 import { verifyCreatorSessionToken } from "../../../../../../server/auth/creator-session";
+import { decryptLicenseKey } from "../../../../../../server/licensing/license-key-crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,6 +79,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const status = ({ PENDING: "En attente d'activation", ACTIVE: "Active", SUSPENDED: "Suspendue", REVOKED: "Révoquée", EXPIRED: "Expirée" } as Record<string, string>)[license.status];
     const validity = license.expiresAt ? license.expiresAt.toLocaleDateString("fr-FR") : "Indéterminée";
     const dateCreated = license.createdAt.toLocaleDateString("fr-FR");
+    let licenseKey = "Indisponible pour cette ancienne licence";
+    if (license.keyEncrypted && license.keyEncryptionIv && license.keyEncryptionTag) {
+      try { licenseKey = decryptLicenseKey({ keyEncrypted: license.keyEncrypted, keyEncryptionIv: license.keyEncryptionIv, keyEncryptionTag: license.keyEncryptionTag }); }
+      catch { licenseKey = "Cle chiffree indisponible : verifier la configuration de chiffrement"; }
+    }
 
     const first = pdf.addPage([pageWidth, pageHeight]);
     let y = pageHeight - 62;
@@ -117,13 +123,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     y = drawField(first, "Date de creation", dateCreated, y, regular, bold);
     y = drawField(first, "Valable jusqu'au", validity, y, regular, bold);
     y = drawField(first, "Appareils autorises", String(license.maxDevices), y, regular, bold);
+    y = drawField(first, "Cle d'activation", licenseKey, y, regular, bold);
     y = drawField(first, "Conditions acceptees le", license.termsAcceptedAt ? license.termsAcceptedAt.toLocaleString("fr-FR") : "Non enregistree", y, regular, bold);
     y = drawField(first, "Version des conditions", license.termsVersion || "1.0 (a accepter)", y, regular, bold);
     y -= 10;
     first.drawRectangle({ x: margin, y: y - 70, width: pageWidth - 2 * margin, height: 78, color: pale, borderColor: pale });
     drawWrapped(first, "PROLONGATION ET RENOUVELLEMENT : toute demande de prolongation ou de renouvellement doit etre adressee directement aux createurs de BOUTIKä, son entreprise editrice DSQUARE Technologies - DTECH. Contactez directement le Directeur general / CEO, Musagara Daniel, au +243 83 37 62 345 ou par e-mail a danielmusagara@gmail.com. Une prolongation n'est valide qu'apres confirmation officielle de DTECH.", margin + 12, y - 13, pageWidth - 2 * margin - 24, bold, 9, ink, 4);
     y -= 103;
-    drawWrapped(first, "Cle d'activation : communiquee separement. La cle n'est pas reconstituee a partir de son empreinte securisee dans le registre actuel.", margin, y, pageWidth - 2 * margin, regular, 8, muted, 4);
+    drawWrapped(first, "Conservez cette attestation dans un emplacement securise. La cle d'activation est confidentielle et ne doit etre communiquee qu'aux personnes autorisees de l'entreprise.", margin, y, pageWidth - 2 * margin, regular, 8, muted, 4);
     footer(first, regular, 1);
 
     const termsPages = [
