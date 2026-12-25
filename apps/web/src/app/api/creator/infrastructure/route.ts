@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   try {
     const configs = await prisma.infrastructureConfig.findMany({ orderBy: [{ kind: "asc" }, { createdAt: "desc" }] });
     return NextResponse.json({
-      configs: configs.map(({ id, provider, kind, displayName, endpointUrl, isDefault, isActive, credentialRef, publicConfig, createdAt, updatedAt }) => ({
+      configs: configs.map(({ id, provider, kind, displayName, endpointUrl, isDefault, isActive, credentialRef, lastTestAt, lastTestStatus, lastTestMessage, publicConfig, createdAt, updatedAt }) => ({
         id, provider, kind, displayName, endpointUrl, isDefault, isActive, credentialRef, publicConfig, createdAt, updatedAt
       }))
     }, { headers: { "Cache-Control": "no-store" } });

@@ -267,6 +267,9 @@ model InfrastructureConfig {
   isActive      Boolean @default(false)
   publicConfig  Json?
   credentialRef String?
+  lastTestAt DateTime? @db.Timestamptz(6)
+  lastTestStatus Boolean?
+  lastTestMessage String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   @@index([kind, isActive])
