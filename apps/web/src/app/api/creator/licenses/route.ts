@@ -6,7 +6,7 @@ import { verifyCreatorSessionToken } from "../../../../server/auth/creator-sessi
 
 export const runtime = "nodejs";
 const schema = z.object({
-  duration: z.enum(["24h", "48h", "1y", "5y", "indefinite"]),
+  duration: z.enum(["24h", "48h", "1w", "2m", "1y", "2y", "3y", "5y", "indefinite"]),
   companyName: z.string().trim().min(2).max(140),
   contactName: z.string().trim().min(2).max(120),
   companyPhone: z.string().trim().min(5).max(40),
@@ -23,7 +23,7 @@ async function authorized(request: NextRequest): Promise<boolean> {
 }
 function unauthorized(){return NextResponse.json({error:"Session créateur expirée. Reconnectez-vous."},{status:401,headers:{"Cache-Control":"no-store"}})}
 function expiry(duration:z.infer<typeof schema>["duration"]){
- const ms:Record<Exclude<typeof duration,"indefinite">,number>={"24h":86400000,"48h":172800000,"1y":365*86400000,"5y":5*365*86400000};
+ const ms:Record<Exclude<typeof duration,"indefinite">,number>={"24h":86400000,"48h":172800000,"1w":7*86400000,"2m":60*86400000,"1y":365*86400000,"2y":2*365*86400000,"3y":3*365*86400000,"5y":5*365*86400000};
  return duration==="indefinite"?null:new Date(Date.now()+ms[duration]);
 }
 export async function GET(request:NextRequest){
