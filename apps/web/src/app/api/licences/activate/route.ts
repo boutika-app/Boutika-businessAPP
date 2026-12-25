@@ -5,7 +5,7 @@ import { prisma } from "../../../../server/infrastructure/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const inputSchema = z.object({ licenseKey: z.string().trim().min(8).max(128), deviceKey: z.string().uuid() }).strict();
+const inputSchema = z.object({ licenseKey: z.string().trim().min(8).max(128), deviceKey: z.string().uuid(), termsAccepted: z.literal(true), termsVersion: z.literal("1.0") }).strict();
 
 function result(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", "Pragma": "no-cache" } });
@@ -33,12 +33,13 @@ export async function POST(request: NextRequest) {
     }
     if (license.status === "ACTIVE") {
       if (license.activationDeviceId !== input.deviceKey) return result({ error: "Cette licence est déjà activée sur un autre appareil.", valid: false }, 409);
+      if (license.termsVersion !== input.termsVersion || !license.termsAcceptedAt) await prisma.license.update({ where: { id: license.id }, data: { termsAcceptedAt: now, termsVersion: input.termsVersion, termsAcceptedDeviceId: input.deviceKey } });
       const linkedCompany = license.organizationId ? await prisma.organization.findUnique({ where: { id: license.organizationId }, select: { id: true, users: { select: { id: true }, take: 1 } } }) : null;
       return result({ activated: true, resumed: true, valid: true, expiresAt: license.expiresAt?.toISOString() ?? null, organizationBound: Boolean(license.organizationId), organizationId: license.organizationId, setupPending: Boolean(linkedCompany && linkedCompany.users.length === 0) });
     }
     const activated = await prisma.license.updateMany({
       where: { id: license.id, status: "PENDING", activationDeviceId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-      data: { status: "ACTIVE", activatedAt: now, activationDeviceId: input.deviceKey },
+      data: { status: "ACTIVE", activatedAt: now, activationDeviceId: input.deviceKey, termsAcceptedAt: now, termsVersion: input.termsVersion, termsAcceptedDeviceId: input.deviceKey },
     });
     if (activated.count !== 1) {
       const current = await prisma.license.findUnique({ where: { id: license.id } });
