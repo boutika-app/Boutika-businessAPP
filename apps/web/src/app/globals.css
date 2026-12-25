@@ -1637,7 +1637,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-hero-art{
   position:absolute;z-index:-2;inset:0;opacity:1;
   background:
-    linear-gradient(100deg,rgba(43,0,130,.96) 0%,rgba(48,0,135,.87) 42%,rgba(22,0,67,.53) 100%),
+    linear-gradient(100deg,rgba(43,0,130,.80) 0%,rgba(48,0,135,.55) 42%,rgba(22,0,67,.18) 100%),
     url("/assets/branding/bck_mobile.png") center 43%/cover no-repeat;
 }
 .dashboard-hero:before{
@@ -1803,3 +1803,21 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   .dashboard-activity-row>b{max-width:88px;padding:7px 8px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-module,.revenue-card{scroll-behavior:auto}}
+
+/* Navigation and activity details: real destinations, no decorative fake controls. */
+.dashboard-activity-all{
+  display:inline-flex;align-items:center;gap:7px;border:0;border-radius:99px;
+  padding:10px 14px;background:#eee5ff;color:#5520b0;text-decoration:none;
+  font-size:12px;font-weight:800;white-space:nowrap;
+}
+.dashboard-activity-all b{font-size:16px;line-height:1}
+.dashboard-bottom-nav a:focus-visible,.dashboard-bottom-nav button:focus-visible,
+.dashboard-profile-actions button:focus-visible,.dashboard-activity-all:focus-visible{
+  outline:3px solid #ff9a1b;outline-offset:3px;
+}
+.dashboard-module:focus-visible{outline:3px solid #ff9a1b;outline-offset:4px}
+@media(max-width:420px){
+  .dashboard-hero-art{background:
+    linear-gradient(100deg,rgba(43,0,130,.78) 0%,rgba(48,0,135,.48) 48%,rgba(22,0,67,.16) 100%),
+    url("/assets/branding/bck_mobile.png") center 43%/cover no-repeat}
+}
