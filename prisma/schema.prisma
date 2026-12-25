@@ -193,6 +193,9 @@ model License {
   activationDeviceId String?
   maxDevices        Int @default(1)
   expiresAt         DateTime?
+  termsAcceptedAt   DateTime? @db.Timestamptz(6)
+  termsVersion      String?
+  termsAcceptedDeviceId String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
   devices           Device[]
