@@ -31,7 +31,14 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   if(input.status==="ACTIVE"&&current.status!=="SUSPENDED"&&current.status!=="ACTIVE")return NextResponse.json({error:"Seule une licence suspendue peut être réactivée."},{status:409});
   const data:Prisma.LicenseUpdateInput={};
   if(input.status)data.status=input.status;
-  if(input.extendBy){const now=new Date();const base=current.expiresAt&&current.expiresAt>now?current.expiresAt:now;const days:Record<Exclude<typeof input.extendBy,"indefinite">,number>={"24h":1,"48h":2,"1w":7,"2m":60,"1y":365,"2y":730,"3y":1095,"5y":1825};data.expiresAt=input.extendBy==="indefinite"?null:new Date(base.getTime()+days[input.extendBy]*86400000);if(current.status==="EXPIRED")data.status="ACTIVE";}
+  if(input.extendBy){
+   const now=new Date(),base=current.expiresAt&&current.expiresAt>now?current.expiresAt:now;
+   if(input.extendBy==="indefinite")data.expiresAt=null;
+   else if(input.extendBy==="24h"||input.extendBy==="48h"){const next=new Date(base);next.setHours(next.getHours()+(input.extendBy==="24h"?24:48));data.expiresAt=next;}
+   else if(input.extendBy==="1w"){const next=new Date(base);next.setDate(next.getDate()+7);data.expiresAt=next;}
+   else {const months:Record<"2m"|"1y"|"2y"|"3y"|"5y",number>={"2m":2,"1y":12,"2y":24,"3y":36,"5y":60};const next=new Date(base),day=next.getDate();next.setDate(1);next.setMonth(next.getMonth()+months[input.extendBy]);const last=new Date(next.getFullYear(),next.getMonth()+1,0).getDate();next.setDate(Math.min(day,last));data.expiresAt=next;}
+   if(current.status==="EXPIRED")data.status="ACTIVE";
+  }
   if(input.expiresAt!==undefined){data.expiresAt=input.expiresAt?new Date(input.expiresAt):null;if(current.status==="EXPIRED"&&(!input.expiresAt||new Date(input.expiresAt)>new Date()))data.status="ACTIVE";}
   for(const field of ["companyName","contactName","companyPhone","companyAddress"] as const)if(input[field]!==undefined)data[field]=input[field];
   if(input.companyEmail!==undefined)data.companyEmail=input.companyEmail||null;
