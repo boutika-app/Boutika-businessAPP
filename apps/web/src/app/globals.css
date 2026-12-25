@@ -1569,3 +1569,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #creator-infrastructure{scroll-margin-top:24px}
 #creator-licenses,#creator-security{scroll-margin-top:24px}
 @media(max-width:600px){.creator-section-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.creator-section-nav a{justify-content:center;padding:9px 6px;font-size:11px;text-align:center}}
+
+
+.onboarding-terms-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0 18px;padding:13px 14px;border:1px solid rgba(105,70,150,.22);border-radius:12px;background:rgba(255,255,255,.72);font-size:13px;line-height:1.55;color:#38234e}
+.onboarding-terms-check input{width:18px;height:18px;flex:0 0 18px;margin-top:1px;accent-color:#6427a8}
