@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../../server/infrastructure/prisma";
 import { verifyCreatorSessionToken } from "../../../../../../server/auth/creator-session";
 import { decryptLicenseKey } from "../../../../../../server/licensing/license-key-crypto";
+import { recordCreatorAudit } from "../../../../../../server/auth/creator-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       keyEncryptionIv: license.keyEncryptionIv,
       keyEncryptionTag: license.keyEncryptionTag
     });
+    await recordCreatorAudit(request, email, "LICENSE_KEY_VIEWED", "License", license.id, { organizationId: license.organizationId });
     if (license.organizationId) {
       await prisma.auditLog.create({
         data: {
