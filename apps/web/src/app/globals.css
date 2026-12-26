@@ -1988,3 +1988,43 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     rgba(0,0,0,.34) 100%
   )!important;
 }
+
+/* Catalogue de démonstration illustré et lisible sur mobile. */
+.catalog-product-cell{display:flex;align-items:center;gap:12px;min-width:220px}
+.catalog-product-cell img{width:54px;height:44px;object-fit:contain;border-radius:9px;background:#f2edf8;padding:2px;flex:0 0 auto}
+.catalog-product-cell span{display:flex;flex-direction:column;gap:4px}
+.catalog-product-cell small{display:block}
+.catalog-demo-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;margin:16px 0;border:1px solid rgba(179,132,220,.28);border-radius:16px;background:linear-gradient(115deg,rgba(78,39,111,.45),rgba(31,17,46,.95));color:#f8f1ff}
+.catalog-demo-banner strong{display:block;color:#fff;font-size:15px}
+.catalog-demo-banner p{margin:6px 0 0;color:#c9b9d9;font-size:13px;line-height:1.5}
+.catalog-demo-banner button{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px 14px;background:#53213f;color:#ffd8e0;font-weight:700}
+@media(max-width:620px){.catalog-demo-banner{align-items:stretch;flex-direction:column}.catalog-demo-banner button{width:100%}.catalog-product-cell{min-width:180px}}
+/* Restauration du thème sombre premium des espaces créateur et administration. */
+.creator-console,.creator-app,.admin-console{background:#10051d!important;color:#f5edff!important}
+.creator-console-card,.creator-panel,.creator-stat-grid article,.creator-module-card,.creator-license-card,.creator-company-card,.creator-security-panel,.creator-audit-row,.admin-section-card,.admin-overview article,.admin-placeholder,.infrastructure-card,.catalog-panel,.users-create-card,.users-list-card,.role-card{background:linear-gradient(145deg,#27143b,#160a24)!important;border:1px solid rgba(190,155,225,.2)!important;color:#f5edff!important;box-shadow:0 14px 32px #0003!important}
+.creator-welcome h1,.creator-panel h2,.creator-section-title h2,.creator-license-heading strong,.creator-module-card strong,.creator-company-card strong,.admin-content h1,.admin-content h2,.admin-content h3,.admin-section-card strong,.infrastructure-card h3{color:#fff!important}
+.creator-welcome p,.creator-breadcrumb,.creator-recent-row small,.creator-company-card p,.creator-license-meta,.creator-help,.creator-footer,.creator-stat-grid span,.creator-module-card p,.creator-company-foot,.admin-lead,.admin-section-card small,.admin-overview small,.infrastructure-card p,.infrastructure-meta span,.admin-placeholder p,.admin-placeholder small{color:#b9a9c9!important}
+.creator-form-grid label,.creator-filters label,.admin-console label,.role-note,.users-list-heading{color:#e8ddf2!important}
+.creator-form-grid input,.creator-form-grid select,.creator-form-grid textarea,.creator-filters input,.creator-filters select,.creator-search,.admin-console input,.admin-console select,.admin-console textarea{background:#1c1029!important;color:#fff!important;border:1px solid #59436f!important}
+.creator-form-grid input:focus,.creator-form-grid select:focus,.creator-form-grid textarea:focus,.admin-console input:focus,.admin-console select:focus,.admin-console textarea:focus{border-color:#a86be4!important;box-shadow:0 0 0 3px #a86be426!important;outline:none!important}
+.creator-primary,.admin-console .infrastructure-action{background:linear-gradient(105deg,#782bc0,#45107d)!important;color:#fff!important}
+.creator-secondary,.creator-row-actions button,.creator-detail-actions button,.creator-section-nav a,.role-edit-button,.users-row-actions button{background:#342044!important;color:#eadbfa!important;border:1px solid #60467b!important}
+.creator-license-detail,.creator-key-panel,.creator-empty,.creator-notice{background:#1a0e28!important;border-color:#4b3560!important;color:#f5edff!important}
+.creator-key-panel code{background:#0e0618!important;color:#e0bdff!important}
+.creator-pill,.creator-status{background:#3b2b4d!important;color:#e9d9f8!important}
+.creator-pill--active,.creator-status--active{background:#153c2b!important;color:#a7f0c2!important}
+.creator-pill--pending,.creator-pill--suspended,.creator-pill--expired{background:#4b3417!important;color:#ffd38b!important}
+.creator-pill--revoked{background:#4b2028!important;color:#ffb5bb!important}
+.creator-alert,.users-feedback--error{background:#4b2028!important;color:#ffc4c8!important}
+.creator-success,.catalog-feedback{background:#173b2a!important;color:#a7f0c2!important}
+.creator-warning,.admin-notice{background:#493318!important;color:#ffdda2!important}
+.admin-sidebar{background:linear-gradient(180deg,#1a0b2b,#10051d)!important;border-right:1px solid #be9be52e!important}
+.admin-topbar{background:#1a0c29!important;border-bottom:1px solid #be9be526!important;color:#fff!important}
+.admin-main,.admin-content{background:#10051d!important;color:#f6efff!important}
+.admin-nav button{color:#d7c9e6!important}
+.admin-nav button.active{background:linear-gradient(100deg,#542080,#32104f)!important;color:#fff!important}
+.admin-console table th{background:#28163b!important;color:#d9c5ee!important}
+.admin-console table td{border-color:#be9be526!important;color:#eee5f7!important}
+.admin-console .catalog-table-wrap,.admin-console .users-table-wrap{background:#1b0f29!important;border-color:#4a345e!important}
+.company-settings{background:#10051d!important;color:#f5edff!important}
+.company-settings-grid>section{background:#241435!important;border:1px solid #59436f!important;color:#f5edff!important}

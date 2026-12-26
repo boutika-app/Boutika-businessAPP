@@ -2,6 +2,19 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
+const demoCatalog = [
+ {sku:"QNC-001",name:"Ciment gris 50 kg",category:"Matériaux de construction",unit:"sac",purchasePrice:"28000",sellingPrice:"32000",stockQuantity:"120",minimumStock:"20",imageUrl:"/assets/products/qnc-001.svg"},
+ {sku:"QNC-002",name:"Fer à béton Ø 12 mm",category:"Ferraillage",unit:"barre",purchasePrice:"18500",sellingPrice:"22000",stockQuantity:"85",minimumStock:"15",imageUrl:"/assets/products/qnc-002.svg"},
+ {sku:"QNC-003",name:"Tôle galvanisée 3 m",category:"Couverture",unit:"pièce",purchasePrice:"26000",sellingPrice:"31000",stockQuantity:"48",minimumStock:"10",imageUrl:"/assets/products/qnc-003.svg"},
+ {sku:"QNC-004",name:"Clous de construction",category:"Quincaillerie",unit:"kg",purchasePrice:"4500",sellingPrice:"6000",stockQuantity:"32",minimumStock:"8",imageUrl:"/assets/products/qnc-004.svg"},
+ {sku:"QNC-005",name:"Peinture blanche 20 L",category:"Peinture",unit:"seau",purchasePrice:"52000",sellingPrice:"65000",stockQuantity:"18",minimumStock:"4",imageUrl:"/assets/products/qnc-005.svg"},
+ {sku:"QNC-006",name:"Tuyau PVC Ø 100 mm",category:"Plomberie",unit:"barre",purchasePrice:"12500",sellingPrice:"16000",stockQuantity:"40",minimumStock:"8",imageUrl:"/assets/products/qnc-006.svg"},
+ {sku:"QNC-007",name:"Robinet chromé 1/2 pouce",category:"Plomberie",unit:"pièce",purchasePrice:"8500",sellingPrice:"11500",stockQuantity:"26",minimumStock:"5",imageUrl:"/assets/products/qnc-007.svg"},
+ {sku:"QNC-008",name:"Câble électrique 2,5 mm²",category:"Électricité",unit:"rouleau",purchasePrice:"68000",sellingPrice:"82000",stockQuantity:"12",minimumStock:"3",imageUrl:"/assets/products/qnc-008.svg"},
+ {sku:"QNC-009",name:"Disque à tronçonner 115 mm",category:"Outillage",unit:"pièce",purchasePrice:"1800",sellingPrice:"2500",stockQuantity:"75",minimumStock:"15",imageUrl:"/assets/products/qnc-009.svg"},
+ {sku:"QNC-010",name:"Serrure à cylindre",category:"Serrurerie",unit:"pièce",purchasePrice:"14500",sellingPrice:"19000",stockQuantity:"20",minimumStock:"5",imageUrl:"/assets/products/qnc-010.svg"},
+] as const;
+const DEMO_BATCH = "BOUTIKA-QUINCAILLERIE-DEMO-V1";
 export const runtime="nodejs";
 const schema=z.object({licenseKey:z.string().trim().min(8).max(128),deviceKey:z.string().uuid(),name:z.string().trim().min(2).max(120),sector:z.string().trim().min(2).max(100),phone:z.string().trim().min(5).max(40),address:z.string().trim().min(2).max(180),logo:z.string().max(2_800_000).optional().default("")}).strict();
 export async function POST(request:NextRequest){
@@ -24,6 +37,13 @@ export async function POST(request:NextRequest){
     if(binding.count!==1)throw new Error("LICENCE_BOUND");
    }
    await tx.category.upsert({where:{organizationId_name:{organizationId:organization.id,name:"Général"}},create:{organizationId:organization.id,name:"Général",description:"Catégorie par défaut",color:"#6B4A91"},update:{}});
+   for (const item of demoCatalog) {
+    const category = await tx.category.upsert({where:{organizationId_name:{organizationId:organization.id,name:item.category}},create:{organizationId:organization.id,name:item.category,color:"#6B4A91"},update:{}});
+    const product = await tx.product.upsert({where:{organizationId_sku:{organizationId:organization.id,sku:item.sku}},create:{...item,organizationId:organization.id,categoryId:category.id,isDemo:true,demoBatch:DEMO_BATCH},update:{}});
+    const initial = await tx.stockMovement.findFirst({where:{organizationId:organization.id,productId:product.id,type:"INITIAL",isDemo:true},select:{id:true}});
+    if (!initial) await tx.stockMovement.create({data:{organizationId:organization.id,productId:product.id,type:"INITIAL",quantity:item.stockQuantity,unitCost:item.purchasePrice,note:"Stock initial — démonstration quincaillerie BOUTIKä",isDemo:true}});
+   }
+
    await tx.device.upsert({where:{deviceKey:input.deviceKey},create:{deviceKey:input.deviceKey,organizationId:organization.id,licenseId:license.id,label:"Appareil principal",lastSeenAt:new Date()},update:{organizationId:organization.id,licenseId:license.id,lastSeenAt:new Date(),revokedAt:null}});
    await tx.auditLog.create({data:{organizationId:organization.id,action:"COMPANY_PROFILE_COMPLETED",resource:"Organization",resourceId:organization.id,metadata:{licenseId:license.id}}});
    return {id:organization.id,name:organization.name,logoUrl:organization.logoUrl};

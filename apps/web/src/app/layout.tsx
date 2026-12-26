@@ -13,6 +13,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
+      <head>
+        <meta name="theme-color" content="#10051d" />
+        <link rel="preload" as="image" href="/assets/branding/bck_mobile.png" fetchPriority="high" />
+        <link rel="preload" as="image" href="/assets/branding/dtech-logo.png" fetchPriority="high" />
+        <link rel="preload" as="image" href="/assets/branding/boutika_logo_vertical.png" fetchPriority="high" />
+        <link rel="preload" as="image" href="/assets/3d/boutika-shopping-cart-3d(1).png" fetchPriority="high" />
+        <link rel="preload" as="image" href="/assets/branding/bck_desk.png" media="(min-width: 700px)" />
+        <link rel="preload" as="image" href="/assets/branding/Boutika_logo_horizontal.png" media="(min-width: 700px)" />
+      </head>
       <body>
         <ServiceWorkerRegister />
         {children}

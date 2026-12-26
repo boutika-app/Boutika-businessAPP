@@ -6,11 +6,11 @@ type Category = { id: string; name: string; color: string; productsCount?: numbe
 type Product = {
   id: string; sku: string; name: string; description: string | null; categoryId: string | null;
   category: string; unit: string; purchasePrice: number; sellingPrice: number;
-  stockQuantity: number; minimumStock: number; lowStock: boolean;
+  stockQuantity: number; minimumStock: number; lowStock: boolean; imageUrl: string | null; isDemo: boolean;
 };
 const blank = { sku: "", name: "", description: "", categoryId: "", unit: "pièce", purchasePrice: "0", sellingPrice: "0", minimumStock: "0", initialStock: "0" };
 
-export default function ProductsClient({ canWrite, currency }: { canWrite: boolean; currency: string }) {
+export default function ProductsClient({ canWrite, canManageDemo, currency }: { canWrite: boolean; canManageDemo: boolean; currency: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState(blank);
@@ -109,6 +109,19 @@ export default function ProductsClient({ canWrite, currency }: { canWrite: boole
     finally { setBusy(false); }
   }
 
+  async function removeDemoCatalog() {
+    if (!window.confirm("Supprimer les produits de démonstration et leurs opérations fictives ? Les données réelles seront conservées.")) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/products", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ removeDemo: true }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Suppression impossible.");
+      setNotice(data.count + " produit(s) de démonstration supprimé(s).");
+      await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Suppression impossible."); }
+    finally { setBusy(false); }
+  }
+
   async function archive(product: Product) {
     if (!window.confirm("Archiver « " + product.name + " » ? Le produit sera retiré du catalogue actif, sans effacer son historique.")) return;
     setBusy(true); setError(""); setNotice("");
@@ -160,10 +173,11 @@ export default function ProductsClient({ canWrite, currency }: { canWrite: boole
         </section>
       </div>}
       {!canWrite && <p className="catalog-readonly">Votre rôle permet la consultation du catalogue, mais pas sa modification.</p>}
+      {canManageDemo && products.some(product => product.isDemo) && <section className="catalog-demo-banner"><div><strong>Catalogue de démonstration</strong><p>10 articles de quincaillerie avec images, prix, stocks initiaux et seuils d’alerte.</p></div><button type="button" disabled={busy} onClick={() => void removeDemoCatalog()}>Supprimer les données de démonstration</button></section>}
       <section className="catalog-panel">
         <div className="catalog-list-heading"><div><h2>Catalogue des produits</h2><p>{products.length} produit(s) actif(s)</p></div><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un produit…"/></div>
         {loading ? <p className="catalog-empty">Chargement du catalogue…</p> : filtered.length===0 ? <p className="catalog-empty">Aucun produit correspondant.</p> :
-          <div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix vente</th><th>Stock</th>{canWrite&&<th>Actions</th>}</tr></thead><tbody>{filtered.map(product=><tr key={product.id}><td><strong>{product.name}</strong><small>{product.sku}</small></td><td>{product.category}</td><td>{product.sellingPrice.toLocaleString("fr-FR")} {currency}</td><td><span className={product.lowStock?"catalog-stock-low":"catalog-stock-ok"}>{product.stockQuantity} {product.unit}</span></td>{canWrite&&<td><div className="catalog-actions"><button type="button" onClick={()=>edit(product)} disabled={busy}>Modifier</button><button type="button" className="catalog-archive" onClick={()=>void archive(product)} disabled={busy}>Archiver</button></div></td>}</tr>)}</tbody></table></div>}
+          <div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix achat</th><th>Prix vente</th><th>Stock / alerte</th>{canWrite&&<th>Actions</th>}</tr></thead><tbody>{filtered.map(product=><tr key={product.id}><td><div className="catalog-product-cell">{product.imageUrl && <img src={product.imageUrl} alt="" width="54" height="44" loading="lazy" />}<span><strong>{product.name}</strong><small>{product.sku}{product.isDemo ? " · Démonstration" : ""}</small></span></div></td><td>{product.category}</td><td>{product.purchasePrice.toLocaleString("fr-FR")} {currency}</td><td>{product.sellingPrice.toLocaleString("fr-FR")} {currency}</td><td><span className={product.lowStock?"catalog-stock-low":"catalog-stock-ok"}>{product.stockQuantity} {product.unit}</span><small>Seuil : {product.minimumStock} {product.unit}</small></td>{canWrite&&<td>{product.isDemo?<small>Produit de démonstration</small>:<div className="catalog-actions"><button type="button" onClick={()=>edit(product)} disabled={busy}>Modifier</button><button type="button" className="catalog-archive" onClick={()=>void archive(product)} disabled={busy}>Archiver</button></div>}</td>}</tr>)}</tbody></table></div>}
       </section>
     </div>
   );

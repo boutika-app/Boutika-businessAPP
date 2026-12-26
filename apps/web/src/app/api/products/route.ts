@@ -35,7 +35,7 @@ export async function GET() {
   try {
     const [products, categories] = await Promise.all([
       prisma.product.findMany({
-        where: { organizationId: session.company.id, status: "ACTIVE", isDemo: false },
+        where: { organizationId: session.company.id, status: "ACTIVE" },
         orderBy: { name: "asc" },
         include: { categoryRecord: { select: { id: true, name: true, color: true } } },
       }),
@@ -43,7 +43,7 @@ export async function GET() {
     ]);
     const response = NextResponse.json({
       products: products.map(p => ({
-        id: p.id, sku: p.sku, name: p.name, description: p.description,
+        id: p.id, sku: p.sku, name: p.name, description: p.description, imageUrl: p.imageUrl, isDemo: p.isDemo,
         categoryId: p.categoryId, category: p.categoryRecord?.name ?? p.category,
         unit: p.unit, purchasePrice: Number(p.purchasePrice), sellingPrice: Number(p.sellingPrice),
         stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock),
@@ -126,5 +126,31 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ updated: true }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Modification du produit impossible." }, { status: 503 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  if (!originAllowed(request)) return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  const session = await getAuthenticatedSession();
+  if (!session) return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
+  if (!session.permissions.includes("users.manage")) return NextResponse.json({ error: "Seul l’administrateur peut retirer les données de démonstration." }, { status: 403 });
+  let input: { removeDemo?: boolean };
+  try { input = await request.json(); } catch { return NextResponse.json({ error: "Demande invalide." }, { status: 400 }); }
+  if (input.removeDemo !== true) return NextResponse.json({ error: "Confirmation de suppression manquante." }, { status: 400 });
+  try {
+    const count = await prisma.$transaction(async (tx) => {
+      const products = await tx.product.findMany({ where: { organizationId: session.company.id, isDemo: true, demoBatch: "BOUTIKA-QUINCAILLERIE-DEMO-V1" }, select: { id: true } });
+      const ids = products.map((p) => p.id);
+      await tx.sale.deleteMany({ where: { organizationId: session.company.id, isDemo: true } });
+      await tx.purchase.deleteMany({ where: { organizationId: session.company.id, isDemo: true } });
+      await tx.invoice.deleteMany({ where: { organizationId: session.company.id, isDemo: true } });
+      await tx.stockMovement.deleteMany({ where: { organizationId: session.company.id, isDemo: true, productId: { in: ids } } });
+      const result = await tx.product.deleteMany({ where: { organizationId: session.company.id, id: { in: ids }, isDemo: true } });
+      await tx.auditLog.create({ data: { organizationId: session.company.id, actorUserId: session.user.id, action: "DEMO_CATALOG_REMOVED", resource: "Product", metadata: { batch: "BOUTIKA-QUINCAILLERIE-DEMO-V1", count: result.count } } });
+      return result.count;
+    }, { isolationLevel: "Serializable" });
+    return NextResponse.json({ removed: true, count }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Suppression des données de démonstration impossible." }, { status: 503 });
   }
 }

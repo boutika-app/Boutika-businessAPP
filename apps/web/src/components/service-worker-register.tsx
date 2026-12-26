@@ -1,11 +1,3 @@
 "use client";
-
 import { useEffect } from "react";
-
-export function ServiceWorkerRegister() {
-  useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
-  }, []);
-  return null;
-}
+export function ServiceWorkerRegister(){useEffect(()=>{if(!("serviceWorker" in navigator))return;const hadController=Boolean(navigator.serviceWorker.controller);let reloaded=false;const onControllerChange=()=>{if(!hadController||reloaded)return;reloaded=true;window.location.reload()};navigator.serviceWorker.addEventListener("controllerchange",onControllerChange);void navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{});return()=>navigator.serviceWorker.removeEventListener("controllerchange",onControllerChange)},[]);return null}

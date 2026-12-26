@@ -312,6 +312,7 @@ model Product {
   sku            String
   name           String
   description    String?
+  imageUrl       String?
   category       String        @default("Général")
   categoryId     String?
   categoryRecord Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
@@ -357,9 +358,12 @@ model Sale {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   reference      String
   isDemo         Boolean    @default(false)
+  idempotencyKey String?
   createdAt      DateTime   @default(now())
   items          SaleItem[]
   @@unique([organizationId, reference])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, createdAt])
 }
 
 model SaleItem {
@@ -379,9 +383,13 @@ model Purchase {
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   reference      String
   isDemo         Boolean         @default(false)
+  idempotencyKey String?
+  supplierName   String?
   createdAt      DateTime        @default(now())
   items          PurchaseItem[]
   @@unique([organizationId, reference])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, createdAt])
 }
 
 model PurchaseItem {

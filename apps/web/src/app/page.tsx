@@ -69,57 +69,34 @@ async function loadSplashImageWithRetry(url: string): Promise<void> {
 export default function SplashPage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("dtech");
+  const [assetsReady, setAssetsReady] = useState(false);
   const [readyStage, setReadyStage] = useState<Stage | null>(null);
   const [showCaption, setShowCaption] = useState(false);
   const [cartReady, setCartReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    let timer: number | undefined;
-    let captionTimer: number | undefined;
-
-    setReadyStage(null);
-    setShowCaption(false);
-
-    const startStage = () => {
-      if (cancelled) return;
-      // Keep a CSS fallback visible if a network image fails or times out.
-      setReadyStage(stage);
-      if (stage === "dtech") {
-        captionTimer = window.setTimeout(() => setShowCaption(true), 1900);
-      }
-
-      const displayDuration = stage === "dtech" ? 4600 : 5000;
-      timer = window.setTimeout(() => {
-        if (stage === "dtech") {
-          setStage("boutika");
-        } else {
-          router.replace(
-            window.localStorage.getItem("boutika_setup_complete") === "true" &&
-            Boolean(window.localStorage.getItem("boutika_organization_id"))
-              ? "/connexion"
-              : "/licence",
-          );
-        }
-      }, displayDuration);
-    };
-
-    if (!cancelled) startStage();
-
-
-    return () => {
-      cancelled = true;
-      if (timer !== undefined) window.clearTimeout(timer);
-      if (captionTimer !== undefined) window.clearTimeout(captionTimer);
-    };
-  }, [stage, router]);
-
-  useEffect(() => {
-    // Warm the animated artwork while the first splash is on screen.
-    void loadSplashImageWithRetry("/assets/3d/boutika-shopping-cart-3d(1).png").catch((error) => {
-      console.warn("BOUTIKä cart artwork is unavailable:", error);
-    });
-  }, []);
+    const desktop = window.matchMedia("(min-width: 700px)").matches;
+    const criticalAssets = desktop
+      ? ["/assets/branding/bck_desk.png", "/assets/branding/dtech-logo.png", "/assets/branding/Boutika_logo_horizontal.png", "/assets/3d/boutika-shopping-cart-3d(1).png"]
+      : ["/assets/branding/bck_mobile.png", "/assets/branding/dtech-logo.png", "/assets/branding/boutika_logo_vertical.png", "/assets/3d/boutika-shopping-cart-3d(1).png"];
+    const decode = Promise.allSettled(criticalAssets.map(loadSplashImageWithRetry));
+    const fallback = new Promise<void>(resolve => window.setTimeout(resolve,2600));
+    void Promise.race([decode.then(()=>undefined),fallback]).then(()=>{if(!cancelled)setAssetsReady(true)});
+    return()=>{cancelled=true};
+  },[]);
+  useEffect(()=>{
+    if(!assetsReady)return;
+    let cancelled=false;
+    const captionTimer=stage==="dtech"?window.setTimeout(()=>setShowCaption(true),1900):undefined;
+    setReadyStage(stage);setCartReady(true);setShowCaption(false);
+    const timer=window.setTimeout(()=>{
+      if(cancelled)return;
+      if(stage==="dtech")setStage("boutika");
+      else router.replace(window.localStorage.getItem("boutika_setup_complete")==="true"&&Boolean(window.localStorage.getItem("boutika_organization_id"))?"/connexion":"/licence");
+    },stage==="dtech"?4600:5000);
+    return()=>{cancelled=true;window.clearTimeout(timer);if(captionTimer!==undefined)window.clearTimeout(captionTimer)};
+  },[assetsReady,stage,router]);
 
   if (stage === "dtech") {
     return (
