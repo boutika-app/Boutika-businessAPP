@@ -81,6 +81,9 @@ model Organization {
   sector    String?
   phone     String?
   email     String?
+  rccm      String?
+  nationalId String?
+  taxNumber String?
   address   String?
   logoUrl   String?
   currency  String   @default("CDF")

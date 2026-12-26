@@ -10,6 +10,9 @@ const schema = z.object({
   sector: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(5).max(40),
   address: z.string().trim().min(2).max(180),
+  rccm: z.string().trim().max(80).optional().default(""),
+  nationalId: z.string().trim().max(80).optional().default(""),
+  taxNumber: z.string().trim().max(80).optional().default(""),
   currency: z.enum(["CDF","USD","EUR"]).default("CDF"),
   logoUrl: z.string().max(2_800_000).nullable().optional(),
 }).strict();
@@ -20,7 +23,7 @@ export async function GET() {
   if (!session.permissions.includes("settings.manage")) return NextResponse.json({ error: "Permission insuffisante." }, { status: 403 });
   const company = await prisma.organization.findUnique({
     where: { id: session.company.id },
-    select: { id: true, name: true, sector: true, phone: true, address: true, currency: true, logoUrl: true },
+    select: { id: true, name: true, sector: true, phone: true, address: true, rccm: true, nationalId: true, taxNumber: true, currency: true, logoUrl: true },
   });
   if (!company) return NextResponse.json({ error: "Entreprise introuvable." }, { status: 404 });
   return NextResponse.json({ company }, { headers: { "Cache-Control": "no-store" } });
@@ -39,7 +42,7 @@ export async function PATCH(request: NextRequest) {
     const company = await prisma.$transaction(async tx => {
       const updated = await tx.organization.update({
         where: { id: session.company.id },
-        data: { name: input.name, sector: input.sector, phone: input.phone, address: input.address, currency: input.currency, ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl } : {}) },
+        data: { name: input.name, sector: input.sector, phone: input.phone, address: input.address, rccm: input.rccm || null, nationalId: input.nationalId || null, taxNumber: input.taxNumber || null, currency: input.currency, ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl } : {}) },
         select: { id: true, name: true, sector: true, phone: true, address: true, currency: true, logoUrl: true },
       });
       await tx.auditLog.create({ data: { organizationId: session.company.id, actorUserId: session.user.id, action: "COMPANY_SETTINGS_UPDATED", resource: "Organization", resourceId: session.company.id } });

@@ -10,6 +10,9 @@ const companySchema = z.object({
   sector: z.string().trim().max(80).optional().default(""),
   phone: z.string().trim().max(40).optional().default(""),
   address: z.string().trim().max(180).optional().default(""),
+  rccm: z.string().trim().max(80).optional().default(""),
+  nationalId: z.string().trim().max(80).optional().default(""),
+  taxNumber: z.string().trim().max(80).optional().default(""),
   email: z.union([z.string().trim().email().max(254), z.literal("")]).optional().default(""),
   currency: z.enum(["CDF", "USD"]).default("CDF"),
 }).strict();
@@ -41,6 +44,9 @@ export async function POST(request: NextRequest) {
       sector: input.sector || null,
       phone: input.phone || null,
       address: input.address || null,
+      rccm: input.rccm || null,
+      nationalId: input.nationalId || null,
+      taxNumber: input.taxNumber || null,
       email: input.email || null,
       currency: input.currency,
     }, include: { _count: { select: { licenses: true } } } });
