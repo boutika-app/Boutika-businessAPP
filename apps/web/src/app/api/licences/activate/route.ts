@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
       return result({
         activated: true, resumed: true, valid: true, mode: "new",
         organizationBound: Boolean(organization), organizationId: organization?.id ?? null,
-        setupStage: organization ? "ADMIN_PENDING" : "COMPANY_PENDING",
+        setupStage: license.companySetupCompletedAt ? "ADMIN_PENDING" : "COMPANY_PENDING",
         expiresAt: license.expiresAt?.toISOString() ?? null,
       });
     }
