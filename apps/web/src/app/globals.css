@@ -2040,3 +2040,31 @@ body{background-color:#10051d;background-image:radial-gradient(ellipse at 12% 8%
 .onboarding-input:focus,.onboarding-form input:focus,.onboarding-form select:focus,.onboarding-form textarea:focus,.creator-form-grid input:focus,.creator-form-grid select:focus,.creator-form-grid textarea:focus,.creator-search:focus,.company-settings-grid input:focus,.company-settings-grid select:focus,.admin-console input:focus,.admin-console select:focus,.admin-console textarea:focus{outline:none!important;border-color:#a96be1!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 3px rgba(169,107,225,.15),0 8px 22px rgba(0,0,0,.2)!important}
 .onboarding-legal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.onboarding-legal-grid>div{min-width:0}.onboarding-legal-grid>div:last-child{grid-column:1/-1}.onboarding-legal-grid .onboarding-input{width:100%}
 @media(max-width:560px){.onboarding-legal-grid{grid-template-columns:1fr}.onboarding-legal-grid>div:last-child{grid-column:auto}}
+
+/* BOUTIKä — onboarding contrast: no white-on-white or dark-on-dark form text. */
+.onboarding-screen,.onboarding-screen *{color-scheme:dark}
+.onboarding-screen .onboarding-card,
+.onboarding-screen .onboarding-card h1,
+.onboarding-screen .onboarding-card h2,
+.onboarding-screen .onboarding-card strong,
+.onboarding-screen .onboarding-label,
+.onboarding-screen .onboarding-subtitle,
+.onboarding-screen .onboarding-hint,
+.onboarding-screen .onboarding-progress,
+.onboarding-screen .onboarding-progress span,
+.onboarding-screen .onboarding-footer,
+.onboarding-screen .onboarding-terms-check,
+.onboarding-screen .company-logo-upload,
+.onboarding-screen .company-logo-upload strong,
+.onboarding-screen .company-logo-upload small{color:#f5edff!important}
+.onboarding-screen .onboarding-label{display:block;font-weight:650;text-shadow:0 1px 2px #0008}
+.onboarding-screen .onboarding-input,
+.onboarding-screen input.onboarding-input,
+.onboarding-screen select.onboarding-input,
+.onboarding-screen textarea.onboarding-input{background:#160d24!important;color:#fff!important;border:1px solid #76598f!important;-webkit-text-fill-color:#fff!important}
+.onboarding-screen .onboarding-input::placeholder{color:#b8a7c9!important;-webkit-text-fill-color:#b8a7c9!important;opacity:1}
+.onboarding-screen input:-webkit-autofill,
+.onboarding-screen input:-webkit-autofill:hover,
+.onboarding-screen input:-webkit-autofill:focus{-webkit-text-fill-color:#fff!important;box-shadow:0 0 0 1000px #160d24 inset!important}
+.onboarding-screen .company-logo-upload{background:linear-gradient(145deg,#2b1940,#1b1029)!important;border:1px dashed #8666a1!important}
+.onboarding-screen .onboarding-error{color:#ff9c9c!important}
