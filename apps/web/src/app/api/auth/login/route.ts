@@ -6,7 +6,7 @@ import { hashSessionToken, verifyPassword } from "../../../../server/auth/passwo
 import { clearLoginFailures, loginThrottleKey, loginThrottleStatus, registerFailedLogin } from "../../../../server/auth/login-throttle";
 
 export const runtime = "nodejs";
-const schema = z.object({ identifier: z.string().trim().min(1).max(80), password: z.string().min(1).max(200) }).strict();
+const schema = z.object({ identifier: z.string().trim().min(1).max(80), password: z.string().min(1).max(200), deviceKey: z.string().uuid().optional() }).strict();
 
 export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
@@ -35,9 +35,24 @@ export async function POST(request: NextRequest) {
     }
     const activeLicense = await prisma.license.findFirst({
       where: { organizationId: user.organizationId, status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-      select: { id: true },
+      include: { devices: { where: { revokedAt: null }, select: { id: true, deviceKey: true } } },
     });
     if (!activeLicense) return NextResponse.json({ error: "La licence de cette entreprise n’est plus active." }, { status: 403 });
+    if (input.deviceKey) {
+      const knownDevice = await prisma.device.findUnique({ where: { deviceKey: input.deviceKey } });
+      if (knownDevice && knownDevice.organizationId !== user.organizationId) {
+        return NextResponse.json({ error: "Cet appareil est déjà associé à une autre entreprise." }, { status: 409 });
+      }
+      const alreadyLinked = activeLicense.devices.some(device => device.deviceKey === input.deviceKey);
+      if (!alreadyLinked && activeLicense.devices.length >= activeLicense.maxDevices) {
+        return NextResponse.json({ error: "Le nombre maximal d’appareils autorisés par cette licence est atteint." }, { status: 409 });
+      }
+      await prisma.device.upsert({
+        where: { deviceKey: input.deviceKey },
+        create: { deviceKey: input.deviceKey, organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, label: "Appareil lié", lastSeenAt: new Date() },
+        update: { organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, lastSeenAt: new Date(), revokedAt: null },
+      });
+    }
 
     await clearLoginFailures(throttleId);
     const token = randomBytes(32).toString("base64url");
