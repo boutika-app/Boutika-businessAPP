@@ -2,9 +2,13 @@ name: BOUTIKä CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/boutika-foundation-v1]
   pull_request:
     branches: [main]
+
+concurrency:
+  group: boutika-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:

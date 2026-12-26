@@ -12,19 +12,93 @@ enum UserStatus {
   SUSPENDED
   INVITED
 }
+enum ProductStatus {
+  ACTIVE
+  ARCHIVED
+}
+enum StockMovementType {
+  INITIAL
+  PURCHASE
+  SALE
+  ADJUSTMENT
+  RETURN
+}
+enum LicenseStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REVOKED
+  EXPIRED
+}
+enum SyncOperationStatus {
+  PENDING
+  APPLIED
+  CONFLICT
+  REJECTED
+}
+enum MigrationStatus {
+  DRAFT
+  VALIDATING
+  READY
+  RUNNING
+  SUCCEEDED
+  FAILED
+  ROLLED_BACK
+}
+enum InfrastructureProvider {
+  VERCEL
+  NEON
+  GITHUB
+  CUSTOM
+}
+enum InfrastructureKind {
+  APPLICATION
+  DATABASE
+  FILES
+  DOMAIN
+}
+
+model LoginThrottle {
+  id              String   @id
+  attempts        Int      @default(0)
+  windowStartedAt DateTime
+  lockedUntil     DateTime?
+  updatedAt       DateTime @updatedAt
+  @@index([lockedUntil])
+}
+
+model CreatorAccount {
+  id           String   @id
+  email        String   @unique
+  passwordHash String
+  sessionVersion String @default("1")
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+}
 
 model Organization {
   id        String   @id @default(cuid())
   name      String
+  sector    String?
+  phone     String?
+  email     String?
+  address   String?
+  logoUrl   String?
   currency  String   @default("CDF")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   users     User[]
   roles     Role[]
   products  Product[]
+  categories Category[]
+  stockMovements StockMovement[]
   sales     Sale[]
   purchases Purchase[]
   invoices  Invoice[]
+  licenses  License[]
+  devices   Device[]
+  syncOperations SyncOperation[]
+  syncCursors SyncCursor[]
+  auditLogs AuditLog[]
 }
 
 model User {
@@ -32,13 +106,16 @@ model User {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   fullName       String
-  email          String
+  username       String       @unique
+  email          String?
   passwordHash   String
   status         UserStatus   @default(INVITED)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   sessions       Session[]
   roles          UserRole[]
+  devices        Device[]
+  auditLogs      AuditLog[]
   @@unique([organizationId, email])
   @@index([organizationId, status])
 }
@@ -49,9 +126,9 @@ model Role {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
   description    String?
-  @@index([organizationId])
   users          UserRole[]
   permissions    RolePermission[]
+  @@index([organizationId])
   @@unique([organizationId, name])
 }
 
@@ -91,7 +168,9 @@ model Session {
 model AuditLog {
   id             String   @id @default(cuid())
   organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   actorUserId    String?
+  actor          User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
   action         String
   resource       String
   resourceId     String?
@@ -101,18 +180,129 @@ model AuditLog {
   @@index([resource, resourceId])
 }
 
-
-enum ProductStatus {
-  ACTIVE
-  ARCHIVED
+model License {
+  id                String @id @default(cuid())
+  keyHash           String @unique
+  keyEncrypted      String?
+  keyEncryptionIv   String?
+  keyEncryptionTag  String?
+  companyName       String?
+  contactName       String?
+  companyPhone      String?
+  companyAddress    String?
+  companyEmail      String?
+  status            LicenseStatus @default(PENDING)
+  organizationId    String?
+  organization      Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  activatedAt       DateTime?
+  activationDeviceId String?
+  maxDevices        Int @default(1)
+  expiresAt         DateTime?
+  termsAcceptedAt   DateTime? @db.Timestamptz(6)
+  termsVersion      String?
+  termsAcceptedDeviceId String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  devices           Device[]
+  @@index([status, expiresAt])
+  @@index([organizationId])
 }
 
-enum StockMovementType {
-  INITIAL
-  PURCHASE
-  SALE
-  ADJUSTMENT
-  RETURN
+model Device {
+  id             String @id @default(cuid())
+  deviceKey      String @unique
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  licenseId      String?
+  license        License? @relation(fields: [licenseId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  label          String?
+  lastSeenAt     DateTime?
+  lastSyncAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime @default(now())
+  syncOperations SyncOperation[]
+  syncCursors    SyncCursor[]
+  @@index([organizationId, revokedAt])
+}
+
+model SyncOperation {
+  id             String @id @default(cuid())
+  operationId    String @unique
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deviceId       String
+  device         Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  aggregateType  String
+  aggregateId    String
+  operationType  String
+  payload        Json
+  status         SyncOperationStatus @default(PENDING)
+  createdAt      DateTime @default(now())
+  appliedAt      DateTime?
+  @@index([organizationId, status, createdAt])
+  @@index([deviceId, createdAt])
+  @@index([aggregateType, aggregateId])
+}
+
+model SyncCursor {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deviceId       String
+  device         Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  cursor         String?
+  updatedAt      DateTime @updatedAt
+  @@unique([organizationId, deviceId])
+}
+
+model InfrastructureConfig {
+  id            String @id @default(cuid())
+  provider      InfrastructureProvider
+  kind          InfrastructureKind
+  displayName   String
+  endpointUrl   String?
+  isDefault     Boolean @default(false)
+  isActive      Boolean @default(false)
+  publicConfig  Json?
+  credentialRef String?
+  lastTestAt DateTime? @db.Timestamptz(6)
+  lastTestStatus Boolean?
+  lastTestMessage String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([kind, isActive])
+}
+
+model MigrationJob {
+  id              String @id @default(cuid())
+  sourceConfigId  String?
+  targetProvider  InfrastructureProvider
+  targetKind      InfrastructureKind
+  targetEndpoint  String?
+  status          MigrationStatus @default(DRAFT)
+  checklist       Json?
+  validation      Json?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([status, createdAt])
+}
+
+model Category {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  color          String   @default("#6B4A91")
+  products       Product[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@unique([organizationId, name])
+  @@index([organizationId])
 }
 
 model Product {
@@ -122,7 +312,10 @@ model Product {
   sku            String
   name           String
   description    String?
+  imageUrl       String?
   category       String        @default("Général")
+  categoryId     String?
+  categoryRecord Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   unit           String        @default("pièce")
   purchasePrice  Decimal       @default(0) @db.Decimal(18, 2)
   sellingPrice   Decimal       @default(0) @db.Decimal(18, 2)
@@ -140,11 +333,13 @@ model Product {
   @@unique([organizationId, sku])
   @@index([organizationId, status])
   @@index([organizationId, isDemo])
+  @@index([categoryId])
 }
 
 model StockMovement {
   id             String            @id @default(cuid())
   organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   productId      String
   product        Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
   type           StockMovementType
@@ -163,9 +358,12 @@ model Sale {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   reference      String
   isDemo         Boolean    @default(false)
+  idempotencyKey String?
   createdAt      DateTime   @default(now())
   items          SaleItem[]
   @@unique([organizationId, reference])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, createdAt])
 }
 
 model SaleItem {
@@ -185,9 +383,13 @@ model Purchase {
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   reference      String
   isDemo         Boolean         @default(false)
+  idempotencyKey String?
+  supplierName   String?
   createdAt      DateTime        @default(now())
   items          PurchaseItem[]
   @@unique([organizationId, reference])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, createdAt])
 }
 
 model PurchaseItem {
@@ -221,4 +423,41 @@ model InvoiceItem {
   quantity  Decimal @db.Decimal(18, 3)
   unitPrice Decimal @db.Decimal(18, 2)
   @@index([productId])
+}
+
+model CreatorAuditLog {
+  id          String   @id @default(cuid())
+  actorEmail  String?
+  action      String
+  resource    String
+  resourceId  String?
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  @@index([createdAt])
+  @@index([resource, resourceId])
+  @@index([actorEmail, createdAt])
+}
+
+model CreatorCase {
+  id           String   @id @default(cuid())
+  reference    String   @unique
+  companyName  String
+  contactName  String?
+  contactEmail String?
+  contactPhone String?
+  category     String
+  priority     String   @default("NORMAL")
+  status       String   @default("OPEN")
+  subject      String
+  description  String
+  resolution   String?
+  createdBy    String?
+  updatedBy    String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+  closedAt     DateTime? @db.Timestamptz(6)
+  @@index([status, priority, createdAt])
+  @@index([companyName, createdAt])
 }

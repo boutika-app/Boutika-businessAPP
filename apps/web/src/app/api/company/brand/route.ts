@@ -1,0 +1,3 @@
+import{NextRequest,NextResponse}from"next/server";import{z}from"zod";import{prisma}from"../../../../server/infrastructure/prisma";
+export const runtime="nodejs";
+export async function GET(request:NextRequest){const id=z.string().min(1).max(64).safeParse(request.nextUrl.searchParams.get("id"));if(!id.success)return NextResponse.json({error:"Identifiant invalide."},{status:400});const company=await prisma.organization.findUnique({where:{id:id.data},select:{name:true,logoUrl:true}});if(!company)return NextResponse.json({error:"Entreprise introuvable."},{status:404});return NextResponse.json({company})}

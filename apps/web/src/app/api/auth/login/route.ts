@@ -1,0 +1,61 @@
+import { randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "../../../../server/infrastructure/prisma";
+import { hashSessionToken, verifyPassword } from "../../../../server/auth/password";
+import { clearLoginFailures, loginThrottleKey, loginThrottleStatus, registerFailedLogin } from "../../../../server/auth/login-throttle";
+
+export const runtime = "nodejs";
+const schema = z.object({ identifier: z.string().trim().min(1).max(80), password: z.string().min(1).max(200) }).strict();
+
+export async function POST(request: NextRequest) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
+  let input: z.infer<typeof schema>;
+  try { input = schema.parse(await request.json()); }
+  catch { return NextResponse.json({ error: "Identifiants invalides." }, { status: 400 }); }
+
+  const throttleId = loginThrottleKey(request, "user", input.identifier);
+  try {
+    const throttle = await loginThrottleStatus(throttleId);
+    if (throttle.blocked) {
+      return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, {
+        status: 429, headers: { "Retry-After": String(throttle.retryAfterSeconds), "Cache-Control": "no-store" },
+      });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: { username: { equals: input.identifier, mode: "insensitive" }, status: "ACTIVE" },
+      include: { organization: true },
+    });
+    if (!user || !verifyPassword(input.password, user.passwordHash)) {
+      await registerFailedLogin(throttleId);
+      return NextResponse.json({ error: "Nom d’utilisateur ou mot de passe incorrect." }, { status: 401 });
+    }
+    const activeLicense = await prisma.license.findFirst({
+      where: { organizationId: user.organizationId, status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      select: { id: true },
+    });
+    if (!activeLicense) return NextResponse.json({ error: "La licence de cette entreprise n’est plus active." }, { status: 403 });
+
+    await clearLoginFailures(throttleId);
+    const token = randomBytes(32).toString("base64url");
+    await prisma.session.create({
+      data: { userId: user.id, tokenHash: hashSessionToken(token), expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
+    });
+    const response = NextResponse.json({
+      authenticated: true,
+      user: { id: user.id, fullName: user.fullName, username: user.username },
+      company: { id: user.organization.id, name: user.organization.name, logoUrl: user.organization.logoUrl },
+    });
+    response.headers.set("Cache-Control", "no-store");
+    response.cookies.set("boutika_session", token, {
+      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict",
+      path: "/", maxAge: 30 * 24 * 60 * 60,
+    });
+    return response;
+  } catch {
+    return NextResponse.json({ error: "Service d’authentification indisponible." }, { status: 503 });
+  }
+}

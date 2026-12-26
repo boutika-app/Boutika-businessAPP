@@ -15,7 +15,7 @@
 Les produits de test portent explicitement `isDemo=true` et un identifiant de lot. Le seed est idempotent et ne s'exécute que pour une organisation existante indiquée par `DEMO_ORGANIZATION_ID`. Les produits de test doivent être supprimables par un administrateur. La suppression d'un produit retire ses lignes dépendantes et mouvements de stock, mais préserve les en-têtes d'opérations qui pourraient contenir d'autres produits.
 
 ## Sécurité et intégrité
-- Hachage de mots de passe Argon2id et sessions HttpOnly.
+- Hachage des mots de passe par scrypt avec sel aléatoire et comparaison en temps constant ; sessions HttpOnly/SameSite strict, jetons stockés sous forme de hash et vérifiés côté serveur.
 - Autorisations contrôlées côté serveur pour chaque mutation.
 - Validation Zod aux frontières HTTP.
 - Montants en Decimal, jamais en flottants binaires.
