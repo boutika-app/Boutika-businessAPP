@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
-import { hashPassword, hashSessionToken } from "../../../../server/auth/password";
+import { hashPassword } from "../../../../server/auth/password";
 
 export const runtime = "nodejs";
 const schema = z.object({
@@ -39,7 +39,6 @@ export async function POST(request: NextRequest) {
   try { input = schema.parse(await request.json()); }
   catch { return NextResponse.json({ error: "Informations administrateur invalides." }, { status: 400 }); }
 
-  const token = randomBytes(32).toString("base64url");
   try {
     const user = await prisma.$transaction(async tx => {
       const organization = await tx.organization.findUnique({
@@ -75,9 +74,6 @@ export async function POST(request: NextRequest) {
         },
         include: { organization: true },
       });
-      await tx.session.create({
-        data: { userId: created.id, tokenHash: hashSessionToken(token), expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
-      });
       const licenseForDevice = organization.licenses.find(license => license.keyHash === keyHash);
       if (!licenseForDevice) throw new Error("SETUP_NOT_ALLOWED");
       await tx.device.updateMany({
@@ -102,17 +98,11 @@ export async function POST(request: NextRequest) {
       return created;
     }, { isolationLevel: "Serializable" });
 
-    const response = NextResponse.json({
-      authenticated: true,
+    return NextResponse.json({
+      created: true,
       user: { id: user.id, fullName: user.fullName, username: user.username },
       company: { id: user.organization.id, name: user.organization.name, logoUrl: user.organization.logoUrl },
-    });
-    response.headers.set("Cache-Control", "no-store");
-    response.cookies.set("boutika_session", token, {
-      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict",
-      path: "/", maxAge: 30 * 24 * 60 * 60,
-    });
-    return response;
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message === "SETUP_NOT_ALLOWED" || message === "LICENSE_FINALIZATION_FAILED") {
