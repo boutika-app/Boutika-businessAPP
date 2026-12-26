@@ -2068,3 +2068,13 @@ body{background-color:#10051d;background-image:radial-gradient(ellipse at 12% 8%
 .onboarding-screen input:-webkit-autofill:focus{-webkit-text-fill-color:#fff!important;box-shadow:0 0 0 1000px #160d24 inset!important}
 .onboarding-screen .company-logo-upload{background:linear-gradient(145deg,#2b1940,#1b1029)!important;border:1px dashed #8666a1!important}
 .onboarding-screen .onboarding-error{color:#ff9c9c!important}
+
+/* Final onboarding contrast tokens: no light text on light surfaces. */
+.onboarding-screen .onboarding-card{background:radial-gradient(ellipse at 100% 0%,rgba(165,111,209,.12),transparent 50%),linear-gradient(145deg,rgba(39,24,55,.98),rgba(20,11,31,.99))!important;color:#f5edff!important;border:1px solid rgba(185,145,219,.28)!important;box-shadow:0 24px 64px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.055)!important}
+.onboarding-screen .onboarding-card h1,.onboarding-screen .onboarding-card h2,.onboarding-screen .onboarding-eyebrow,.onboarding-screen .onboarding-subtitle,.onboarding-screen .onboarding-progress small,.onboarding-screen .onboarding-progress span,.onboarding-screen .onboarding-footer,.onboarding-screen .onboarding-header-tag{color:#f5edff!important}
+.onboarding-screen .onboarding-choice{color:#f5edff!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(190,155,220,.28)!important}
+.onboarding-screen .onboarding-choice strong,.onboarding-screen .onboarding-choice span{color:#f5edff!important}
+.onboarding-screen .onboarding-choice.selected{background:rgba(132,82,177,.28)!important;border-color:#b58add!important}
+.onboarding-screen .company-logo-upload,.onboarding-screen .company-logo-upload strong,.onboarding-screen .company-logo-upload small{color:#f5edff!important}
+.onboarding-screen .company-logo-upload{background:linear-gradient(145deg,#2b1940,#1b1029)!important}
+.onboarding-screen .onboarding-error{background:rgba(157,38,55,.16)!important;border:1px solid rgba(255,126,145,.3)!important;padding:10px 12px;border-radius:10px}
