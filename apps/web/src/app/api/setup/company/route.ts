@@ -25,7 +25,7 @@ export async function POST(request:NextRequest){
   const keyHash=createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
   const company=await prisma.$transaction(async tx=>{
    const license=await tx.license.findUnique({where:{keyHash}});
-   if(!license||license.status!=="ACTIVE"||license.activationDeviceId!==input.deviceKey||(license.expiresAt&&license.expiresAt<=new Date()))throw new Error("LICENCE_INVALID");
+   if(!license||license.status!=="ACTIVE"||license.setupCompletedAt||license.activationDeviceId!==input.deviceKey||(license.expiresAt&&license.expiresAt<=new Date()))throw new Error("LICENCE_INVALID");
    let organization;
    if(license.organizationId){
     organization=await tx.organization.findUnique({where:{id:license.organizationId},include:{users:{select:{id:true}}}});
