@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       });
       const keyHash = createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
       const activeLicense = organization?.licenses.some(license =>
-        license.keyHash === keyHash && license.status === "ACTIVE" && license.activationDeviceId === input.deviceKey && (!license.expiresAt || license.expiresAt > new Date()),
+        license.keyHash === keyHash && license.status === "ACTIVE" && license.activationDeviceId === input.deviceKey && !license.setupCompletedAt && (!license.expiresAt || license.expiresAt > new Date()),
       );
       if (!organization || organization.users.length > 0 || !activeLicense) throw new Error("SETUP_NOT_ALLOWED");
 
@@ -78,6 +78,12 @@ export async function POST(request: NextRequest) {
       await tx.session.create({
         data: { userId: created.id, tokenHash: hashSessionToken(token), expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
       });
+      const finalized = await tx.license.updateMany({
+        where: { organizationId: organization.id, keyHash, status: "ACTIVE", activationDeviceId: input.deviceKey, setupCompletedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+        data: { setupCompletedAt: new Date() },
+      });
+      if (finalized.count !== 1) throw new Error("LICENSE_FINALIZATION_FAILED");
+
       await tx.auditLog.create({
         data: { organizationId: organization.id, actorUserId: created.id, action: "ADMIN_CREATED", resource: "User", resourceId: created.id },
       });
@@ -97,7 +103,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message === "SETUP_NOT_ALLOWED") {
+    if (message === "SETUP_NOT_ALLOWED" || message === "LICENSE_FINALIZATION_FAILED") {
       return NextResponse.json({ error: "Configuration déjà terminée ou licence indisponible." }, { status: 409 });
     }
     if (message.includes("Unique constraint")) {
