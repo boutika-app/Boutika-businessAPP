@@ -201,7 +201,7 @@ model License {
   companySetupCompletedAt DateTime? @db.Timestamptz(6)
   setupCompletedAt  DateTime? @db.Timestamptz(6)
   activationDeviceId String?
-  maxDevices        Int @default(1)
+  maxDevices        Int @default(2)
   expiresAt         DateTime?
   termsAcceptedAt   DateTime? @db.Timestamptz(6)
   termsVersion      String?
