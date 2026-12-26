@@ -1,1 +1,1 @@
-ALTER TABLE "License" ADD COLUMN "setupCompletedAt" TIMESTAMPTZ(6);
+ALTER TABLE "License" ADD COLUMN IF NOT EXISTS "setupCompletedAt" TIMESTAMPTZ(6);
