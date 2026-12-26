@@ -45,9 +45,14 @@ export async function POST(request:NextRequest){
    }
 
    await tx.device.upsert({where:{deviceKey:input.deviceKey},create:{deviceKey:input.deviceKey,organizationId:organization.id,licenseId:license.id,label:"Appareil principal",lastSeenAt:new Date()},update:{organizationId:organization.id,licenseId:license.id,lastSeenAt:new Date(),revokedAt:null}});
+   const stageSaved=await tx.license.updateMany({
+    where:{id:license.id,organizationId:organization.id,status:"ACTIVE",activationDeviceId:input.deviceKey,setupCompletedAt:null,OR:[{expiresAt:null},{expiresAt:{gt:new Date()}}]},
+    data:{companySetupCompletedAt:new Date(),companyName:input.name,companyPhone:input.phone,companyAddress:input.address}
+   });
+   if(stageSaved.count!==1)throw new Error("LICENCE_SETUP_STAGE_CHANGED");
    await tx.auditLog.create({data:{organizationId:organization.id,action:"COMPANY_PROFILE_COMPLETED",resource:"Organization",resourceId:organization.id,metadata:{licenseId:license.id}}});
    return {id:organization.id,name:organization.name,logoUrl:organization.logoUrl};
   },{isolationLevel:"Serializable"});
   return NextResponse.json({saved:true,company},{headers:{"Cache-Control":"no-store"}});
- }catch(error){const message=error instanceof Error?error.message:"";console.error("[BOUTIKA_COMPANY_SETUP] Company registration transaction failed",{message,name:error instanceof Error?error.name:"UnknownError"});if(message==="LICENCE_INVALID")return NextResponse.json({error:"Licence non activée sur cet appareil ou expirée."},{status:403});if(message==="LICENCE_BOUND")return NextResponse.json({error:"Cette licence est déjà associée à une entreprise configurée."},{status:409});return NextResponse.json({error:"Impossible d’enregistrer l’entreprise. Réessayez."},{status:500})}
+ }catch(error){const message=error instanceof Error?error.message:"";console.error("[BOUTIKA_COMPANY_SETUP] Company registration transaction failed",{message,name:error instanceof Error?error.name:"UnknownError"});if(message==="LICENCE_INVALID")return NextResponse.json({error:"Licence non activée sur cet appareil ou expirée."},{status:403});if(message==="LICENCE_SETUP_STAGE_CHANGED")return NextResponse.json({error:"L’étape de configuration de cette licence a changé. Vérifiez la licence puis reprenez la procédure."},{status:409});if(message==="LICENCE_BOUND")return NextResponse.json({error:"Cette licence est déjà associée à une entreprise configurée."},{status:409});return NextResponse.json({error:"Impossible d’enregistrer l’entreprise. Réessayez."},{status:500})}
 }
