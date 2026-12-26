@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       });
       const keyHash = createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
       const activeLicense = organization?.licenses.some(license =>
-        license.keyHash === keyHash && license.status === "ACTIVE" && license.activationDeviceId === input.deviceKey && !license.setupCompletedAt && (!license.expiresAt || license.expiresAt > new Date()),
+        license.keyHash === keyHash && license.status === "ACTIVE" && license.activationDeviceId === input.deviceKey && Boolean(license.companySetupCompletedAt) && !license.setupCompletedAt && (!license.expiresAt || license.expiresAt > new Date()),
       );
       if (!organization || organization.users.length > 0 || !activeLicense) throw new Error("SETUP_NOT_ALLOWED");
 
