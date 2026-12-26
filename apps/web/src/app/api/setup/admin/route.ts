@@ -78,6 +78,18 @@ export async function POST(request: NextRequest) {
       await tx.session.create({
         data: { userId: created.id, tokenHash: hashSessionToken(token), expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
       });
+      await tx.device.updateMany({
+        where: { licenseId: organization.licenses.find(license => license.keyHash === keyHash)?.id, deviceKey: { not: input.deviceKey }, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      const licenseForDevice = organization.licenses.find(license => license.keyHash === keyHash);
+      if (!licenseForDevice) throw new Error("SETUP_NOT_ALLOWED");
+      await tx.device.upsert({
+        where: { deviceKey: input.deviceKey },
+        create: { deviceKey: input.deviceKey, organizationId: organization.id, licenseId: licenseForDevice.id, userId: created.id, label: "Appareil principal", lastSeenAt: new Date() },
+        update: { organizationId: organization.id, licenseId: licenseForDevice.id, userId: created.id, label: "Appareil principal", lastSeenAt: new Date(), revokedAt: null },
+      });
+
       const finalized = await tx.license.updateMany({
         where: { organizationId: organization.id, keyHash, status: "ACTIVE", activationDeviceId: input.deviceKey, setupCompletedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
         data: { setupCompletedAt: new Date() },
