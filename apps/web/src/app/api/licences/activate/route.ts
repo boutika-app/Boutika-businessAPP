@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../../server/infrastructure/prisma";
+import { resolveLicenseSetupStage } from "../../../../server/licensing/setup-stage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +40,12 @@ export async function POST(request: NextRequest) {
     const organization = license.organizationId
       ? await prisma.organization.findUnique({ where: { id: license.organizationId }, select: { id: true, name: true, users: { select: { id: true }, take: 1 } } })
       : null;
-    const setupCompleted = Boolean(license.setupCompletedAt || (organization && organization.users.length > 0));
+    const setupStage = resolveLicenseSetupStage({
+      companySetupCompletedAt: license.companySetupCompletedAt,
+      setupCompletedAt: license.setupCompletedAt,
+      hasAdministrator: Boolean(organization && organization.users.length > 0),
+    });
+    const setupCompleted = setupStage === "COMPLETE";
 
     // Existing-device linking is only allowed after company and administrator setup is complete.
     if (input.mode === "existing") {
@@ -68,7 +74,7 @@ export async function POST(request: NextRequest) {
       return result({
         activated: true, resumed: true, valid: true, mode: "new",
         organizationBound: Boolean(organization), organizationId: organization?.id ?? null,
-        setupStage: license.companySetupCompletedAt ? "ADMIN_PENDING" : "COMPANY_PENDING",
+        setupStage: setupStage === "ADMIN_PENDING" ? "ADMIN_PENDING" : "COMPANY_PENDING",
         expiresAt: license.expiresAt?.toISOString() ?? null,
       });
     }
