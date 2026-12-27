@@ -16,6 +16,7 @@ const demoCatalog = [
 ] as const;
 const DEMO_BATCH = "BOUTIKA-QUINCAILLERIE-DEMO-V1";
 export const runtime="nodejs";
+export const maxDuration = 30;
 const schema=z.object({licenseKey:z.string().trim().min(8).max(128),deviceKey:z.string().uuid(),name:z.string().trim().min(2).max(120),sector:z.string().trim().min(2).max(100),phone:z.string().trim().min(5).max(40),address:z.string().trim().min(2).max(180),rccm:z.string().trim().max(80).optional().default(""),nationalId:z.string().trim().max(80).optional().default(""),taxNumber:z.string().trim().max(80).optional().default(""),logo:z.string().max(2_800_000).optional().default("")}).strict();
 export async function POST(request:NextRequest){
  if(request.headers.get("origin")!==new URL(request.url).origin)return NextResponse.json({error:"Origine non autorisée."},{status:403});
