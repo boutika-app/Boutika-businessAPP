@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { paymentAccountCode, postJournalEntry } from "../../../server/accounting/ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -168,6 +169,35 @@ export async function POST(request: NextRequest) {
         if (cashSession) {
           await tx.cashTransaction.create({ data: { organizationId: session.company.id, sessionId: cashSession.id, actorUserId: session.user.id, type: "SALE_RECEIPT", amount: input.payment.amount, method: "CASH", reference: reference, description: `Encaissement vente ${reference}`, paymentId: payment.id } });
         }
+      }
+
+      if (!demoMode && totalAmount > 0) {
+        const costOfGoods = lines.reduce((sum, line) => sum + line.quantity * Number(line.product.purchasePrice), 0);
+        const journalLines = [
+          { accountCode: "411", debit: totalAmount, credit: 0, label: "Créance client · " + reference },
+          { accountCode: "701", debit: 0, credit: totalAmount, label: "Vente de marchandises · " + reference },
+        ];
+        if (costOfGoods > 0) journalLines.push(
+          { accountCode: "603", debit: costOfGoods, credit: 0, label: "Coût des marchandises vendues · " + reference },
+          { accountCode: "31", debit: 0, credit: costOfGoods, label: "Sortie de stock · " + reference },
+        );
+        await postJournalEntry(tx, {
+          organizationId: session.company.id, sourceType: "SALE", sourceId: sale.id,
+          reference: "JRN-" + reference, description: "Facturation de la vente " + reference,
+          entryDate: sale.createdAt, lines: journalLines,
+        });
+      }
+      if (!demoMode && input.payment && totalAmount > 0) {
+        const initialPayment = await tx.payment.findFirst({ where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey } });
+        if (initialPayment) await postJournalEntry(tx, {
+          organizationId: session.company.id, sourceType: "PAYMENT", sourceId: initialPayment.id,
+          reference: "JRN-PAY-" + reference, description: "Encaissement initial de la vente " + reference,
+          entryDate: initialPayment.createdAt,
+          lines: [
+            { accountCode: paymentAccountCode(input.payment.method), debit: input.payment.amount, credit: 0, label: "Moyen de paiement reçu" },
+            { accountCode: "411", debit: 0, credit: input.payment.amount, label: "Règlement client " + reference },
+          ],
+        });
       }
 
       await tx.auditLog.create({
