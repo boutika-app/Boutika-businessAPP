@@ -16,7 +16,7 @@ export default async function SalesPage() {
         <p className="module-kicker">GESTION COMMERCIALE</p>
         <h1>Ventes</h1>
         <p className="module-subtitle">Enregistrez une vente et consultez les opérations de votre entreprise.</p>
-        <SalesClient canWrite={session.permissions.includes("sales.write")} currency={session.company.currency} />
+        <SalesClient canWrite={session.permissions.includes("sales.write")} currency={session.company.currency} initialView="history" />
       </section>
     </main>
   );
