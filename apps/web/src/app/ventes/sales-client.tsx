@@ -33,7 +33,14 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
     if(!response.ok)throw new Error(data.error||"Impossible de charger les produits.");
     setProducts(data.products);
   },[]);
-  const loadCustomers=useCallback(async()=>{\n    const response=await fetch("/api/clients",{cache:"no-store"});\n    if(response.status===403){setCustomers([]);return;}\n    const data=await response.json();\n    if(!response.ok)throw new Error(data.error||"Impossible de charger les clients.");\n    setCustomers(data.customers);\n  },[]);\n  const loadSales=useCallback(async()=>{
+  const loadCustomers=useCallback(async()=>{
+    const response=await fetch("/api/clients",{cache:"no-store"});
+    if(response.status===403){setCustomers([]);return;}
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Impossible de charger les clients.");
+    setCustomers(data.customers);
+  },[]);
+  const loadSales=useCallback(async()=>{
     const params=new URLSearchParams();
     if(historyQuery.trim())params.set("q",historyQuery.trim());
     if(from)params.set("from",new Date(from+"T00:00:00").toISOString());
@@ -93,7 +100,8 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
       </section>
       <aside className="sales-cart-panel">
         <div className="sales-panel-heading"><div><span>COMMANDE EN COURS</span><h2>Panier</h2></div><strong>{cart.length} ligne(s)</strong></div>
-        <div className="sales-checkout-fields"><label>Client<select value={customerId} onChange={e=>setCustomerId(e.target.value)}><option value="">Client de passage</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.name}{customer.phone?" · "+customer.phone:""}</option>)}</select></label><label>Montant encaissé<input type="number" min="0" max={total} step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} placeholder="0 = paiement ultérieur"/></label><label>Mode de paiement<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option value="CASH">Espèces</option><option value="MOBILE_MONEY">Mobile money</option><option value="CARD">Carte</option><option value="BANK_TRANSFER">Virement</option><option value="OTHER">Autre</option></select></label></div>\n        <div className="sales-cart-lines">{cart.length===0?<p className="catalog-empty">Sélectionnez les produits à vendre.</p>:cart.map(line=><div className="sales-cart-line" key={line.product.id}>
+        <div className="sales-checkout-fields"><label>Client<select value={customerId} onChange={e=>setCustomerId(e.target.value)}><option value="">Client de passage</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.name}{customer.phone?" · "+customer.phone:""}</option>)}</select></label><label>Montant encaissé<input type="number" min="0" max={total} step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} placeholder="0 = paiement ultérieur"/></label><label>Mode de paiement<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option value="CASH">Espèces</option><option value="MOBILE_MONEY">Mobile money</option><option value="CARD">Carte</option><option value="BANK_TRANSFER">Virement</option><option value="OTHER">Autre</option></select></label></div>
+        <div className="sales-cart-lines">{cart.length===0?<p className="catalog-empty">Sélectionnez les produits à vendre.</p>:cart.map(line=><div className="sales-cart-line" key={line.product.id}>
           <div><strong>{line.product.name}</strong><small>{money(line.product.sellingPrice)} / {line.product.unit}</small></div>
           <input aria-label={"Quantité "+line.product.name} type="number" min="1" max={line.product.stockQuantity} step="1" value={line.quantity} onChange={e=>setQuantity(line.product.id,Number(e.target.value))}/>
           <b>{money(line.quantity*line.product.sellingPrice)}</b><button type="button" aria-label={"Retirer "+line.product.name} onClick={()=>remove(line.product.id)}>×</button>
