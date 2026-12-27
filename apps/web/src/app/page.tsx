@@ -81,8 +81,7 @@ export default function SplashPage() {
       ? ["/assets/branding/bck_desk.png", "/assets/branding/dtech-logo.png", "/assets/branding/Boutika_logo_horizontal.png", "/assets/3d/boutika-shopping-cart-3d(1).png"]
       : ["/assets/branding/bck_mobile.png", "/assets/branding/dtech-logo.png", "/assets/branding/boutika_logo_vertical.png", "/assets/3d/boutika-shopping-cart-3d(1).png"];
     const decode = Promise.allSettled(criticalAssets.map(loadSplashImageWithRetry));
-    const fallback = new Promise<void>(resolve => window.setTimeout(resolve,2600));
-    void Promise.race([decode.then(()=>undefined),fallback]).then(()=>{if(!cancelled)setAssetsReady(true)});
+    void decode.then(() => { if (!cancelled) setAssetsReady(true); });
     return()=>{cancelled=true};
   },[]);
   useEffect(()=>{
