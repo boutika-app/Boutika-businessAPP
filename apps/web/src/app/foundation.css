@@ -495,3 +495,53 @@ html,body{background:#061d27!important}
 .catalog-category-modal .category-create button{white-space:nowrap}
 @media(max-width:760px){.catalog-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.catalog-product-visual{height:132px}.catalog-filter-controls{grid-template-columns:1fr 1fr}.catalog-search{grid-column:1/-1}}
 @media(max-width:420px){.catalog-product-grid{gap:8px}.catalog-product-visual{height:112px}.catalog-product-info{padding:9px}.catalog-product-info h3{font-size:11px}.catalog-product-price{font-size:15px}.catalog-product-stock{font-size:8px}.catalog-toolbar-actions button{flex:1;padding:11px 8px;font-size:10px}.catalog-modal-panel{padding:13px}.catalog-modal-panel .catalog-form{gap:9px}}
+
+
+/* Sales POS and sales journal */
+.sales-workspace{display:flex;flex-direction:column;gap:15px;min-width:0}
+.sales-view-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.sales-view-tabs button,.sales-history-panel .sales-panel-heading>button,.sales-detail-panel .sales-panel-heading>button{border:1px solid #36796f;border-radius:11px;padding:10px 14px;background:#0b343a;color:#dffaf2;font-size:11px;font-weight:850;cursor:pointer}
+.sales-view-tabs button.is-active{background:linear-gradient(110deg,#0da987,#05635f);border-color:#1ab394;color:#fff}
+.sales-pos-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.9fr);gap:14px;align-items:start}
+.sales-products-panel,.sales-cart-panel,.sales-history-panel,.sales-detail-panel{min-width:0;padding:16px;border:1px solid #286f6b66;border-radius:18px;background:linear-gradient(145deg,#103b40,#08272f);box-shadow:0 10px 26px #00191d38}
+.sales-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.sales-panel-heading>div>span{font-size:9px;font-weight:900;letter-spacing:.14em;color:#66d9c1}
+.sales-panel-heading h2{margin:4px 0 0;color:#f1fffb;font-size:18px}
+.sales-panel-heading>strong{color:#7be4cb;font-size:11px;white-space:nowrap}
+.sales-search,.sales-history-filters>input,.sales-history-filters label input{width:100%;min-width:0;min-height:42px;border:1px solid #36796f;border-radius:10px;background:#062e35;color:#f3fffb;padding:10px 12px;font-size:11px;outline:none}
+.sales-search{margin-bottom:12px}
+.sales-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sales-product-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:9px;border:1px solid #286f6b88;border-radius:13px;background:#082f36;color:#effffb;text-align:left;cursor:pointer}
+.sales-product-tile:disabled{opacity:.55;cursor:not-allowed}
+.sales-product-image{width:100%;height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at 50% 35%,#16766c,#092f37 75%);color:#83dccc}
+.sales-product-image img{width:100%;height:100%;object-fit:cover}
+.sales-product-image b{font-size:32px}
+.sales-product-tile>strong{font-size:11px;line-height:1.3;min-height:28px}
+.sales-product-tile>small{font-size:9px;color:#91c8ba}
+.sales-product-price{font-size:14px;color:#63e0bf}
+.sales-product-tile em{font-size:8px;color:#b1d8d0;font-style:normal}
+.sales-cart-panel{position:sticky;top:12px}
+.sales-cart-lines{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.sales-cart-line{display:grid;grid-template-columns:minmax(0,1fr) 58px auto 25px;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid #ffffff18}
+.sales-cart-line>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sales-cart-line>div strong{font-size:10px;color:#effffb;overflow-wrap:anywhere}
+.sales-cart-line>div small{font-size:8px;color:#9bc8bd}
+.sales-cart-line input{width:100%;min-width:0;border:1px solid #36796f;border-radius:8px;background:#062e35;color:#fff;padding:7px 3px;text-align:center;font-size:10px}
+.sales-cart-line>b{font-size:9px;color:#7be4cb;white-space:nowrap}
+.sales-cart-line>button{border:0;background:transparent;color:#ffb8a9;font-size:19px;cursor:pointer}
+.sales-cart-total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0;padding:13px 0;border-top:1px solid #ffffff25;border-bottom:1px solid #ffffff25;color:#c2e3db;font-size:11px}
+.sales-cart-total strong{font-size:20px;color:#63e0bf;text-align:right}
+.sales-confirm-button{width:100%;border:0;border-radius:11px;padding:13px;background:linear-gradient(110deg,#0da987,#05635f);color:#fff;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px #03464a55}
+.sales-confirm-button:disabled{opacity:.45;cursor:not-allowed}
+.sales-hint{display:block;margin-top:10px;color:#90b9af;font-size:9px;line-height:1.5}
+.sales-last-sale{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding:12px;border:1px solid #2b8d70;border-radius:11px;background:#0d443a;color:#dffaf2;font-size:10px}
+.sales-last-sale>span{color:#80e2c3;font-weight:850}
+.sales-last-sale button,.sales-detail-button{border:1px solid #4b9a88;border-radius:8px;padding:8px;background:#0b5750;color:#fff;font-size:9px;font-weight:800;cursor:pointer}
+.sales-history-filters{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(2,minmax(120px,1fr)) auto;gap:9px;margin-bottom:14px}
+.sales-history-filters label{display:flex;flex-direction:column;gap:4px;color:#a8d4c9;font-size:9px;font-weight:800}
+.sales-history-filters>button{align-self:end;min-height:42px;border:0;border-radius:10px;padding:0 15px;background:#0b9e88;color:#fff;font-size:10px;font-weight:850;cursor:pointer}
+.sales-detail-panel{margin-top:14px;background:#062d34}
+.sales-detail-panel>p{color:#b4d8cf;font-size:11px}
+.sales-detail-panel>h3{color:#6de0c0;text-align:right}
+@media(max-width:850px){.sales-pos-layout{grid-template-columns:minmax(0,1fr)}.sales-cart-panel{position:static}.sales-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.sales-products-panel,.sales-cart-panel,.sales-history-panel{padding:12px}.sales-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sales-product-image{height:100px}.sales-history-filters{grid-template-columns:1fr 1fr}.sales-history-filters>input{grid-column:1/-1}.sales-history-filters>button{grid-column:1/-1}.sales-cart-line{grid-template-columns:minmax(0,1fr) 54px auto 22px}.sales-cart-total strong{font-size:17px}}
