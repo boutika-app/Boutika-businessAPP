@@ -118,6 +118,8 @@ model Organization {
   cashSessions CashSession[]
   cashTransactions CashTransaction[]
   purchasePayments PurchasePayment[]
+  ledgerAccounts LedgerAccount[]
+  journalEntries JournalEntry[]
 }
 
 model User {
@@ -613,4 +615,59 @@ model PurchasePayment {
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, createdAt])
   @@index([purchaseId, createdAt])
+}
+
+
+enum JournalEntryStatus {
+  DRAFT
+  POSTED
+  REVERSED
+}
+
+model LedgerAccount {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  code           String
+  name           String
+  type           String
+  isSystem       Boolean      @default(false)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  lines          JournalLine[]
+  @@unique([organizationId, code])
+  @@index([organizationId, type, isActive])
+}
+
+model JournalEntry {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  sourceType     String
+  sourceId       String
+  description    String
+  entryDate      DateTime     @default(now())
+  status         JournalEntryStatus @default(DRAFT)
+  postedAt       DateTime?
+  createdAt      DateTime     @default(now())
+  lines          JournalLine[]
+  @@unique([organizationId, reference])
+  @@unique([organizationId, sourceType, sourceId])
+  @@index([organizationId, entryDate, status])
+}
+
+model JournalLine {
+  id        String       @id @default(cuid())
+  entryId   String
+  entry     JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  accountId String
+  account   LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  label     String?
+  debit     Decimal      @default(0) @db.Decimal(18, 2)
+  credit    Decimal      @default(0) @db.Decimal(18, 2)
+  createdAt DateTime     @default(now())
+  @@index([entryId])
+  @@index([accountId, createdAt])
 }
