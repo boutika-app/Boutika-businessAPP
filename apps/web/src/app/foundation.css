@@ -733,3 +733,6 @@ html,body{background:#061d27!important}
 .supplier-debts-error,.supplier-debts-notice{padding:12px 14px;border-radius:11px;background:var(--surface,white);font-size:13px}
 .supplier-debts-error{color:#b33e36}.supplier-debts-notice{color:#087f78}
 @media(max-width:650px){.supplier-debts-page{padding:15px}.supplier-debts-kpis{gap:8px}.supplier-debts-kpis article{padding:12px}.supplier-debts-kpis strong{font-size:16px}.supplier-payment-panel form{grid-template-columns:1fr}.supplier-payment-panel form>div{grid-column:auto}}
+
+.purchases-debts-link{display:inline-flex;margin:0 0 18px;padding:10px 14px;border-radius:11px;background:rgba(8,127,120,.1);color:#087f78;font-size:13px;font-weight:750;text-decoration:none}
+.purchases-debts-link:hover{background:rgba(8,127,120,.17)}
