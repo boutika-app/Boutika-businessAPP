@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
     const result = await prisma.$transaction(async tx => {
       const previous = await tx.sale.findFirst({
         where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey },
-        include: { items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+        include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
       });
       if (previous) return { sale: previous, replayed: true };
 
@@ -98,11 +98,17 @@ export async function POST(request: NextRequest) {
       });
       if (products.length !== ids.length) throw new Error("PRODUCT_NOT_FOUND");
 
-      if (input.customerId) {\n        const customer = await tx.customer.findFirst({ where: { id: input.customerId, organizationId: session.company.id, isActive: true }, select: { id: true } });\n        if (!customer) throw new Error("CUSTOMER_NOT_FOUND");\n      }\n      const lines = products.map(product => {
+      if (input.customerId) {
+        const customer = await tx.customer.findFirst({ where: { id: input.customerId, organizationId: session.company.id, isActive: true }, select: { id: true } });
+        if (!customer) throw new Error("CUSTOMER_NOT_FOUND");
+      }
+      const lines = products.map(product => {
         const quantity = quantities.get(product.id)!;
         return { product, quantity, unitPrice: product.sellingPrice };
       });
-      const totalAmount = lines.reduce((sum, line) => sum + line.quantity * Number(line.unitPrice), 0);\n      if (input.payment && input.payment.amount > totalAmount) throw new Error("PAYMENT_EXCEEDS_TOTAL");\n      const reference = `VTE-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
+      const totalAmount = lines.reduce((sum, line) => sum + line.quantity * Number(line.unitPrice), 0);
+      if (input.payment && input.payment.amount > totalAmount) throw new Error("PAYMENT_EXCEEDS_TOTAL");
+      const reference = `VTE-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
       const sale = await tx.sale.create({
         data: {
           organizationId: session.company.id,
@@ -141,7 +147,11 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      if (input.payment) {\n        await tx.payment.create({ data: { organizationId: session.company.id, saleId: sale.id, customerId: input.customerId || null, amount: input.payment.amount, method: input.payment.method, reference: input.payment.reference || null, receivedBy: session.user.id } });\n      }\n\n      await tx.auditLog.create({
+      if (input.payment) {
+        await tx.payment.create({ data: { organizationId: session.company.id, saleId: sale.id, customerId: input.customerId || null, amount: input.payment.amount, method: input.payment.method, reference: input.payment.reference || null, receivedBy: session.user.id } });
+      }
+
+      await tx.auditLog.create({
         data: {
           organizationId: session.company.id,
           actorUserId: session.user.id,
@@ -177,7 +187,9 @@ export async function POST(request: NextRequest) {
       },
     }, { status: result.replayed ? 200 : 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    if (error instanceof Error && error.message === "CUSTOMER_NOT_FOUND") return NextResponse.json({ error: "Client introuvable ou inactif." }, { status: 404 });\n    if (error instanceof Error && error.message === "PAYMENT_EXCEEDS_TOTAL") return NextResponse.json({ error: "Le montant encaissé dépasse le total de la vente." }, { status: 400 });\n    if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
+    if (error instanceof Error && error.message === "CUSTOMER_NOT_FOUND") return NextResponse.json({ error: "Client introuvable ou inactif." }, { status: 404 });
+    if (error instanceof Error && error.message === "PAYMENT_EXCEEDS_TOTAL") return NextResponse.json({ error: "Le montant encaissé dépasse le total de la vente." }, { status: 400 });
+    if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
     if (error instanceof Error && error.message === "INSUFFICIENT_STOCK") return NextResponse.json({ error: "Stock insuffisant : la vente n’a pas été enregistrée." }, { status: 409 });
     return NextResponse.json({ error: "Enregistrement de la vente impossible." }, { status: 503 });
   }
