@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "../../../../server/infrastructure/prisma";
-import { getAuthenticatedSession } from "../../../../server/auth/session";
+import { prisma } from "../../../server/infrastructure/prisma";
+import { getAuthenticatedSession } from "../../../server/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
