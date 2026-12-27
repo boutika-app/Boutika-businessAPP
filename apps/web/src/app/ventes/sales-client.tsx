@@ -4,10 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Product = { id: string; sku: string; name: string; category: string; unit: string; sellingPrice: number; stockQuantity: number; imageUrl: string | null; lowStock: boolean };
 type CartLine = { product: Product; quantity: number };
+type Customer = { id: string; name: string; phone: string | null; email: string | null };
 type Sale = { id: string; reference: string; createdAt: string; total: number; items: { productId: string; name: string; sku: string; unit: string; quantity: number; unitPrice: number; lineTotal: number }[] };
 
 export default function SalesClient({ canWrite, currency }: { canWrite: boolean; currency: string }) {
   const [products,setProducts]=useState<Product[]>([]);
+  const [customers,setCustomers]=useState<Customer[]>([]);
+  const [customerId,setCustomerId]=useState("");
+  const [paymentAmount,setPaymentAmount]=useState("");
+  const [paymentMethod,setPaymentMethod]=useState("CASH");
   const [cart,setCart]=useState<CartLine[]>([]);
   const [sales,setSales]=useState<Sale[]>([]);
   const [query,setQuery]=useState("");
@@ -28,7 +33,7 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
     if(!response.ok)throw new Error(data.error||"Impossible de charger les produits.");
     setProducts(data.products);
   },[]);
-  const loadSales=useCallback(async()=>{
+  const loadCustomers=useCallback(async()=>{\n    const response=await fetch("/api/clients",{cache:"no-store"});\n    if(response.status===403){setCustomers([]);return;}\n    const data=await response.json();\n    if(!response.ok)throw new Error(data.error||"Impossible de charger les clients.");\n    setCustomers(data.customers);\n  },[]);\n  const loadSales=useCallback(async()=>{
     const params=new URLSearchParams();
     if(historyQuery.trim())params.set("q",historyQuery.trim());
     if(from)params.set("from",new Date(from+"T00:00:00").toISOString());
@@ -40,10 +45,10 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
   },[historyQuery,from,to]);
   const load=useCallback(async()=>{
     setLoading(true);setError("");
-    try{await Promise.all([loadProducts(),loadSales()]);}
+    try{await Promise.all([loadProducts(),loadSales(),loadCustomers()]);}
     catch(cause){setError(cause instanceof Error?cause.message:"Chargement impossible.");}
     finally{setLoading(false);}
-  },[loadProducts,loadSales]);
+  },[loadProducts,loadSales,loadCustomers]);
   useEffect(()=>{void load()},[load]);
 
   const visibleProducts=useMemo(()=>products.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase())).filter(p=>p.stockQuantity>0),[products,query]);
@@ -56,10 +61,10 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
     if(!cart.length)return;
     setBusy(true);setError("");setNotice("");setLastSale(null);
     try{
-      const response=await fetch("/api/sales",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idempotencyKey:crypto.randomUUID(),items:cart.map(line=>({productId:line.product.id,quantity:line.quantity}))})});
+      const response=await fetch("/api/sales",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idempotencyKey:crypto.randomUUID(),customerId:customerId||null,...(paymentAmount.trim()&&Number(paymentAmount)>0?{payment:{amount:Number(paymentAmount),method:paymentMethod}}:{}),items:cart.map(line=>({productId:line.product.id,quantity:line.quantity}))})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"La vente n’a pas pu être enregistrée.");
-      setLastSale(data.sale);setNotice("Vente enregistrée : "+data.sale.reference);setCart([]);
+      setLastSale(data.sale);setNotice("Vente enregistrée : "+data.sale.reference);setCart([]);setPaymentAmount("");setCustomerId("");
       await Promise.all([loadProducts(),loadSales()]);
     }catch(cause){setError(cause instanceof Error?cause.message:"Échec de la vente.");}
     finally{setBusy(false);}
@@ -88,7 +93,7 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
       </section>
       <aside className="sales-cart-panel">
         <div className="sales-panel-heading"><div><span>COMMANDE EN COURS</span><h2>Panier</h2></div><strong>{cart.length} ligne(s)</strong></div>
-        <div className="sales-cart-lines">{cart.length===0?<p className="catalog-empty">Sélectionnez les produits à vendre.</p>:cart.map(line=><div className="sales-cart-line" key={line.product.id}>
+        <div className="sales-checkout-fields"><label>Client<select value={customerId} onChange={e=>setCustomerId(e.target.value)}><option value="">Client de passage</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.name}{customer.phone?" · "+customer.phone:""}</option>)}</select></label><label>Montant encaissé<input type="number" min="0" max={total} step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} placeholder="0 = paiement ultérieur"/></label><label>Mode de paiement<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option value="CASH">Espèces</option><option value="MOBILE_MONEY">Mobile money</option><option value="CARD">Carte</option><option value="BANK_TRANSFER">Virement</option><option value="OTHER">Autre</option></select></label></div>\n        <div className="sales-cart-lines">{cart.length===0?<p className="catalog-empty">Sélectionnez les produits à vendre.</p>:cart.map(line=><div className="sales-cart-line" key={line.product.id}>
           <div><strong>{line.product.name}</strong><small>{money(line.product.sellingPrice)} / {line.product.unit}</small></div>
           <input aria-label={"Quantité "+line.product.name} type="number" min="1" max={line.product.stockQuantity} step="1" value={line.quantity} onChange={e=>setQuantity(line.product.id,Number(e.target.value))}/>
           <b>{money(line.quantity*line.product.sellingPrice)}</b><button type="button" aria-label={"Retirer "+line.product.name} onClick={()=>remove(line.product.id)}>×</button>
@@ -96,7 +101,7 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
         <div className="sales-cart-total"><span>Total à payer</span><strong>{money(total)}</strong></div>
         {canWrite?<button className="sales-confirm-button" type="button" onClick={()=>void validateSale()} disabled={busy||cart.length===0}>{busy?"Validation…":"Valider la vente"}</button>:<p className="catalog-readonly">Consultation uniquement : permission de vente manquante.</p>}
         {lastSale&&<div className="sales-last-sale"><strong>Vente confirmée</strong><span>{lastSale.reference}</span><button type="button" onClick={()=>printSale(lastSale)}>Imprimer le ticket</button><button type="button" onClick={()=>{setView("history");setHistoryQuery(lastSale.reference)}}>Voir dans l’historique</button></div>}
-        <small className="sales-hint">La validation enregistre la vente et décrémente le stock dans une transaction.</small>
+        <small className="sales-hint">La vente et le paiement initial éventuel sont enregistrés ensemble. Le solde restant est conservé comme montant dû.</small>
       </aside>
     </div>}
     {view==="history"&&<section className="sales-history-panel">
