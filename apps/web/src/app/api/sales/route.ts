@@ -101,9 +101,11 @@ export async function POST(request: NextRequest) {
 
       const ids = [...quantities.keys()];
       const products = await tx.product.findMany({
-        where: { organizationId: session.company.id, id: { in: ids }, status: "ACTIVE", isDemo: false },
+        where: { organizationId: session.company.id, id: { in: ids }, status: "ACTIVE" },
       });
       if (products.length !== ids.length) throw new Error("PRODUCT_NOT_FOUND");
+      const demoMode = products.every(product => product.isDemo);
+      if (!demoMode && products.some(product => product.isDemo)) throw new Error("MIXED_DEMO_SALE");
 
       if (input.customerId) {
         const customer = await tx.customer.findFirst({ where: { id: input.customerId, organizationId: session.company.id, isActive: true }, select: { id: true } });
@@ -120,6 +122,7 @@ export async function POST(request: NextRequest) {
         data: {
           organizationId: session.company.id,
           reference,
+          isDemo: demoMode,
           idempotencyKey: input.idempotencyKey,
           customerId: input.customerId || null,
           items: { create: lines.map(line => ({
@@ -147,6 +150,7 @@ export async function POST(request: NextRequest) {
             organizationId: session.company.id,
             productId: line.product.id,
             type: "SALE",
+            isDemo: demoMode,
             quantity: -line.quantity,
             unitCost: line.product.purchasePrice,
             note: `Vente ${reference}`,
@@ -194,6 +198,7 @@ export async function POST(request: NextRequest) {
       },
     }, { status: result.replayed ? 200 : 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (error instanceof Error && error.message === "MIXED_DEMO_SALE") return NextResponse.json({ error: "Ne mélangez pas les produits de démonstration et les produits réels dans une même vente." }, { status: 400 });
     if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") return NextResponse.json({ error: "Cette clé de vente a déjà été utilisée pour un autre panier ou paiement." }, { status: 409 });
     if (error instanceof Error && error.message === "CUSTOMER_NOT_FOUND") return NextResponse.json({ error: "Client introuvable ou inactif." }, { status: 404 });
     if (error instanceof Error && error.message === "PAYMENT_EXCEEDS_TOTAL") return NextResponse.json({ error: "Le montant encaissé dépasse le total de la vente." }, { status: 400 });
