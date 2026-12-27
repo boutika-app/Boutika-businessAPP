@@ -553,3 +553,26 @@ html,body{background:#061d27!important}
 .sales-checkout-fields input,.sales-checkout-fields select{width:100%;min-height:42px;border:1px solid rgba(13,108,103,.2);border-radius:11px;background:var(--surface,#fff);color:var(--text-primary,#173c3a);padding:9px 11px;font:inherit}
 .sales-checkout-fields input:focus,.sales-checkout-fields select:focus{outline:2px solid rgba(10,139,129,.24);border-color:#07877e}
 @media(min-width:760px){.sales-checkout-fields{grid-template-columns:1fr 1fr}.sales-checkout-fields label:first-child{grid-column:1/-1}}
+
+
+/* Répertoires clients et fournisseurs */
+.business-directory{display:grid;gap:18px}
+.business-directory-toolbar{display:flex;align-items:center;gap:12px}
+.business-directory-toolbar input{flex:1;min-width:0;min-height:44px;border:1px solid rgba(13,108,103,.2);border-radius:12px;padding:10px 13px;background:var(--surface,#fff);color:var(--text-primary,#173c3a)}
+.business-directory-toolbar span{font-size:12px;color:var(--text-secondary,#637b78);white-space:nowrap}
+.business-directory-form,.business-directory-list{background:var(--surface,#fff);border:1px solid rgba(13,108,103,.12);border-radius:18px;padding:18px;box-shadow:0 12px 30px rgba(12,53,50,.06)}
+.business-directory-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.business-directory-fields label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--text-secondary,#637b78)}
+.business-directory-fields input,.business-directory-fields textarea{width:100%;min-width:0;border:1px solid rgba(13,108,103,.18);border-radius:10px;padding:10px;background:var(--surface,#fff);color:var(--text-primary,#173c3a);font:inherit}
+.business-directory-fields .directory-notes{grid-column:1/-1}
+.business-directory-list{display:grid;gap:12px}
+.business-directory-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(13,108,103,.1)}
+.business-directory-row:last-child{border-bottom:0}
+.directory-avatar{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#087f78,#07534f);color:#fff;font-weight:800}
+.directory-main{display:grid;gap:3px;min-width:0;flex:1}
+.directory-main strong{color:var(--text-primary,#173c3a);font-size:14px}
+.directory-main small{color:var(--text-secondary,#637b78);font-size:11px;overflow-wrap:anywhere}
+.directory-count{display:grid;text-align:center;color:#087b73;font-weight:800;font-size:14px}
+.directory-count small{font-size:10px;font-weight:500;color:var(--text-secondary,#637b78)}
+.business-directory-row button{border:1px solid rgba(13,108,103,.18);border-radius:9px;background:transparent;color:var(--text-primary,#173c3a);padding:8px 10px;font-size:11px}
+@media(max-width:600px){.business-directory-fields{grid-template-columns:1fr}.business-directory-row{flex-wrap:wrap}.directory-main{min-width:calc(100% - 60px)}.business-directory-row button{margin-left:54px}.business-directory-row button+button{margin-left:0}}
