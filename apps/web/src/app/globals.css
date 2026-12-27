@@ -2079,3 +2079,156 @@ body{background-color:#051d1b;background-image:radial-gradient(ellipse at 12% 8%
 .onboarding-screen .company-logo-upload,.onboarding-screen .company-logo-upload strong,.onboarding-screen .company-logo-upload small{color:#edfffd!important}
 .onboarding-screen .company-logo-upload{background:linear-gradient(145deg,#19403c,#102927)!important}
 .onboarding-screen .onboarding-error{background:rgba(157,38,55,.16)!important;border:1px solid rgba(255,126,145,.3)!important;padding:10px 12px;border-radius:10px}
+
+
+/* BOUTIKä — reproduction visuelle des 13 écrans de référence */
+:root{
+  --ui-purple:#5810d8;--ui-purple-deep:#26006f;--ui-purple-soft:#eee6ff;
+  --ui-orange:#ff8500;--ui-ink:#171044;--ui-muted:#625b83;
+  --ui-green:#169b45;--ui-red:#e52d35;--ui-line:#e8e0fa;
+  --ui-surface:rgba(255,255,255,.94);--ui-shadow:0 7px 20px rgba(72,28,160,.13);
+}
+html,body{background:#f4efff;color:var(--ui-ink)}
+body{background:linear-gradient(180deg,#e9dcff 0,#f7f4ff 24%,#f4efff 100%)}
+.module-screen{min-height:100svh;background:linear-gradient(180deg,#eee5ff 0,#faf8ff 33%,#f3edff 100%);color:var(--ui-ink)}
+.module-header{position:relative;min-height:76px;padding:14px clamp(16px,4vw,44px);background:linear-gradient(112deg,#35008d 0%,#4b00c6 52%,#23005e 100%);border:0;color:white;box-shadow:0 8px 22px #3c0b8733}
+.module-header:after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:18px;background:#f5f0ff;border-radius:50% 50% 0 0/80% 80% 0 0}
+.module-header>a,.module-header>div,.module-header>div span{color:#fff}
+.module-header>a{opacity:.9}
+.module-header>div strong{font-size:20px;font-weight:850;letter-spacing:-.03em}
+.module-header>div span{opacity:.82}
+.module-content{width:min(1180px,100%);padding:28px clamp(14px,3vw,28px) 46px}
+.module-kicker{color:#6a26df;letter-spacing:.12em}
+.module-content>h1{color:#1c0d57;font-size:clamp(26px,4vw,34px);font-weight:850;letter-spacing:-.035em}
+.module-subtitle{color:#5e5681;font-size:13px;margin-bottom:20px}
+.catalog-panel,.catalog-product-card,.business-directory-row,.accounting-kpis>*,.accounting-panels>*,.reports-kpis>*,.reports-panel,.cash-panel,.cash-form-panel,.cash-balance-grid>*,.sales-products-panel,.sales-cart-panel,.sales-history-panel,.invoice-toolbar,.dashboard-activity,.dashboard-extra-metrics,.revenue-card,.dashboard-module-grid>a,.catalog-table-wrap,.catalog-filter-panel,.catalog-demo-banner{
+  background:var(--ui-surface);border:1px solid rgba(255,255,255,.96);border-radius:20px;box-shadow:var(--ui-shadow)
+}
+.catalog-panel,.sales-products-panel,.sales-cart-panel,.sales-history-panel,.reports-panel,.cash-panel,.cash-form-panel{padding:16px}
+.catalog-panel h2,.sales-panel-heading,.reports-panel h2,.cash-panel h2{color:#271064;font-weight:800}
+.catalog-form input,.catalog-form select,.catalog-form textarea,.category-create input,.catalog-list-heading>input,.role-assign select,.role-create input,.stock-entry input,.stock-entry select,.catalog-search input,.sales-search input,.catalog-filter-controls select,.business-directory-fields input,.business-directory-fields select,.cash-page input,.cash-page select{
+ border:1px solid #e1d7f8!important;border-radius:13px!important;background:#fff!important;color:#21134f!important;min-height:44px!important;box-shadow:inset 0 1px 2px #28105a08
+}
+button,.catalog-form-actions button,.category-create button,.sales-confirm-button,.cash-submit{
+ border-radius:14px!important;font-weight:800!important;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease
+}
+button:active{transform:scale(.98)}
+.catalog-form-actions button:first-child,.category-create button,.sales-confirm-button,.cash-submit,.business-directory-toolbar button,.catalog-toolbar-actions button{
+ background:linear-gradient(135deg,#7924f6,#4a00c4)!important;color:#fff!important;border:0!important;box-shadow:0 6px 15px #5a13cb35
+}
+.catalog-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.catalog-product-card{padding:13px;overflow:hidden}
+.catalog-product-visual{height:132px;border-radius:15px;background:linear-gradient(145deg,#fff,#f1eaff)}
+.catalog-product-info h3,.catalog-product-info strong,.catalog-product-price{color:#25105f}
+.catalog-product-price{font-size:19px;font-weight:900}
+.catalog-product-stock{color:#5e5681}
+.catalog-card-actions button{width:38px;height:38px;border-radius:50%!important}
+.catalog-filter-panel{padding:13px 15px}
+.catalog-filter-title{color:#271064}
+.catalog-demo-banner{border-color:#e4d8ff}
+.catalog-table-wrap{overflow:auto}
+.catalog-table-wrap table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border-radius:16px;overflow:hidden}
+.catalog-table-wrap th{background:#f0e8ff;color:#341080;font-size:11px;font-weight:850}
+.catalog-table-wrap td{color:#241650;border-bottom:1px solid #eee8fa;font-size:12px}
+.catalog-table-wrap tr:last-child td{border-bottom:0}
+.sales-workspace,.purchases-workspace,.invoices-workspace{gap:15px}
+.sales-view-tabs,.invoice-toolbar,.sales-history-filters{display:flex;gap:9px;flex-wrap:wrap}
+.sales-view-tabs button,.sales-history-filters button{border:1px solid #e4daf8!important;background:#fff!important;color:#42217e!important;border-radius:999px!important;padding:10px 15px!important}
+.sales-view-tabs button[aria-selected="true"],.sales-view-tabs button.active,.sales-history-filters button.active{background:linear-gradient(135deg,#7722f4,#4a00bd)!important;color:#fff!important}
+.sales-pos-layout{gap:14px;align-items:start}
+.sales-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.sales-product-tile{background:#fff;border:1px solid #eee7fb;border-radius:17px;box-shadow:var(--ui-shadow);padding:10px}
+.sales-product-image{height:100px;background:#f7f4ff;border-radius:12px}
+.sales-product-tile strong,.sales-product-price{color:#281064;font-weight:850}
+.sales-cart-panel{position:sticky;top:12px}
+.sales-cart-line,.purchase-cart-line{border-bottom:1px solid #eee8fa;padding:10px 0}
+.sales-cart-total{background:linear-gradient(120deg,#5e10d9,#36008e);color:white;border-radius:18px;padding:16px}
+.sales-confirm-button{min-height:48px}
+.sales-history-panel{padding:15px}
+.sales-detail-panel{border:1px solid #e9e0fa;border-radius:18px;background:#fff}
+.sales-balance-summary{background:#f1eaff;border-radius:15px;padding:13px}
+.accounting-page,.reports-page,.cash-page{gap:15px}
+.accounting-header,.reports-header,.cash-header{background:linear-gradient(110deg,#5c0ed5,#360080);border-radius:20px;padding:18px;color:white;box-shadow:var(--ui-shadow)}
+.accounting-header h1,.reports-header h1,.cash-header h1,.accounting-header p,.reports-header p,.cash-header p{color:#fff}
+.accounting-kpis,.reports-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.accounting-kpis>* ,.reports-kpis>*{padding:15px;border-radius:18px}
+.accounting-kpis strong,.reports-kpis strong{color:#2b0d73;font-size:clamp(18px,2.3vw,25px);font-weight:900}
+.accounting-panels,.reports-grid{gap:14px}
+.accounting-panels>*,.reports-grid>*{padding:15px;border-radius:19px}
+.accounting-line{border-bottom:1px solid #eee8fa;padding:10px 0;color:#26145b}
+.accounting-line.accounting-total{background:#f0e8ff;border-radius:12px;padding:12px;font-weight:900}
+.reports-bar-track{background:#eee7fb;border-radius:99px;overflow:hidden}
+.reports-bar-track>span{background:linear-gradient(90deg,#6c13e4,#ff8900);border-radius:99px}
+.reports-table-wrap{background:#fff;border-radius:16px;overflow:auto}
+.cash-balance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cash-balance-grid>*{padding:15px;border-radius:18px}
+.cash-balance-grid strong{font-size:clamp(17px,2vw,23px);font-weight:900;color:#251064}
+.cash-alert,.cash-success{border-radius:16px;padding:13px 16px}
+.cash-success{background:#e4f8e9;color:#147438}
+.cash-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.cash-tabs button{border-radius:999px!important;background:#f1eaff!important;color:#3a167d!important}
+.cash-tabs button.active{background:#5a0bcf!important;color:#fff!important}
+.cash-panel{padding:16px}
+.cash-table-wrap{background:#fff;border-radius:16px;overflow:auto}
+.business-directory{display:grid;gap:13px}
+.business-directory-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.business-directory-form{background:#fff;border:1px solid #eee6fc;border-radius:20px;padding:16px;box-shadow:var(--ui-shadow)}
+.business-directory-list{display:grid;gap:10px}
+.business-directory-row{padding:13px 15px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px}
+.directory-avatar{width:58px;height:58px;border-radius:50%;background:#f0e8ff;color:#5b12d4;display:grid;place-items:center;font-weight:900}
+.directory-main strong{color:#21105b;font-size:14px}
+.directory-main small,.directory-count{color:#655a83}
+.admin-console{background:linear-gradient(180deg,#f1eaff,#faf8ff);color:#21134f}
+.admin-sidebar{background:linear-gradient(180deg,#350080,#5d12d8);color:white}
+.admin-logo,.admin-nav,.admin-sidebar-foot{color:white}
+.admin-nav a,.admin-nav button{border-radius:12px!important}
+.admin-nav a.active,.admin-nav button.active{background:#ffffff22!important;color:#fff!important}
+.admin-main{background:transparent}
+.admin-topbar,.admin-section-card,.admin-overview,.infrastructure-card{background:#fff;border:1px solid #eee6fc;border-radius:18px;box-shadow:var(--ui-shadow)}
+.admin-content{color:#25105f}
+.admin-kicker{color:#6a20dc}
+.admin-section-title{color:#25105f;font-weight:850}
+.dashboard-hero{background:linear-gradient(112deg,#330080 0%,#5b0ed4 55%,#26006d 100%);border-radius:0 0 30px 30px;box-shadow:0 12px 25px #3a078c33}
+.dashboard-hero-brand strong{color:#fff}
+.dashboard-profile{background:rgba(255,255,255,.82);border:1px solid #fff;border-radius:22px;padding:12px;box-shadow:var(--ui-shadow)}
+.dashboard-profile-copy strong{color:#24105d}
+.dashboard-revenue{gap:10px}
+.revenue-card{border-radius:20px;padding:13px;min-height:145px}
+.revenue-card strong{color:#24105d;font-weight:900}
+.revenue-purple>span{background:#6410db!important}.revenue-orange>span{background:#ff8500!important}.revenue-green>span{background:#18a64c!important}
+.dashboard-module-grid{gap:11px}
+.dashboard-module-grid>a{border:0;border-radius:20px;background:linear-gradient(145deg,#7420f0,#39008e);color:#fff;box-shadow:0 8px 17px #4c0ca53b}
+.dashboard-module-grid>a:nth-child(3n+2){background:linear-gradient(145deg,#ff9a00,#f15a00)}
+.dashboard-module-grid>a strong,.dashboard-module-grid>a span{color:#fff}
+.dashboard-activity{padding:15px;border-radius:22px}
+.dashboard-activity-row{border-bottom:1px solid #eee8fa}
+.dashboard-bottom-nav{background:rgba(255,255,255,.95);border:1px solid #fff;border-radius:28px;box-shadow:0 -5px 25px #4d1a9b18}
+.dashboard-bottom-nav a.active{color:#5a0bcf}
+.catalog-feedback{border-radius:13px}
+.catalog-error{background:#fff0f0;color:#a5232a}
+.catalog-empty{background:#fff;border:1px dashed #d8c9f4;border-radius:18px;padding:25px;color:#655a83}
+.stock-page .catalog-panel{padding:15px}
+.stock-page .catalog-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stock-page .catalog-table-wrap td:first-child{font-weight:800;color:#281064}
+@media(max-width:760px){
+ .module-header{min-height:66px;padding:12px 16px}
+ .module-content{padding:24px 12px 36px}
+ .catalog-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .catalog-product-visual{height:112px}
+ .sales-pos-layout{grid-template-columns:1fr!important}
+ .sales-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sales-cart-panel{position:static}
+ .accounting-kpis,.reports-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .accounting-kpis>*,.reports-kpis>*{padding:10px 8px}
+ .cash-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .business-directory-row{grid-template-columns:auto minmax(0,1fr);gap:9px;padding:11px}
+ .directory-count{grid-column:2}
+ .dashboard-module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dashboard-module-grid>a{min-height:112px}
+}
+@media(max-width:390px){
+ .accounting-kpis,.reports-kpis{grid-template-columns:1fr}
+ .sales-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .business-directory-row{grid-template-columns:1fr}
+ .directory-count{grid-column:1}
+}
