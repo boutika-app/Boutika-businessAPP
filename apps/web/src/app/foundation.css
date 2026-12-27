@@ -295,3 +295,42 @@ body{background-image:radial-gradient(ellipse at 12% 8%,rgba(5,126,113,.15),tran
 .home-tile:hover{border-color:#2a9c89!important}
 .home-welcome:after{border-color:#57cbb822!important;box-shadow:0 0 0 35px #57cbb809,0 0 0 70px #57cbb806!important}
 :focus-visible{outline-color:#35d7b2!important}
+
+
+/* Dashboard and operational modules: remove the remaining violet identity accents. */
+.boutika-dashboard{
+  background:linear-gradient(155deg,#eff8f6 0%,#e5f2ef 58%,#f5faf8 100%)!important;
+  color:#123a38!important;
+}
+.boutika-dashboard:before{
+  background:radial-gradient(ellipse at 0 0,#08a98d20,transparent 34%),radial-gradient(ellipse at 100% 100%,#03464a1c,transparent 38%)!important;
+}
+.dashboard-hero{
+  background:linear-gradient(120deg,#032b31 0%,#05635f 48%,#03464a 76%,#061d27 100%)!important;
+  box-shadow:0 16px 32px #03464a2e!important;
+}
+.dashboard-hero-art{background:linear-gradient(90deg,#032b31f5 0%,#03464ae8 40%,#05635f55 100%),url('/assets/branding/bck_mobile.png') center/cover!important}
+.dashboard-hero:after{background:linear-gradient(110deg,#fff 0%,#e5f2ef 60%,#fff 100%)!important}
+.dashboard-module{background:linear-gradient(145deg,#0b9c84,#03464a 78%)!important;box-shadow:0 9px 15px #03464a36!important}
+.dashboard-module--orange{background:linear-gradient(145deg,#ffb21b,#f05a00 82%)!important}
+.dashboard-activity{box-shadow:0 10px 24px #03464a20!important}
+.dashboard-activity>header>div span,.activity-icon{background:linear-gradient(145deg,#08a98d,#03464a)!important}
+.dashboard-activity>header button,.dashboard-activity-row>b{background:#e0f3ee!important;color:#075b52!important}
+.activity-icon{border-color:#d6eee8!important}
+.dashboard-bottom-nav{box-shadow:0 -9px 28px #03464a22!important}
+.dashboard-bottom-nav .active{color:#087e70!important}
+.dashboard-bottom-nav .dashboard-scan{background:linear-gradient(145deg,#08a98d,#03464a)!important;border-color:#e0f3ee!important;box-shadow:0 8px 18px #03464a44!important}
+.dashboard-recent-movements h3{color:#164b47!important}
+.dashboard-recent-movements>div{border-color:#d9e9e5!important}
+.revenue-purple,.revenue-card--purple{background:linear-gradient(145deg,#087e70,#03464a)!important}
+.revenue-purple b,.revenue-card--purple b{color:#eafff8!important}
+.dashboard-revenue .revenue-purple>i,.revenue-card--purple>i{background:linear-gradient(180deg,transparent,#12c69b33)!important}
+.dashboard-live,.dashboard-metrics article,.dashboard-low-stock,.dashboard-recent-movements{border-color:#d6e9e4!important}
+.dashboard-live-error{color:#a43b36!important}
+.company-settings form>button,.category-edit-button{background:linear-gradient(105deg,#0da987,#05635f)!important;color:#fff!important}
+.category-edit-button{border-color:#159b85!important}
+.company-logo-edit{border-color:#76bdb0!important}
+.company-logo-edit>span{color:#087e70!important;background:#e0f3ee!important}
+.company-settings-grid label,.company-logo-edit>label{color:#426b67!important}
+.company-settings-grid input,.company-settings-grid select,.category-edit-input{background:#f5fffc!important;color:#103a38!important;border-color:#b9ded6!important}
+.catalog-actions-button{background:#fff0ef!important;color:#a43b36!important}
