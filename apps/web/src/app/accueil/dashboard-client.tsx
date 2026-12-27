@@ -174,6 +174,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
     <nav className="dashboard-bottom-nav" aria-label="Navigation principale">
       <Link className="active" href="/accueil"><span><Icon name="home" size={27} /></span>Accueil</Link>
       <Link href="/ventes"><span><Icon name="book" size={27} /></span>Ventes</Link>
+      <Link href="/scanner"><span><Icon name="scan" size={27} /></span>QR code</Link>
       <Link href="/ventes/nouvelle" className="dashboard-scan" aria-label="Nouvelle vente"><span>＋</span></Link>
       <Link href="/stocks"><span><Icon name="boxes" size={29} /></span>Stock</Link>
       <button type="button" onClick={() => setMoreOpen((v) => !v)}><span><Icon name="more" size={27} /></span>Plus</button>
