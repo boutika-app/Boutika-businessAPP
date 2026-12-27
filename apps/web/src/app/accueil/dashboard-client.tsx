@@ -29,7 +29,7 @@ const modules = [
   { icon: "clipboard", label: "Réquisition", description: "Demandes internes", href: "", available: false, tone: "orange" },
   { icon: "file", label: "Facturation", description: "Factures clients", href: "/factures", available: true, tone: "violet" },
   { icon: "book", label: "Journal de ventes", description: "Historique des ventes", href: "/ventes", available: true, tone: "orange" },
-  { icon: "chart", label: "Rapports", description: "Analyses et statistiques", href: "", available: false, tone: "violet" },
+  { icon: "chart", label: "Rapports", description: "Analyses et statistiques", href: "/rapports", available: true, tone: "violet" },
 ] as const;
 
 type IconName = "cart" | "box" | "boxes" | "calculator" | "basket" | "clipboard" | "file" | "book" | "chart" | "bell" | "settings" | "home" | "users" | "more" | "scan" | "clock";
@@ -82,7 +82,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
   const [showAllActivities, setShowAllActivities] = useState(false);
   const allowed = modules.map((m) => ({
     ...m,
-    available: m.available && (m.label === "Produits" ? permissions.includes("products.read") : m.label === "Stock" ? permissions.includes("stock.read") : m.label === "Ventes" || m.label === "Clients" ? permissions.includes("sales.read") : m.label === "Achats" || m.label === "Fournisseurs" ? permissions.includes("purchases.read") : true),
+    available: m.available && (m.label === "Produits" ? permissions.includes("products.read") : m.label === "Stock" ? permissions.includes("stock.read") : m.label === "Ventes" || m.label === "Clients" ? permissions.includes("sales.read") : m.label === "Achats" || m.label === "Fournisseurs" ? permissions.includes("purchases.read") : m.label === "Rapports" ? permissions.includes("reports.read") : true),
   }));
 
   useEffect(() => {
