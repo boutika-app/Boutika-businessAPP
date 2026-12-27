@@ -70,6 +70,7 @@ export async function POST(request:NextRequest) {
     if(message==="SESSION_ALREADY_OPEN")return NextResponse.json({error:"Une session de caisse est déjà ouverte."},{status:409});
     if(message==="SESSION_NOT_OPEN")return NextResponse.json({error:"Ouvrez une session de caisse avant cette opération."},{status:409});
     if(message==="SESSION_CHANGED")return NextResponse.json({error:"La session a déjà été clôturée."},{status:409});
+    if(input.action==="open"&&typeof error==="object"&&error!==null&&"code" in error&&(error.code==="P2002"||error.code==="P2034"))return NextResponse.json({error:"Une autre session de caisse vient d’être ouverte pour cette entreprise."},{status:409});
     return NextResponse.json({error:"Opération de caisse impossible."},{status:503});
   }
 }
