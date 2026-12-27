@@ -129,6 +129,7 @@ export async function POST(request: NextRequest) {
             productId: line.product.id,
             quantity: line.quantity,
             unitPrice: line.unitPrice,
+            unitCost: line.product.purchasePrice,
           })) },
         },
         include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true, unit: true } } } } },
