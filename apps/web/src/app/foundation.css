@@ -434,3 +434,10 @@ html,body{background:#061d27!important}
   .onboarding-legal-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .dashboard-module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+
+/* Remove violet-named legacy accents from visible UI components. */
+.catalog-stat__icon--violet,.scene-bag--violet{background:linear-gradient(135deg,#12c69b,#05635f)!important;color:#fff!important}
+.revenue-sparkline--purple .spark-fill{fill:#12c69b!important}
+.revenue-sparkline--purple .spark-line{stroke:#08a98d!important}
+.dashboard-module>span{filter:drop-shadow(0 2px 3px rgba(0,35,32,.25))!important}
