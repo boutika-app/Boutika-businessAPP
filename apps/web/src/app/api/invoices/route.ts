@@ -9,7 +9,7 @@ const schema=z.object({saleId:z.string().min(1)}).strict();
 export async function GET(request:NextRequest){
  const session=await getAuthenticatedSession();if(!session)return NextResponse.json({error:"Authentification requise."},{status:401});
  if(!session.permissions.includes("sales.read"))return NextResponse.json({error:"Permission insuffisante."},{status:403});
- const url=new URL(request.url),q=(url.searchParams.get("q")||"").trim().slice(0,80),period=url.searchParams.get("period")||"all",now=new Date();
+ const url=new URL(request.url),q=(url.searchParams.get("q")||"").trim().slice(0,80),requestedPeriod=url.searchParams.get("period")||"all",period=["all","day","week","month","year"].includes(requestedPeriod)?requestedPeriod:"all",now=new Date();
  const from=new Date(now);if(period==="day")from.setHours(0,0,0,0);else if(period==="week"){from.setDate(now.getDate()-((now.getDay()+6)%7));from.setHours(0,0,0,0);}else if(period==="month"){from.setDate(1);from.setHours(0,0,0,0);}else if(period==="year"){from.setMonth(0,1);from.setHours(0,0,0,0);}
  try{
   const invoices=await prisma.invoice.findMany({where:{organizationId:session.company.id,...(period==="all"?{}:{createdAt:{gte:from}}),...(q?{OR:[{reference:{contains:q,mode:"insensitive"}},{sale:{reference:{contains:q,mode:"insensitive"}}},{customer:{name:{contains:q,mode:"insensitive"}}}]}:{})},orderBy:{createdAt:"desc"},take:200,include:{customer:{select:{id:true,name:true,phone:true}},sale:{include:{payments:true}},items:{include:{product:{select:{name:true,sku:true,unit:true}}}}}});
