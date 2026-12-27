@@ -86,5 +86,6 @@ export async function postJournalEntry(tx: Prisma.TransactionClient, input: Jour
 export function paymentAccountCode(method: string) {
   if (method === "CASH") return "571";
   if (method === "MOBILE_MONEY") return "580";
+  if (method === "OTHER") return "471";
   return "521";
 }
