@@ -82,6 +82,7 @@ export async function POST(request: NextRequest) {
   const quantities = new Map<string, number>();
   for (const item of input.items) quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
   if ([...quantities.values()].some(value => value > 1_000_000)) return NextResponse.json({ error: "Quantité cumulée invalide." }, { status: 400 });
+  if (quantities.size !== input.items.length) return NextResponse.json({ error: "Chaque produit ne doit apparaître qu’une seule fois dans une réquisition." }, { status: 400 });
 
   try {
     const created = await prisma.$transaction(async tx => {
@@ -132,6 +133,7 @@ export async function PATCH(request: NextRequest) {
       });
       if (!requisition) throw new Error("REQUISITION_NOT_FOUND");
 
+      let resultStatus = requisition.status;
       if (input.action === "approve") {
         if (requisition.status !== "SUBMITTED") throw new Error("INVALID_TRANSITION");
         const approved = input.items ?? requisition.items.map(i => ({ productId: i.productId, quantity: Number(i.requestedQuantity) }));
@@ -140,31 +142,37 @@ export async function PATCH(request: NextRequest) {
           await tx.requisitionItem.update({ where: { requisitionId_productId: { requisitionId: requisition.id, productId: item.productId } }, data: { approvedQuantity: item.quantity } });
         }
         await tx.requisition.update({ where: { id: requisition.id }, data: { status: "APPROVED", approvedById: session.user.id, approvedAt: new Date() } });
+        resultStatus = "APPROVED";
       } else if (input.action === "reject") {
         if (requisition.status !== "SUBMITTED") throw new Error("INVALID_TRANSITION");
         await tx.requisition.update({ where: { id: requisition.id }, data: { status: "REJECTED", notes: [requisition.notes, "Refus : " + input.reason].filter(Boolean).join("\n") } });
+        resultStatus = "REJECTED";
       } else if (input.action === "cancel") {
         if (!["DRAFT", "SUBMITTED"].includes(requisition.status)) throw new Error("INVALID_TRANSITION");
         if (requisition.requestedById !== session.user.id && !canApprove) throw new Error("CANCEL_FORBIDDEN");
         await tx.requisition.update({ where: { id: requisition.id }, data: { status: "CANCELLED" } });
+        resultStatus = "CANCELLED";
       } else {
-        if (requisition.status !== "APPROVED") throw new Error("INVALID_TRANSITION");
+        if (!["APPROVED", "PARTIALLY_RECEIVED"].includes(requisition.status)) throw new Error("INVALID_TRANSITION");
         if (input.items.length !== requisition.items.length || input.items.some(a => !requisition.items.some(i => i.productId === a.productId))) throw new Error("ITEM_SET_MISMATCH");
         for (const received of input.items) {
           const item = requisition.items.find(i => i.productId === received.productId)!;
-          if (received.quantity > Number(item.approvedQuantity)) throw new Error("RECEIVED_EXCEEDS_APPROVED");
+          const remaining = Number(item.approvedQuantity) - Number(item.receivedQuantity);
+          if (received.quantity > remaining) throw new Error("RECEIVED_EXCEEDS_APPROVED");
           if (received.quantity > 0) {
             const product = await tx.product.findFirst({ where: { id: item.productId, organizationId: session.company.id, status: "ACTIVE" } });
             if (!product) throw new Error("PRODUCT_NOT_FOUND");
             await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: received.quantity }, purchasePrice: item.unitCostEstimate } });
             await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", isDemo: false, quantity: received.quantity, unitCost: item.unitCostEstimate, note: "Réception " + requisition.reference } });
           }
-          await tx.requisitionItem.update({ where: { id: item.id }, data: { receivedQuantity: received.quantity } });
+          await tx.requisitionItem.update({ where: { id: item.id }, data: { receivedQuantity: { increment: received.quantity } } });
         }
-        await tx.requisition.update({ where: { id: requisition.id }, data: { status: "RECEIVED", receivedAt: new Date() } });
+        const fullyReceived = requisition.items.every(item => Number(item.receivedQuantity) + (input.items.find(i => i.productId === item.productId)?.quantity ?? 0) >= Number(item.approvedQuantity));
+        resultStatus = fullyReceived ? "RECEIVED" : "PARTIALLY_RECEIVED";
+        await tx.requisition.update({ where: { id: requisition.id }, data: { status: resultStatus, receivedAt: fullyReceived ? new Date() : null } });
       }
       await tx.auditLog.create({ data: { organizationId: session.company.id, actorUserId: session.user.id, action: "REQUISITION_" + input.action.toUpperCase(), resource: "Requisition", resourceId: requisition.id, metadata: { reference: requisition.reference } } });
-      return { id: requisition.id, reference: requisition.reference, status: input.action === "approve" ? "APPROVED" : input.action === "reject" ? "REJECTED" : input.action === "cancel" ? "CANCELLED" : "RECEIVED" };
+      return { id: requisition.id, reference: requisition.reference, status: resultStatus };
     }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 15_000 });
     return NextResponse.json({ updated: true, requisition: result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
