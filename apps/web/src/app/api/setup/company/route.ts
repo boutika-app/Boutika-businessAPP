@@ -36,13 +36,56 @@ export async function POST(request:NextRequest){
     const binding=await tx.license.updateMany({where:{id:license.id,status:"ACTIVE",activationDeviceId:input.deviceKey,organizationId:null,OR:[{expiresAt:null},{expiresAt:{gt:new Date()}}]},data:{organizationId:organization.id,companyName:input.name,companyPhone:input.phone,companyAddress:input.address}});
     if(binding.count!==1)throw new Error("LICENCE_BOUND");
    }
-   await tx.category.upsert({where:{organizationId_name:{organizationId:organization.id,name:"Général"}},create:{organizationId:organization.id,name:"Général",description:"Catégorie par défaut",color:"#6B4A91"},update:{}});
-   for (const item of demoCatalog) {
-    const category = await tx.category.upsert({where:{organizationId_name:{organizationId:organization.id,name:item.category}},create:{organizationId:organization.id,name:item.category,color:"#6B4A91"},update:{}});
-    const product = await tx.product.upsert({where:{organizationId_sku:{organizationId:organization.id,sku:item.sku}},create:{...item,organizationId:organization.id,categoryId:category.id,isDemo:true,demoBatch:DEMO_BATCH},update:{}});
-    const initial = await tx.stockMovement.findFirst({where:{organizationId:organization.id,productId:product.id,type:"INITIAL",isDemo:true},select:{id:true}});
-    if (!initial) await tx.stockMovement.create({data:{organizationId:organization.id,productId:product.id,type:"INITIAL",quantity:item.stockQuantity,unitCost:item.purchasePrice,note:"Stock initial — démonstration quincaillerie BOUTIKä",isDemo:true}});
-   }
+   const categoryNames = [...new Set(["Général", ...demoCatalog.map((item) => item.category)])];
+   await tx.category.createMany({
+    data: categoryNames.map((categoryName) => ({
+     organizationId: organization.id,
+     name: categoryName,
+     description: categoryName === "Général" ? "Catégorie par défaut" : null,
+     color: "#05635F",
+    })),
+    skipDuplicates: true,
+   });
+   const categories = await tx.category.findMany({
+    where: { organizationId: organization.id, name: { in: categoryNames } },
+    select: { id: true, name: true },
+   });
+   const categoryIds = new Map(categories.map((category) => [category.name, category.id]));
+   await tx.product.createMany({
+    data: demoCatalog.map((item) => ({
+     ...item,
+     organizationId: organization.id,
+     categoryId: categoryIds.get(item.category) ?? categoryIds.get("Général")!,
+     isDemo: true,
+     demoBatch: DEMO_BATCH,
+    })),
+    skipDuplicates: true,
+   });
+   const products = await tx.product.findMany({
+    where: { organizationId: organization.id, sku: { in: demoCatalog.map((item) => item.sku) } },
+    select: { id: true, sku: true },
+   });
+   const existingInitialMovements = await tx.stockMovement.findMany({
+    where: { organizationId: organization.id, type: "INITIAL", isDemo: true, productId: { in: products.map((product) => product.id) } },
+    select: { productId: true },
+   });
+   const initializedProductIds = new Set(existingInitialMovements.map((movement) => movement.productId));
+   const productIdsBySku = new Map(products.map((product) => [product.sku, product.id]));
+   const initialMovements = demoCatalog
+    .filter((item) => {
+     const productId = productIdsBySku.get(item.sku);
+     return Boolean(productId && !initializedProductIds.has(productId));
+    })
+    .map((item) => ({
+     organizationId: organization.id,
+     productId: productIdsBySku.get(item.sku)!,
+     type: "INITIAL" as const,
+     quantity: item.stockQuantity,
+     unitCost: item.purchasePrice,
+     note: "Stock initial — démonstration quincaillerie BOUTIKä",
+     isDemo: true,
+    }));
+   if (initialMovements.length) await tx.stockMovement.createMany({ data: initialMovements });
 
    await tx.device.upsert({where:{deviceKey:input.deviceKey},create:{deviceKey:input.deviceKey,organizationId:organization.id,licenseId:license.id,label:"Appareil principal",lastSeenAt:new Date()},update:{organizationId:organization.id,licenseId:license.id,lastSeenAt:new Date(),revokedAt:null}});
    const stageSaved=await tx.license.updateMany({
@@ -52,7 +95,7 @@ export async function POST(request:NextRequest){
    if(stageSaved.count!==1)throw new Error("LICENCE_SETUP_STAGE_CHANGED");
    await tx.auditLog.create({data:{organizationId:organization.id,action:"COMPANY_PROFILE_COMPLETED",resource:"Organization",resourceId:organization.id,metadata:{licenseId:license.id}}});
    return {id:organization.id,name:organization.name,logoUrl:organization.logoUrl};
-  },{isolationLevel:"Serializable"});
+  },{isolationLevel:"Serializable",maxWait:10_000,timeout:15_000});
   return NextResponse.json({saved:true,company},{headers:{"Cache-Control":"no-store"}});
  }catch(error){const message=error instanceof Error?error.message:"";console.error("[BOUTIKA_COMPANY_SETUP] Company registration transaction failed",{message,name:error instanceof Error?error.name:"UnknownError"});if(message==="LICENCE_INVALID")return NextResponse.json({error:"Licence non activée sur cet appareil ou expirée."},{status:403});if(message==="LICENCE_SETUP_STAGE_CHANGED")return NextResponse.json({error:"L’étape de configuration de cette licence a changé. Vérifiez la licence puis reprenez la procédure."},{status:409});if(message==="LICENCE_BOUND")return NextResponse.json({error:"Cette licence est déjà associée à une entreprise configurée."},{status:409});return NextResponse.json({error:"Impossible d’enregistrer l’entreprise. Réessayez."},{status:500})}
 }
