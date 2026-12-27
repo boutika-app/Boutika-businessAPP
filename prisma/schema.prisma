@@ -635,6 +635,7 @@ model CashTransaction {
   reference      String?
   description    String?
   paymentId      String?            @unique
+  ledgerAccountCode String?
   createdAt      DateTime           @default(now())
   @@index([organizationId, createdAt])
   @@index([sessionId, createdAt])
