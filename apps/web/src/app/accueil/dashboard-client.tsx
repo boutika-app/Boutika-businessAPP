@@ -19,11 +19,13 @@ type Summary = {
 };
 
 const modules = [
-  { icon: "cart", label: "Ventes", description: "Enregistrer les ventes", href: "", available: false, tone: "violet" },
+  { icon: "cart", label: "Ventes", description: "Enregistrer les ventes", href: "/ventes", available: true, tone: "violet" },
   { icon: "box", label: "Produits", description: "Catalogue et tarifs", href: "/produits", available: true, tone: "orange" },
   { icon: "boxes", label: "Stock", description: "Entrées et sorties", href: "/stocks", available: true, tone: "violet" },
   { icon: "calculator", label: "Comptabilité", description: "Suivi financier", href: "", available: false, tone: "orange" },
-  { icon: "basket", label: "Achat", description: "Gestion des achats", href: "", available: false, tone: "violet" },
+  { icon: "basket", label: "Achats", description: "Gestion des achats", href: "/achats", available: true, tone: "violet" },
+  { icon: "users", label: "Clients", description: "Fichier clients", href: "/clients", available: true, tone: "orange" },
+  { icon: "boxes", label: "Fournisseurs", description: "Fichier fournisseurs", href: "/fournisseurs", available: true, tone: "violet" },
   { icon: "clipboard", label: "Réquisition", description: "Demandes internes", href: "", available: false, tone: "orange" },
   { icon: "file", label: "Facturation", description: "Factures clients", href: "", available: false, tone: "violet" },
   { icon: "book", label: "Journal de ventes", description: "Historique des ventes", href: "", available: false, tone: "orange" },
@@ -80,7 +82,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
   const [showAllActivities, setShowAllActivities] = useState(false);
   const allowed = modules.map((m) => ({
     ...m,
-    available: m.available && (m.label === "Produits" ? permissions.includes("products.read") : m.label === "Stock" ? permissions.includes("stock.read") : true),
+    available: m.available && (m.label === "Produits" ? permissions.includes("products.read") : m.label === "Stock" ? permissions.includes("stock.read") : m.label === "Ventes" || m.label === "Clients" ? permissions.includes("sales.read") : m.label === "Achats" || m.label === "Fournisseurs" ? permissions.includes("purchases.read") : true),
   }));
 
   useEffect(() => {
@@ -171,7 +173,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
 
     <nav className="dashboard-bottom-nav" aria-label="Navigation principale">
       <Link className="active" href="/accueil"><span><Icon name="home" size={27} /></span>Accueil</Link>
-      <Link href="/produits"><span><Icon name="box" size={27} /></span>Produits</Link>
+      <Link href="/ventes"><span><Icon name="cart" size={27} /></span>Ventes</Link>
       <span className="dashboard-scan" aria-hidden="true"><Icon name="scan" size={34} /></span>
       <Link href="/stocks"><span><Icon name="boxes" size={29} /></span>Stock</Link>
       <button type="button" onClick={() => setMoreOpen((v) => !v)}><span><Icon name="more" size={27} /></span>Plus</button>
