@@ -746,3 +746,8 @@ html,body{background:#061d27!important}
 .purchase-settlement-form button,.sales-history-panel td button{border:0;border-radius:10px;padding:10px 14px;background:#087f78;color:white;font-weight:750}
 .purchase-settlement-form button[type=button]{background:transparent;color:inherit;border:1px solid var(--line,#d9e5e2)}
 @media(max-width:700px){.purchase-settlement-form{grid-template-columns:1fr}}
+
+.accounting-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.accounting-header-actions a,.accounting-header>a{display:inline-flex;align-items:center;justify-content:center;padding:12px 15px;border:1px solid rgba(8,127,120,.25);border-radius:12px;color:#087f78;text-decoration:none;font-size:13px;font-weight:800;background:rgba(8,127,120,.07)}
+.accounting-header-actions a:hover,.accounting-header>a:hover{background:rgba(8,127,120,.13)}
+@media(max-width:760px){.accounting-header-actions{width:100%;justify-content:stretch}.accounting-header-actions a,.accounting-header-actions button{flex:1}.accounting-header:has(.accounting-header-actions){flex-wrap:wrap}}
