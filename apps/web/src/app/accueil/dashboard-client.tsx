@@ -22,7 +22,7 @@ const modules = [
   { icon: "cart", label: "Ventes", description: "Enregistrer les ventes", href: "/ventes", available: true, tone: "violet" },
   { icon: "box", label: "Produits", description: "Catalogue et tarifs", href: "/produits", available: true, tone: "orange" },
   { icon: "boxes", label: "Stock", description: "Entrées et sorties", href: "/stocks", available: true, tone: "violet" },
-  { icon: "calculator", label: "Comptabilité", description: "Suivi financier", href: "", available: false, tone: "orange" },
+  { icon: "calculator", label: "Comptabilité", description: "Suivi financier réel", href: "/comptabilite", available: true, tone: "orange" },
   { icon: "basket", label: "Achats", description: "Gestion des achats", href: "/achats", available: true, tone: "violet" },
   { icon: "users", label: "Clients", description: "Fichier clients", href: "/clients", available: true, tone: "orange" },
   { icon: "boxes", label: "Fournisseurs", description: "Fichier fournisseurs", href: "/fournisseurs", available: true, tone: "violet" },
