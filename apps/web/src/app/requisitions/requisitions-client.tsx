@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type Product = { id: string; sku: string; name: string; unit: string; stockQuantity: number; purchasePrice: number };
 type Item = { productId: string; sku: string; name: string; unit: string; stockQuantity: number; requestedQuantity: number; approvedQuantity: number; receivedQuantity: number; unitCostEstimate: number };
 type Requisition = { id: string; reference: string; status: string; reason: string; notes: string | null; createdAt: string; approvedAt: string | null; receivedAt: string | null; requestedBy: { id: string; fullName: string }; approvedBy: { id: string; fullName: string } | null; items: Item[] };
-const statusLabel: Record<string,string> = { DRAFT:"Brouillon", SUBMITTED:"À approuver", APPROVED:"Approuvée", REJECTED:"Refusée", RECEIVED:"Réceptionnée", CANCELLED:"Annulée" };
+const statusLabel: Record<string,string> = { DRAFT:"Brouillon", SUBMITTED:"À approuver", APPROVED:"Approuvée", PARTIALLY_RECEIVED:"Partiellement réceptionnée", REJECTED:"Refusée", RECEIVED:"Réceptionnée", CANCELLED:"Annulée" };
 
 export default function RequisitionsClient({ canWrite, canApprove, currency }: { canWrite:boolean; canApprove:boolean; currency:string }) {
   const [products,setProducts]=useState<Product[]>([]);
@@ -46,7 +46,7 @@ export default function RequisitionsClient({ canWrite, canApprove, currency }: {
     setBusy(true);setError("");setNotice("");
     try{
       const body:Record<string,unknown>={requisitionId:item.id,action};
-      if(action==="receive")body.items=item.items.map(i=>({productId:i.productId,quantity:i.approvedQuantity}));
+      if(action==="receive")body.items=item.items.map(i=>({productId:i.productId,quantity:Math.max(0,i.approvedQuantity-i.receivedQuantity)}));
       if(action==="reject")body.reason="Demande non approuvée";
       const r=await fetch("/api/requisitions",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"Action impossible.");
@@ -79,7 +79,7 @@ export default function RequisitionsClient({ canWrite, canApprove, currency }: {
         {item.notes&&<p>{item.notes}</p>}
         <div className="sales-view-tabs">
           {canApprove&&item.status==="SUBMITTED"&&<><button type="button" disabled={busy} onClick={()=>void act(item,"approve")}>Approuver les quantités demandées</button><button type="button" disabled={busy} onClick={()=>void act(item,"reject")}>Refuser</button></>}
-          {canWrite&&item.status==="APPROVED"&&<button type="button" disabled={busy} onClick={()=>void act(item,"receive")}>Confirmer la réception complète</button>}
+          {canWrite&&(item.status==="APPROVED"||item.status==="PARTIALLY_RECEIVED")&&<button type="button" disabled={busy} onClick={()=>void act(item,"receive")}>Confirmer la réception complète</button>}
           {canWrite&&["DRAFT","SUBMITTED"].includes(item.status)&&<button type="button" disabled={busy} onClick={()=>void act(item,"cancel")}>Annuler la demande</button>}
         </div>
       </article>)}
