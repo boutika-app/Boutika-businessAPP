@@ -736,3 +736,13 @@ html,body{background:#061d27!important}
 
 .purchases-debts-link{display:inline-flex;margin:0 0 18px;padding:10px 14px;border-radius:11px;background:rgba(8,127,120,.1);color:#087f78;font-size:13px;font-weight:750;text-decoration:none}
 .purchases-debts-link:hover{background:rgba(8,127,120,.17)}
+
+
+.purchase-settlement-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;padding:18px;border:1px solid var(--line,rgba(20,70,65,.14));border-radius:16px;background:var(--surface,white)}
+.purchase-settlement-form h3{grid-column:1/-1;margin:0;font-size:16px}
+.purchase-settlement-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted,#71817f)}
+.purchase-settlement-form input,.purchase-settlement-form select{width:100%;min-width:0;border:1px solid var(--line,#d9e5e2);border-radius:10px;padding:10px;background:transparent;color:inherit}
+.purchase-settlement-form>div{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.purchase-settlement-form button,.sales-history-panel td button{border:0;border-radius:10px;padding:10px 14px;background:#087f78;color:white;font-weight:750}
+.purchase-settlement-form button[type=button]{background:transparent;color:inherit;border:1px solid var(--line,#d9e5e2)}
+@media(max-width:700px){.purchase-settlement-form{grid-template-columns:1fr}}
