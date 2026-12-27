@@ -27,6 +27,7 @@ export default function SalesClient({ canWrite, currency, initialView = "history
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [lastSale,setLastSale]=useState<Sale|null>(null);
+  const [pendingProductId,setPendingProductId]=useState("");
 
   const money=useCallback((amount:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(amount)+" "+currency,[currency]);
   const loadProducts=useCallback(async()=>{
