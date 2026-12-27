@@ -630,3 +630,8 @@ html,body{background:#061d27!important}
 .sales-document-actions .sales-confirm-button{flex:1;min-width:170px}
 .dashboard-bottom-nav{gap:clamp(4px,1.4vw,16px)}
 @media(max-width:520px){.invoice-toolbar{grid-template-columns:1fr 1fr}.invoice-toolbar .catalog-search{grid-column:1/-1}.invoice-toolbar>button{grid-column:1/-1}.dashboard-bottom-nav{gap:2px}.dashboard-bottom-nav a,.dashboard-bottom-nav button{font-size:10px}.dashboard-bottom-nav .dashboard-scan{width:56px;height:56px}}
+
+
+.catalog-product-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 12px;border-radius:11px;background:linear-gradient(120deg,#087f78,#075b57);color:#fff!important;text-decoration:none;font-size:12px;font-weight:750}
+.catalog-product-buy span{font-size:18px;line-height:1}
+.catalog-product-buy:hover{filter:brightness(1.08)}
