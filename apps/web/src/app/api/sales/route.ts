@@ -160,7 +160,14 @@ export async function POST(request: NextRequest) {
       }
 
       if (input.payment) {
-        await tx.payment.create({ data: { organizationId: session.company.id, saleId: sale.id, customerId: input.customerId || null, amount: input.payment.amount, idempotencyKey: input.idempotencyKey, method: input.payment.method, reference: input.payment.reference || null, receivedBy: session.user.id } });
+        const cashSession = input.payment.method === "CASH"
+          ? await tx.cashSession.findFirst({ where: { organizationId: session.company.id, closedAt: null }, select: { id: true } })
+          : null;
+        if (input.payment.method === "CASH" && !cashSession) throw new Error("CASH_SESSION_NOT_OPEN");
+        const payment = await tx.payment.create({ data: { organizationId: session.company.id, saleId: sale.id, customerId: input.customerId || null, amount: input.payment.amount, idempotencyKey: input.idempotencyKey, method: input.payment.method, reference: input.payment.reference || null, receivedBy: session.user.id } });
+        if (cashSession) {
+          await tx.cashTransaction.create({ data: { organizationId: session.company.id, sessionId: cashSession.id, actorUserId: session.user.id, type: "SALE_RECEIPT", amount: input.payment.amount, method: "CASH", reference: reference, description: `Encaissement vente ${reference}`, paymentId: payment.id } });
+        }
       }
 
       await tx.auditLog.create({
@@ -204,6 +211,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") return NextResponse.json({ error: "Cette clé de vente a déjà été utilisée pour un autre panier ou paiement." }, { status: 409 });
     if (error instanceof Error && error.message === "CUSTOMER_NOT_FOUND") return NextResponse.json({ error: "Client introuvable ou inactif." }, { status: 404 });
     if (error instanceof Error && error.message === "PAYMENT_EXCEEDS_TOTAL") return NextResponse.json({ error: "Le montant encaissé dépasse le total de la vente." }, { status: 400 });
+    if (error instanceof Error && error.message === "CASH_SESSION_NOT_OPEN") return NextResponse.json({ error: "Ouvrez la caisse avant d’enregistrer un paiement en espèces." }, { status: 409 });
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
     if (error instanceof Error && error.message === "INSUFFICIENT_STOCK") return NextResponse.json({ error: "Stock insuffisant : la vente n’a pas été enregistrée." }, { status: 409 });
     return NextResponse.json({ error: "Enregistrement de la vente impossible." }, { status: 503 });
