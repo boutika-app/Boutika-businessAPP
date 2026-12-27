@@ -302,7 +302,7 @@ model Category {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
   description    String?
-  color          String   @default("#6B4A91")
+  color          String   @default("#05635F")
   products       Product[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
