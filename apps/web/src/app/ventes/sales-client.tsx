@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
+import { enqueueOfflineBusinessOperation } from "../../server/offline/queue";
 
 type Product = { id: string; sku: string; name: string; category: string; unit: string; sellingPrice: number; stockQuantity: number; imageUrl: string | null; lowStock: boolean };
 type CartLine = { product: Product; quantity: number };
@@ -74,20 +75,36 @@ export default function SalesClient({ canWrite, currency, initialView = "history
 
   async function collectBalance(sale:Sale){
     const amount=Number(balanceAmount);if(!Number.isFinite(amount)||amount<=0||amount>(sale.due??0)){setError("Montant de règlement invalide.");return;}
-    setBusy(true);setError("");setNotice("");try{const response=await fetch("/api/payments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({saleId:sale.id,idempotencyKey:crypto.randomUUID(),amount,method:balanceMethod})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Règlement impossible.");const paid=(sale.paid??0)+amount;const updated={...sale,paid,due:Math.max(0,(sale.due??0)-amount)};setLastSale(updated);setBalanceAmount("");setNotice("Règlement enregistré pour "+sale.reference);await loadSales();}catch(e){setError(e instanceof Error?e.message:"Règlement impossible.");}finally{setBusy(false);}
+    const payload={saleId:sale.id,idempotencyKey:crypto.randomUUID(),amount,method:balanceMethod};
+    setBusy(true);setError("");setNotice("");
+    try{
+      const response=await fetch("/api/payments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Règlement impossible.");
+      const paid=(sale.paid??0)+amount;const updated={...sale,paid,due:Math.max(0,(sale.due??0)-amount)};setLastSale(updated);setBalanceAmount("");setNotice("Règlement enregistré pour "+sale.reference);await loadSales();
+    }catch(e){
+      if(!navigator.onLine || e instanceof TypeError){
+        try{await enqueueOfflineBusinessOperation("PAYMENT",sale.id,payload);setBalanceAmount("");setNotice("Paiement conservé sur cet appareil. Il sera envoyé dès le retour de la connexion.");}
+        catch(queueError){setError(queueError instanceof Error?queueError.message:"Impossible de conserver le paiement hors connexion.");}
+      }else setError(e instanceof Error?e.message:"Règlement impossible.");
+    }finally{setBusy(false);}
   }
 
   async function validateSale(){
     if(!cart.length)return;
+    const payload={idempotencyKey:crypto.randomUUID(),customerId:customerId||null,...(paymentAmount.trim()&&Number(paymentAmount)>0?{payment:{amount:Number(paymentAmount),method:paymentMethod}}:{}),items:cart.map(line=>({productId:line.product.id,quantity:line.quantity}))};
     setBusy(true);setError("");setNotice("");setLastSale(null);
     try{
-      const response=await fetch("/api/sales",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idempotencyKey:crypto.randomUUID(),customerId:customerId||null,...(paymentAmount.trim()&&Number(paymentAmount)>0?{payment:{amount:Number(paymentAmount),method:paymentMethod}}:{}),items:cart.map(line=>({productId:line.product.id,quantity:line.quantity}))})});
+      const response=await fetch("/api/sales",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"La vente n’a pas pu être enregistrée.");
       setLastSale(data.sale);setNotice("Vente enregistrée : "+data.sale.reference);setCart([]);setPaymentAmount("");setCustomerId("");
       await Promise.all([loadProducts(),loadSales()]);
-    }catch(cause){setError(cause instanceof Error?cause.message:"Échec de la vente.");}
-    finally{setBusy(false);}
+    }catch(cause){
+      if(!navigator.onLine || cause instanceof TypeError){
+        try{await enqueueOfflineBusinessOperation("SALE",payload.idempotencyKey,payload);setNotice("Vente conservée sur cet appareil. Elle sera synchronisée dès le retour de la connexion.");setCart([]);setPaymentAmount("");setCustomerId("");}
+        catch(queueError){setError(queueError instanceof Error?queueError.message:"Impossible de conserver la vente hors connexion.");}
+      }else setError(cause instanceof Error?cause.message:"Échec de la vente.");
+    }finally{setBusy(false);}
   }
 
   async function printSale(sale:Sale,documentType:"ticket"|"invoice"="ticket"){
