@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(500).optional().default(""),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default("#6B4A91"),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default("#05635F"),
 }).strict();
 const updateSchema = schema.partial().extend({ categoryId: z.string().min(1), delete: z.boolean().optional() }).strict();
 
