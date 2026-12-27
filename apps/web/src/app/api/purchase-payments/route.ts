@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
@@ -14,7 +13,6 @@ const schema=z.object({
   note:z.string().trim().max(500).optional().default(""),
   idempotencyKey:z.string().uuid(),
 }).strict();
-const label:Record<string,string>={CASH:"Espèces",MOBILE_MONEY:"Mobile Money",CARD:"Carte",BANK_TRANSFER:"Virement",OTHER:"Autre"};
 
 export async function GET(){
  const session=await getAuthenticatedSession();
