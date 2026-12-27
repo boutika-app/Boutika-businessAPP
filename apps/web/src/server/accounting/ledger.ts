@@ -18,6 +18,23 @@ type JournalInput = {
 };
 
 export async function postJournalEntry(tx: Prisma.TransactionClient, input: JournalInput) {
+  await tx.ledgerAccount.createMany({
+    data: [
+      { organizationId: input.organizationId, code: "31", name: "Stocks de marchandises", type: "ASSET", isSystem: true },
+      { organizationId: input.organizationId, code: "401", name: "Fournisseurs", type: "LIABILITY", isSystem: true },
+      { organizationId: input.organizationId, code: "411", name: "Clients", type: "ASSET", isSystem: true },
+      { organizationId: input.organizationId, code: "521", name: "Banques", type: "ASSET", isSystem: true },
+      { organizationId: input.organizationId, code: "571", name: "Caisse espèces", type: "ASSET", isSystem: true },
+      { organizationId: input.organizationId, code: "580", name: "Mobile Money", type: "ASSET", isSystem: true },
+      { organizationId: input.organizationId, code: "601", name: "Achats de marchandises", type: "EXPENSE", isSystem: true },
+      { organizationId: input.organizationId, code: "603", name: "Variation des stocks", type: "EXPENSE", isSystem: true },
+      { organizationId: input.organizationId, code: "625", name: "Transports et déplacements", type: "EXPENSE", isSystem: true },
+      { organizationId: input.organizationId, code: "661", name: "Charges de personnel", type: "EXPENSE", isSystem: true },
+      { organizationId: input.organizationId, code: "701", name: "Ventes de marchandises", type: "REVENUE", isSystem: true },
+      { organizationId: input.organizationId, code: "445", name: "Taxes sur le chiffre d’affaires", type: "LIABILITY", isSystem: true },
+    ],
+    skipDuplicates: true,
+  });
   const existing = await tx.journalEntry.findFirst({
     where: { organizationId: input.organizationId, sourceType: input.sourceType, sourceId: input.sourceId },
     select: { id: true, reference: true },
