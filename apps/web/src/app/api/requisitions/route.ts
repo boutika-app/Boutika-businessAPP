@@ -22,7 +22,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reject"), reason: z.string().trim().min(2).max(500) }).strict(),
   z.object({ action: z.literal("receive"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().min(0).max(1_000_000) }).strict()).min(1).max(100) }).strict(),
   z.object({ action: z.literal("cancel") }).strict(),
-]).strict();
+]);
 
 function sameOrigin(request: NextRequest) {
   return request.headers.get("origin") === new URL(request.url).origin;
@@ -115,7 +115,8 @@ export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json();
     const requisitionId = z.string().min(1).parse(body.requisitionId);
-    input = { ...actionSchema.parse(body), requisitionId };
+    const { requisitionId: _id, ...actionBody } = body;
+    input = { ...actionSchema.parse(actionBody), requisitionId };
   } catch { return NextResponse.json({ error: "Action de réquisition invalide." }, { status: 400 }); }
 
   const canApprove = session.permissions.includes("requisitions.approve");
