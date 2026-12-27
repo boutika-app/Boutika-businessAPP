@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import QRCode from "qrcode";
 
 type Product = { id: string; sku: string; name: string; category: string; unit: string; sellingPrice: number; stockQuantity: number; imageUrl: string | null; lowStock: boolean };
 type CartLine = { product: Product; quantity: number };
@@ -89,13 +90,16 @@ export default function SalesClient({ canWrite, currency, initialView = "history
     finally{setBusy(false);}
   }
 
-  function printSale(sale:Sale,documentType:"ticket"|"invoice"="ticket"){
-    const rows=sale.items.map(item=>"<tr><td>"+escapeHtml(item.name)+"</td><td>"+item.quantity+" "+escapeHtml(item.unit)+"</td><td>"+money(item.unitPrice)+"</td><td>"+money(item.lineTotal)+"</td></tr>").join("");
-    const heading=documentType==="invoice"?"Facture":"Ticket de vente";
-    const html="<!doctype html><html lang='fr'><meta charset='utf-8'><title>"+heading+" "+escapeHtml(sale.reference)+"</title><style>body{font:14px Arial;padding:24px;color:#123;max-width:900px;margin:auto}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}.doc-title{font-size:18px;font-weight:bold;margin-top:25px}.doc-meta{color:#456}</style><h1>BOUTIKä</h1><p class='doc-title'>"+heading+" · "+escapeHtml(sale.reference)+"</p><p class='doc-meta'>"+new Date(sale.createdAt).toLocaleString("fr-FR")+" · Client : "+escapeHtml(sale.customer?.name||"Client de passage")+"</p><table><thead><tr><th>Article</th><th>Qté</th><th>Prix</th><th>Total</th></tr></thead><tbody>"+rows+"</tbody></table><h2>Total : "+money(sale.total)+"</h2><p>Encaissé : "+money(sale.paid??0)+" · Reste dû : "+money(sale.due??0)+"</p><script>window.onload=()=>window.print()</script></html>";
+  async function printSale(sale:Sale,documentType:"ticket"|"invoice"="ticket"){
     const popup=window.open("","_blank","width=760,height=800");
     if(!popup){setError("Autorisez les fenêtres contextuelles pour imprimer.");return;}
-    popup.document.write(html);popup.document.close();
+    try{
+      const qr=await QRCode.toDataURL("BOUTIKA:SALE:"+sale.reference,{errorCorrectionLevel:"M",margin:1,width:180});
+      const rows=sale.items.map(item=>"<tr><td>"+escapeHtml(item.name)+"</td><td>"+item.quantity+" "+escapeHtml(item.unit)+"</td><td>"+money(item.unitPrice)+"</td><td>"+money(item.lineTotal)+"</td></tr>").join("");
+      const heading=documentType==="invoice"?"Facture":"Ticket de vente";
+      const html="<!doctype html><html lang='fr'><meta charset='utf-8'><title>"+heading+" "+escapeHtml(sale.reference)+"</title><style>body{font:14px Arial;padding:24px;color:#123;max-width:900px;margin:auto}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}.doc-title{font-size:18px;font-weight:bold;margin-top:25px}.doc-meta{color:#456}.doc-qr{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:11px}.doc-qr img{width:110px;height:110px}</style><h1>BOUTIKä</h1><p class='doc-title'>"+heading+" · "+escapeHtml(sale.reference)+"</p><p class='doc-meta'>"+new Date(sale.createdAt).toLocaleString("fr-FR")+" · Client : "+escapeHtml(sale.customer?.name||"Client de passage")+"</p><table><thead><tr><th>Article</th><th>Qté</th><th>Prix</th><th>Total</th></tr></thead><tbody>"+rows+"</tbody></table><h2>Total : "+money(sale.total)+"</h2><p>Encaissé : "+money(sale.paid??0)+" · Reste dû : "+money(sale.due??0)+"</p><div class='doc-qr'><img src='"+qr+"' alt='QR code de vérification'><span>Scanner pour vérifier cette vente<br>"+escapeHtml(sale.reference)+"</span></div><script>window.onload=()=>window.print()</script></html>";
+      popup.document.write(html);popup.document.close();
+    }catch{popup.close();setError("Impossible de générer le QR code du document.");}
   }
   function escapeHtml(value:string){return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]||char));}
 
