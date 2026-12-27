@@ -27,7 +27,7 @@ const modules = [
   { icon: "users", label: "Clients", description: "Fichier clients", href: "/clients", available: true, tone: "orange" },
   { icon: "boxes", label: "Fournisseurs", description: "Fichier fournisseurs", href: "/fournisseurs", available: true, tone: "violet" },
   { icon: "clipboard", label: "Réquisition", description: "Demandes internes", href: "", available: false, tone: "orange" },
-  { icon: "file", label: "Facturation", description: "Factures clients", href: "", available: false, tone: "violet" },
+  { icon: "file", label: "Facturation", description: "Factures clients", href: "/factures", available: true, tone: "violet" },
   { icon: "book", label: "Journal de ventes", description: "Historique des ventes", href: "/ventes", available: true, tone: "orange" },
   { icon: "chart", label: "Rapports", description: "Analyses et statistiques", href: "", available: false, tone: "violet" },
 ] as const;
