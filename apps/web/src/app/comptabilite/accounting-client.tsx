@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 
 type Summary = {
@@ -25,7 +27,7 @@ export default function AccountingClient({currency}:{currency:string}) {
   useEffect(()=>{void load();},[load]);
   const m=data?.metrics;
   return <main className="accounting-page">
-    <header className="accounting-header"><div><p>GESTION FINANCIÈRE</p><h1>Comptabilité</h1><span>Vue financière basée sur les ventes, paiements, achats et mouvements de caisse réels.</span></div><button onClick={()=>void load()} disabled={loading}>↻ Actualiser</button></header>
+    <header className="accounting-header"><div><p>GESTION FINANCIÈRE</p><h1>Comptabilité</h1><span>Vue financière basée sur les ventes, paiements, achats et mouvements de caisse réels.</span></div><div className="accounting-header-actions"><Link href="/comptabilite/grand-livre">Ouvrir le grand livre →</Link><button onClick={()=>void load()} disabled={loading}>↻ Actualiser</button></div></header>
     <section className="accounting-filters"><label>Du<input type="date" value={from} max={to} onChange={e=>setFrom(e.target.value)}/></label><label>Au<input type="date" value={to} min={from} onChange={e=>setTo(e.target.value)}/></label><button onClick={()=>void load()} disabled={loading}>Appliquer</button></section>
     {error&&<p className="accounting-error" role="alert">{error}</p>}
     {loading&&!data?<p>Chargement des écritures…</p>:m&&<>
