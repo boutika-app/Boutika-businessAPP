@@ -22,7 +22,7 @@ export async function GET(){
   const purchases=await prisma.purchase.findMany({
    where:{organizationId:session.company.id,isDemo:false},
    include:{supplier:{select:{id:true,name:true,phone:true}},items:{select:{quantity:true,unitCost:true}},payments:{orderBy:{createdAt:"desc"}}},
-   orderBy:{createdAt:"desc"},take:300,
+   orderBy:{createdAt:"desc"},
   });
   const rows=purchases.map(p=>{
    const total=p.items.reduce((s,i)=>s+Number(i.quantity)*Number(i.unitCost),0);
