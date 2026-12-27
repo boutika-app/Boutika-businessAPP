@@ -19,15 +19,15 @@ export async function GET() {
   if (!session.permissions.includes("stock.read")) return NextResponse.json({ error: "Permission insuffisante." }, { status: 403 });
   try {
     const movements = await prisma.stockMovement.findMany({
-      where: { organizationId: session.company.id, isDemo: false },
+      where: { organizationId: session.company.id },
       orderBy: { createdAt: "desc" },
       take: 100,
       include: { product: { select: { id: true, sku: true, name: true, unit: true } } },
     });
     const products = await prisma.product.findMany({
-      where: { organizationId: session.company.id, status: "ACTIVE", isDemo: false },
+      where: { organizationId: session.company.id, status: "ACTIVE" },
       orderBy: { name: "asc" },
-      select: { id: true, sku: true, name: true, unit: true, stockQuantity: true, minimumStock: true },
+      select: { id: true, sku: true, name: true, unit: true, stockQuantity: true, minimumStock: true, isDemo: true },
     });
     const response = NextResponse.json({
       products: products.map(p => ({ ...p, stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock) })),
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   const delta = input.type === "SALE" ? -input.quantity : input.quantity;
   try {
     await prisma.$transaction(async tx => {
-      const product = await tx.product.findFirst({ where: { id: input.productId, organizationId: session.company.id, status: "ACTIVE", isDemo: false } });
+      const product = await tx.product.findFirst({ where: { id: input.productId, organizationId: session.company.id, status: "ACTIVE" } });
       if (!product) throw new Error("PRODUCT_NOT_FOUND");
       if (delta < 0) {
         const updated = await tx.product.updateMany({
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
         await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: delta } } });
       }
       await tx.stockMovement.create({
-        data: { organizationId: session.company.id, productId: product.id, type: input.type, quantity: delta, unitCost: input.unitCost, note: input.note || null },
+        data: { organizationId: session.company.id, productId: product.id, type: input.type, isDemo: product.isDemo, quantity: delta, unitCost: input.unitCost, note: input.note || null },
       });
       await tx.auditLog.create({
         data: { organizationId: session.company.id, actorUserId: session.user.id, action: "STOCK_MOVEMENT_CREATED", resource: "Product", resourceId: product.id, metadata: { type: input.type, quantity: delta } },
