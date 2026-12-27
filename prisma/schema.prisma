@@ -426,13 +426,12 @@ model Invoice {
   reference      String
   isDemo         Boolean       @default(false)
   createdAt      DateTime      @default(now())
-  saleId         String?
+  saleId         String?       @unique
   sale           Sale?         @relation(fields: [saleId], references: [id], onDelete: SetNull)
   customerId     String?
   customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
   items          InvoiceItem[]
   @@unique([organizationId, reference])
-  @@unique([organizationId, saleId])
 }
 
 model InvoiceItem {
