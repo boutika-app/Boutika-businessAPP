@@ -44,10 +44,12 @@ export async function POST(request:NextRequest){
  try{input=schema.parse(await request.json());}catch{return NextResponse.json({error:"Règlement fournisseur invalide."},{status:400});}
  try{
   const result=await prisma.$transaction(async tx=>{
-   const replay=await tx.purchasePayment.findFirst({where:{organizationId:session.company.id,idempotencyKey:input.idempotencyKey}});
+   const replay=await tx.purchasePayment.findFirst({where:{organizationId:session.company.id,idempotencyKey:input.idempotencyKey},include:{purchase:{include:{items:true,payments:true}}}});
    if(replay){
     if(replay.purchaseId!==input.purchaseId||Number(replay.amount)!==input.amount||replay.method!==input.method)throw new Error("IDEMPOTENCY_REUSED");
-    return {id:replay.id,replayed:true};
+    const replayTotal=replay.purchase.items.reduce((s,i)=>s+Number(i.quantity)*Number(i.unitCost),0);
+    const replayPaid=replay.purchase.payments.reduce((s,p)=>s+Number(p.amount),0);
+    return {id:replay.id,replayed:true,remainingBalance:Math.max(0,replayTotal-replayPaid)};
    }
    const purchase=await tx.purchase.findFirst({where:{id:input.purchaseId,organizationId:session.company.id,isDemo:false},include:{items:true,payments:true}});
    if(!purchase)throw new Error("PURCHASE_NOT_FOUND");
