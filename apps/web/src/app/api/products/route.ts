@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const createSchema = z.object({
   sku: z.string().trim().max(60).optional().default(""),
-  imageUrl: z.string().trim().max(2000).optional().default(""),
+  imageUrl: z.string().trim().max(2_800_000).optional().default(""),
   name: z.string().trim().min(2).max(160),
   description: z.string().trim().max(2000).optional().default(""),
   categoryId: z.string().min(1).optional().nullable(),
