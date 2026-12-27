@@ -23,11 +23,11 @@ export async function GET(){
  try{
   const purchases=await prisma.purchase.findMany({
    where:{organizationId:session.company.id,isDemo:false},
-   include:{supplier:{select:{id:true,name:true,phone:true}},payments:{orderBy:{createdAt:"desc"}}},
+   include:{supplier:{select:{id:true,name:true,phone:true}},items:{select:{quantity:true,unitCost:true}},payments:{orderBy:{createdAt:"desc"}}},
    orderBy:{createdAt:"desc"},take:300,
   });
   const rows=purchases.map(p=>{
-   const total=p.itemsTotal;
+   const total=p.items.reduce((s,i)=>s+Number(i.quantity)*Number(i.unitCost),0);
    const paid=p.payments.reduce((s,x)=>s+Number(x.amount),0);
    return {id:p.id,reference:p.reference,createdAt:p.createdAt.toISOString(),supplier:p.supplier?.name||p.supplierName||"Fournisseur non précisé",supplierId:p.supplierId,total,paid,balance:Math.max(0,total-paid),payments:p.payments.map(x=>({id:x.id,amount:Number(x.amount),method:x.method,reference:x.reference,note:x.note,createdAt:x.createdAt.toISOString()}))};
   }).filter(p=>p.balance>0.009||p.paid>0.009);
