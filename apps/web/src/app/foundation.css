@@ -545,3 +545,11 @@ html,body{background:#061d27!important}
 .sales-detail-panel>h3{color:#6de0c0;text-align:right}
 @media(max-width:850px){.sales-pos-layout{grid-template-columns:minmax(0,1fr)}.sales-cart-panel{position:static}.sales-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.sales-products-panel,.sales-cart-panel,.sales-history-panel{padding:12px}.sales-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sales-product-image{height:100px}.sales-history-filters{grid-template-columns:1fr 1fr}.sales-history-filters>input{grid-column:1/-1}.sales-history-filters>button{grid-column:1/-1}.sales-cart-line{grid-template-columns:minmax(0,1fr) 54px auto 22px}.sales-cart-total strong{font-size:17px}}
+
+
+/* Client + encaissement dans le point de vente */
+.sales-checkout-fields{display:grid;gap:10px;padding:14px 0;border-bottom:1px solid rgba(13,108,103,.14)}
+.sales-checkout-fields label{display:grid;gap:6px;color:var(--text-secondary,#637b78);font-size:12px;font-weight:700}
+.sales-checkout-fields input,.sales-checkout-fields select{width:100%;min-height:42px;border:1px solid rgba(13,108,103,.2);border-radius:11px;background:var(--surface,#fff);color:var(--text-primary,#173c3a);padding:9px 11px;font:inherit}
+.sales-checkout-fields input:focus,.sales-checkout-fields select:focus{outline:2px solid rgba(10,139,129,.24);border-color:#07877e}
+@media(min-width:760px){.sales-checkout-fields{grid-template-columns:1fr 1fr}.sales-checkout-fields label:first-child{grid-column:1/-1}}
