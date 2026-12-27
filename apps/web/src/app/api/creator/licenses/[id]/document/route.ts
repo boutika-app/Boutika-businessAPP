@@ -7,11 +7,10 @@ import { decryptLicenseKey } from "../../../../../../server/licensing/license-ke
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ink = rgb(0.16, 0.10, 0.25);
+const ink = rgb(0.04, 0.16, 0.18);
 const brandTeal = rgb(0.02, 0.39, 0.36);
-const muted = rgb(0.43, 0.39, 0.48);
-const pale = rgb(0.96, 0.93, 0.98);
-const orange = rgb(0.94, 0.48, 0.08);
+const muted = rgb(0.33, 0.48, 0.45);
+const pale = rgb(0.91, 0.96, 0.94);
 const pageWidth = 595.28;
 const pageHeight = 841.89;
 const margin = 48;
