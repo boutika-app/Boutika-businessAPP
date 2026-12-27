@@ -120,6 +120,7 @@ model Organization {
   purchasePayments PurchasePayment[]
   ledgerAccounts LedgerAccount[]
   journalEntries JournalEntry[]
+  requisitions Requisition[]
 }
 
 model User {
@@ -139,6 +140,8 @@ model User {
   auditLogs      AuditLog[]
   openedCashSessions CashSession[]
   cashTransactions CashTransaction[]
+  requestedRequisitions Requisition[] @relation("RequisitionRequester")
+  approvedRequisitions Requisition[] @relation("RequisitionApprover")
   @@unique([organizationId, email])
   @@index([organizationId, status])
 }
@@ -359,6 +362,7 @@ model Product {
   @@index([organizationId, status])
   @@index([organizationId, isDemo])
   @@index([categoryId])
+  requisitionItems RequisitionItem[]
 }
 
 model StockMovement {
@@ -563,6 +567,43 @@ model CreatorCase {
 }
 
 
+model Requisition {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  status         RequisitionStatus @default(DRAFT)
+  reason         String?
+  notes          String?
+  requestedById  String
+  requestedBy    User @relation("RequisitionRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedById   String?
+  approvedBy     User? @relation("RequisitionApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt     DateTime?
+  receivedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          RequisitionItem[]
+  @@unique([organizationId, reference])
+  @@index([organizationId, status, createdAt])
+  @@index([requestedById, createdAt])
+}
+
+model RequisitionItem {
+  id               String @id @default(cuid())
+  requisitionId    String
+  requisition      Requisition @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  productId        String
+  product          Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  requestedQuantity Decimal @db.Decimal(18, 3)
+  approvedQuantity  Decimal @default(0) @db.Decimal(18, 3)
+  receivedQuantity  Decimal @default(0) @db.Decimal(18, 3)
+  unitCostEstimate  Decimal @default(0) @db.Decimal(18, 2)
+  note             String?
+  @@unique([requisitionId, productId])
+  @@index([productId])
+}
+
 model CashSession {
   id             String       @id @default(cuid())
   organizationId String
@@ -617,6 +658,15 @@ model PurchasePayment {
   @@index([purchaseId, createdAt])
 }
 
+
+enum RequisitionStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  RECEIVED
+  CANCELLED
+}
 
 enum JournalEntryStatus {
   DRAFT
