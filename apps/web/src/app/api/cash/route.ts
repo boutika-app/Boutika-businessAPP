@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { postJournalEntry } from "../../../server/accounting/ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,18 +50,52 @@ export async function POST(request:NextRequest) {
       if(input.action==="open"){
         if(active)throw new Error("SESSION_ALREADY_OPEN");
         const created=await tx.cashSession.create({data:{organizationId:session.company.id,openedById:session.user.id,openingFloat:input.openingFloat,note:input.note||null}});
+        if(input.openingFloat>0) await postJournalEntry(tx,{
+          organizationId:session.company.id,sourceType:"CASH_OPENING",sourceId:created.id,
+          reference:"JRN-OPEN-"+created.id.slice(-12),description:"Fond initial de caisse",
+          entryDate:created.openedAt,
+          lines:[
+            {accountCode:"571",debit:input.openingFloat,credit:0,label:"Ouverture de caisse"},
+            {accountCode:"471",debit:0,credit:input.openingFloat,label:"Contrepartie du fond initial"},
+          ],
+        });
         await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"CASH_SESSION_OPENED",resource:"CashSession",resourceId:created.id,metadata:{openingFloat:input.openingFloat}}});
         return {action:"opened",id:created.id};
       }
       if(!active)throw new Error("SESSION_NOT_OPEN");
       if(input.action==="close"){
         const expected=balance(Number(active.openingFloat),active.transactions);
+        const difference=input.closingCount-expected;
+        if(Math.abs(difference)>=0.005) await postJournalEntry(tx,{
+          organizationId:session.company.id,sourceType:"CASH_CLOSING",sourceId:active.id,
+          reference:"JRN-CLOSE-"+active.id.slice(-12),description:"Régularisation à la clôture de caisse",
+          entryDate:new Date(),
+          lines:difference>0?[
+            {accountCode:"571",debit:difference,credit:0,label:"Excédent constaté à la clôture"},
+            {accountCode:"758",debit:0,credit:difference,label:"Écart positif de caisse"},
+          ]:[
+            {accountCode:"658",debit:Math.abs(difference),credit:0,label:"Manquant constaté à la clôture"},
+            {accountCode:"571",debit:0,credit:Math.abs(difference),label:"Écart négatif de caisse"},
+          ],
+        });
         const updated=await tx.cashSession.updateMany({where:{id:active.id,organizationId:session.company.id,closedAt:null},data:{closedById:session.user.id,closedAt:new Date(),closingCount:input.closingCount,note:input.note||active.note}});
         if(updated.count!==1)throw new Error("SESSION_CHANGED");
         await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"CASH_SESSION_CLOSED",resource:"CashSession",resourceId:active.id,metadata:{expected,closingCount:input.closingCount,difference:input.closingCount-expected}}});
         return {action:"closed",expected,difference:input.closingCount-expected};
       }
       const entry=await tx.cashTransaction.create({data:{organizationId:session.company.id,sessionId:active.id,actorUserId:session.user.id,type:input.type,amount:input.amount,method:input.method,reference:input.reference||null,description:input.description}});
+      await postJournalEntry(tx,{
+        organizationId:session.company.id,sourceType:"CASH_MOVEMENT",sourceId:entry.id,
+        reference:"JRN-CASH-"+entry.id.slice(-12),description:input.description,
+        entryDate:entry.createdAt,
+        lines:input.type==="CASH_IN"?[
+          {accountCode:"571",debit:input.amount,credit:0,label:"Entrée diverse de caisse"},
+          {accountCode:"471",debit:0,credit:input.amount,label:input.description},
+        ]:[
+          {accountCode:"625",debit:input.amount,credit:0,label:input.description},
+          {accountCode:"571",debit:0,credit:input.amount,label:"Sortie de caisse"},
+        ],
+      });
       await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"CASH_TRANSACTION_CREATED",resource:"CashTransaction",resourceId:entry.id,metadata:{type:input.type,amount:input.amount,method:input.method}}});
       return {action:"recorded",id:entry.id};
     },{isolationLevel:"Serializable",maxWait:10_000,timeout:15_000});
