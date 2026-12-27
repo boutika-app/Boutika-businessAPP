@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("open"), openingFloat: z.number().finite().min(0).max(1_000_000_000), note: z.string().trim().max(500).optional().default("") }).strict(),
   z.object({ action: z.literal("close"), closingCount: z.number().finite().min(0).max(1_000_000_000), note: z.string().trim().max(500).optional().default("") }).strict(),
-  z.object({ action: z.literal("entry"), type: z.enum(["EXPENSE","CASH_IN","CASH_OUT"]), amount: z.number().finite().positive().max(1_000_000_000), method: z.literal("CASH").default("CASH"), reference: z.string().trim().max(120).optional().default(""), description: z.string().trim().min(2).max(500) }).strict(),
+  z.object({ action: z.literal("entry"), type: z.enum(["EXPENSE","CASH_IN","CASH_OUT"]), amount: z.number().finite().positive().max(1_000_000_000), method: z.literal("CASH").default("CASH"), reference: z.string().trim().max(120).optional().default(""), description: z.string().trim().min(2).max(500), ledgerAccountCode: z.enum(["601","613","625","626","635","661"]).optional().default("625") }).strict(),
 ]);
 
 function balance(opening: number, transactions: {type:string;amount:unknown}[]) {
@@ -31,7 +31,7 @@ export async function GET() {
       prisma.cashSession.findMany({where:{organizationId:session.company.id,closedAt:{not:null}},orderBy:{closedAt:"desc"},take:20,include:{openedBy:{select:{fullName:true}},transactions:{select:{type:true,amount:true,method:true}}}}),
     ]);
     return NextResponse.json({
-      active: active ? {id:active.id,openedAt:active.openedAt.toISOString(),openedBy:active.openedBy.fullName,openingFloat:Number(active.openingFloat),balance:balance(Number(active.openingFloat),active.transactions),transactions:active.transactions.map(t=>({id:t.id,type:t.type,amount:Number(t.amount),method:t.method,description:t.description,reference:t.reference,createdAt:t.createdAt.toISOString()}))} : null,
+      active: active ? {id:active.id,openedAt:active.openedAt.toISOString(),openedBy:active.openedBy.fullName,openingFloat:Number(active.openingFloat),balance:balance(Number(active.openingFloat),active.transactions),transactions:active.transactions.map(t=>({id:t.id,type:t.type,amount:Number(t.amount),method:t.method,description:t.description,reference:t.reference,ledgerAccountCode:t.ledgerAccountCode,createdAt:t.createdAt.toISOString()}))} : null,
       history:recent.map(item=>({id:item.id,openedAt:item.openedAt.toISOString(),closedAt:item.closedAt?.toISOString(),openedBy:item.openedBy.fullName,openingFloat:Number(item.openingFloat),closingCount:item.closingCount===null?null:Number(item.closingCount),expected:balance(Number(item.openingFloat),item.transactions)}))
     },{headers:{"Cache-Control":"no-store"}});
   } catch { return NextResponse.json({error:"Données de caisse indisponibles."},{status:503}); }
@@ -83,7 +83,7 @@ export async function POST(request:NextRequest) {
         await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"CASH_SESSION_CLOSED",resource:"CashSession",resourceId:active.id,metadata:{expected,closingCount:input.closingCount,difference:input.closingCount-expected}}});
         return {action:"closed",expected,difference:input.closingCount-expected};
       }
-      const entry=await tx.cashTransaction.create({data:{organizationId:session.company.id,sessionId:active.id,actorUserId:session.user.id,type:input.type,amount:input.amount,method:input.method,reference:input.reference||null,description:input.description}});
+      const entry=await tx.cashTransaction.create({data:{organizationId:session.company.id,sessionId:active.id,actorUserId:session.user.id,type:input.type,amount:input.amount,method:input.method,reference:input.reference||null,description:input.description,ledgerAccountCode:input.type==="CASH_IN"?null:input.ledgerAccountCode}});
       await postJournalEntry(tx,{
         organizationId:session.company.id,sourceType:"CASH_MOVEMENT",sourceId:entry.id,
         reference:"JRN-CASH-"+entry.id.slice(-12),description:input.description,
@@ -92,7 +92,7 @@ export async function POST(request:NextRequest) {
           {accountCode:"571",debit:input.amount,credit:0,label:"Entrée diverse de caisse"},
           {accountCode:"471",debit:0,credit:input.amount,label:input.description},
         ]:[
-          {accountCode:"625",debit:input.amount,credit:0,label:input.description},
+          {accountCode:input.ledgerAccountCode,debit:input.amount,credit:0,label:input.description},
           {accountCode:"571",debit:0,credit:input.amount,label:"Sortie de caisse"},
         ],
       });
