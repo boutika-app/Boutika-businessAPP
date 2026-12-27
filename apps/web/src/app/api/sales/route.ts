@@ -23,10 +23,12 @@ export async function GET(request: NextRequest) {
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
+  const createdAt: { gte?: Date; lte?: Date } = {};
+  if (from && !Number.isNaN(Date.parse(from))) createdAt.gte = new Date(from);
+  if (to && !Number.isNaN(Date.parse(to))) createdAt.lte = new Date(to);
   const where = {
     organizationId: session.company.id,
-    ...(from && !Number.isNaN(Date.parse(from)) ? { createdAt: { gte: new Date(from) } } : {}),
-    ...(to && !Number.isNaN(Date.parse(to)) ? { createdAt: { lte: new Date(to) } } : {}),
+    ...(Object.keys(createdAt).length ? { createdAt } : {}),
     ...(query ? { OR: [{ reference: { contains: query, mode: "insensitive" as const } }, { items: { some: { product: { name: { contains: query, mode: "insensitive" as const } } } } }] } : {}),
   };
   try {
