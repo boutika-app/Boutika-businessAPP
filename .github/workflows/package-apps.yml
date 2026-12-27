@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate Preview URL
-        run: node -e "const u=new URL(process.env.BOUTIKA_SERVER_URL); if(u.protocol!==\x27https:\x27 || u.hostname===\x27dtech-boutika.vercel.app\x27) process.exit(1)"
+        run: node -e "const u=new URL(process.env.BOUTIKA_SERVER_URL); if(u.protocol!=='https:' || u.hostname==='dtech-boutika.vercel.app') process.exit(1)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate Preview URL
-        run: node -e "const u=new URL(process.env.BOUTIKA_SERVER_URL); if(u.protocol!==\x27https:\x27 || u.hostname===\x27dtech-boutika.vercel.app\x27) process.exit(1)"
+        run: node -e "const u=new URL(process.env.BOUTIKA_SERVER_URL); if(u.protocol!=='https:' || u.hostname==='dtech-boutika.vercel.app') process.exit(1)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
