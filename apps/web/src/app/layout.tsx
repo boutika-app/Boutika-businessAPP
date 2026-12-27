@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./foundation.css";
 import { ServiceWorkerRegister } from "../components/service-worker-register";
+import { OfflineSyncRegister } from "../components/offline-sync-register";
 
 export const metadata: Metadata = {
   title: "BOUTIKä — Gestion commerciale",
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <ServiceWorkerRegister />
+        <OfflineSyncRegister />
         {children}
       </body>
     </html>
