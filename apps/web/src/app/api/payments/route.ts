@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { paymentAccountCode, postJournalEntry } from "../../../server/accounting/ledger";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const schema = z.object({ saleId: z.string().min(1), idempotencyKey: z.string().uuid(), amount: z.number().finite().positive().max(1_000_000_000), method: z.enum(["CASH","MOBILE_MONEY","CARD","BANK_TRANSFER","OTHER"]), reference: z.string().trim().max(120).optional().default(""), note: z.string().trim().max(500).optional().default("") }).strict();
@@ -31,6 +32,15 @@ export async function POST(request:NextRequest){
    if(input.method==="CASH"&&!cashSession)throw new Error("CASH_SESSION_NOT_OPEN");
    const payment=await tx.payment.create({data:{organizationId:session.company.id,saleId:sale.id,customerId:sale.customerId,amount:input.amount,idempotencyKey:input.idempotencyKey,method:input.method,reference:input.reference||null,note:input.note||null,receivedBy:session.user.id}});
    if(cashSession)await tx.cashTransaction.create({data:{organizationId:session.company.id,sessionId:cashSession.id,actorUserId:session.user.id,type:"PAYMENT_RECEIPT",amount:input.amount,method:"CASH",reference:input.reference||sale.id,description:input.note||"Paiement reçu",paymentId:payment.id}});
+   if(!sale.isDemo) await postJournalEntry(tx,{
+    organizationId:session.company.id,sourceType:"PAYMENT",sourceId:payment.id,
+    reference:"JRN-PAY-"+payment.id.slice(-12),description:"Règlement de la vente "+sale.id,
+    entryDate:payment.createdAt,
+    lines:[
+     {accountCode:paymentAccountCode(input.method),debit:input.amount,credit:0,label:"Moyen de paiement reçu"},
+     {accountCode:"411",debit:0,credit:input.amount,label:"Règlement client"},
+    ],
+   });
    await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"SALE_PAYMENT_RECEIVED",resource:"Payment",resourceId:payment.id,metadata:{saleId:sale.id,amount:input.amount,method:input.method}}});
    return {payment,replayed:false};
   },{isolationLevel:"Serializable",maxWait:10_000,timeout:15_000});
