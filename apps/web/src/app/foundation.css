@@ -588,3 +588,13 @@ html,body{background:#061d27!important}
 .purchase-cart-line>b{font-size:11px;white-space:nowrap;color:var(--text-primary,#173c3a)}
 .purchase-cart-line>button{border:0;background:transparent;color:#b64a3e;font-size:22px}
 @media(max-width:390px){.purchase-cart-line{grid-template-columns:minmax(0,1fr) 68px 88px auto}}
+
+
+.sales-balance-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;padding:12px;border-radius:12px;background:rgba(7,117,109,.07)}
+.sales-balance-summary span{display:grid;gap:4px;font-size:11px;color:var(--text-secondary,#637b78)}
+.sales-balance-summary strong{font-size:13px;color:var(--text-primary,#173c3a);overflow-wrap:anywhere}
+.sales-balance-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0;padding:14px;border:1px solid rgba(13,108,103,.16);border-radius:13px}
+.sales-balance-form>strong{grid-column:1/-1;color:var(--text-primary,#173c3a)}
+.sales-balance-form input,.sales-balance-form select{min-width:0;width:100%;min-height:42px;border:1px solid rgba(13,108,103,.2);border-radius:10px;padding:9px;background:var(--surface,#fff);color:var(--text-primary,#173c3a)}
+.sales-balance-form button{grid-column:1/-1}
+@media(max-width:420px){.sales-balance-summary{grid-template-columns:1fr}.sales-balance-form{grid-template-columns:1fr}}
