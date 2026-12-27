@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       if (previous) {
         const oldItems = previous.items.map(i => ({ productId: i.productId, quantity: Number(i.quantity), unitCost: Number(i.unitCost) })).sort((a,b) => a.productId.localeCompare(b.productId));
         const newItems = input.items.map(i => ({ productId: i.productId, quantity: i.quantity, unitCost: i.unitCost })).sort((a,b) => a.productId.localeCompare(b.productId));
-        if (previous.supplierId !== (input.supplierId || null) || JSON.stringify(oldItems) !== JSON.stringify(newItems)) throw new Error("IDEMPOTENCY_KEY_REUSED");
+        if (previous.supplierId !== (input.supplierId || null) || (previous.supplierName || "") !== (input.supplierName || "") && !input.supplierId || JSON.stringify(oldItems) !== JSON.stringify(newItems)) throw new Error("IDEMPOTENCY_KEY_REUSED");
         return { purchase: previous, replayed: true };
       }
       let supplierName = input.supplierName;
@@ -59,24 +59,27 @@ export async function POST(request: NextRequest) {
         supplierName = supplier.name;
       }
       const ids = [...quantities.keys()];
-      const products = await tx.product.findMany({ where: { organizationId: session.company.id, id: { in: ids }, status: "ACTIVE", isDemo: false } });
+      const products = await tx.product.findMany({ where: { organizationId: session.company.id, id: { in: ids }, status: "ACTIVE" } });
       if (products.length !== ids.length) throw new Error("PRODUCT_NOT_FOUND");
+      const demoMode = products.every(product => product.isDemo);
+      if (!demoMode && products.some(product => product.isDemo)) throw new Error("MIXED_DEMO_PURCHASE");
       const items = input.items.map(item => ({ ...item }));
       const reference = "ACH-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + randomUUID().slice(0,8).toUpperCase();
       const purchase = await tx.purchase.create({
-        data: { organizationId: session.company.id, reference, idempotencyKey: input.idempotencyKey, supplierId: input.supplierId || null, supplierName: supplierName || null, items: { create: items.map(i => ({ productId: i.productId, quantity: i.quantity, unitCost: i.unitCost })) } },
+        data: { organizationId: session.company.id, reference, isDemo: demoMode, idempotencyKey: input.idempotencyKey, supplierId: input.supplierId || null, supplierName: supplierName || null, items: { create: items.map(i => ({ productId: i.productId, quantity: i.quantity, unitCost: i.unitCost })) } },
         select: { id: true, reference: true, createdAt: true },
       });
       for (const item of items) {
         const product = products.find(p => p.id === item.productId)!;
         await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: item.quantity }, purchasePrice: item.unitCost } });
-        await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", quantity: item.quantity, unitCost: item.unitCost, note: "Achat " + reference } });
+        await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", isDemo: demoMode, quantity: item.quantity, unitCost: item.unitCost, note: "Achat " + reference } });
       }
       await tx.auditLog.create({ data: { organizationId: session.company.id, actorUserId: session.user.id, action: "PURCHASE_CREATED", resource: "Purchase", resourceId: purchase.id, metadata: { reference, supplierId: input.supplierId || null, lineCount: items.length } } });
       return { purchase, replayed: false };
     }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 15_000 });
     return NextResponse.json({ created: true, replayed: result.replayed, purchase: { id: result.purchase.id, reference: result.purchase.reference, createdAt: result.purchase.createdAt.toISOString() } }, { status: result.replayed ? 200 : 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (error instanceof Error && error.message === "MIXED_DEMO_PURCHASE") return NextResponse.json({ error: "Ne mélangez pas les produits de démonstration et les produits réels dans un même achat." }, { status: 400 });
     if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") return NextResponse.json({ error: "Cette clé d’achat a déjà été utilisée pour une autre réception." }, { status: 409 });
     if (error instanceof Error && error.message === "SUPPLIER_NOT_FOUND") return NextResponse.json({ error: "Fournisseur introuvable ou inactif." }, { status: 404 });
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
