@@ -9,11 +9,12 @@ export const dynamic = "force-dynamic";
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("open"), openingFloat: z.number().finite().min(0).max(1_000_000_000), note: z.string().trim().max(500).optional().default("") }).strict(),
   z.object({ action: z.literal("close"), closingCount: z.number().finite().min(0).max(1_000_000_000), note: z.string().trim().max(500).optional().default("") }).strict(),
-  z.object({ action: z.literal("entry"), type: z.enum(["EXPENSE","CASH_IN","CASH_OUT"]), amount: z.number().finite().positive().max(1_000_000_000), method: z.enum(["CASH","MOBILE_MONEY","CARD","BANK_TRANSFER","OTHER"]).default("CASH"), reference: z.string().trim().max(120).optional().default(""), description: z.string().trim().min(2).max(500) }).strict(),
+  z.object({ action: z.literal("entry"), type: z.enum(["EXPENSE","CASH_IN","CASH_OUT"]), amount: z.number().finite().positive().max(1_000_000_000), method: z.literal("CASH").default("CASH"), reference: z.string().trim().max(120).optional().default(""), description: z.string().trim().min(2).max(500) }).strict(),
 ]);
 
 function balance(opening: number, transactions: {type:string;amount:unknown}[]) {
   return transactions.reduce((sum, item) => {
+    if ("method" in item && item.method !== "CASH") return sum;
     const amount = Number(item.amount);
     return sum + (["EXPENSE","CASH_OUT"].includes(item.type) ? -amount : amount);
   }, opening);
@@ -26,7 +27,7 @@ export async function GET() {
   try {
     const [active, recent] = await Promise.all([
       prisma.cashSession.findFirst({where:{organizationId:session.company.id,closedAt:null},orderBy:{openedAt:"desc"},include:{openedBy:{select:{fullName:true}},transactions:{orderBy:{createdAt:"desc"}}}}),
-      prisma.cashSession.findMany({where:{organizationId:session.company.id,closedAt:{not:null}},orderBy:{closedAt:"desc"},take:20,include:{openedBy:{select:{fullName:true}},transactions:{select:{type:true,amount:true}}}}),
+      prisma.cashSession.findMany({where:{organizationId:session.company.id,closedAt:{not:null}},orderBy:{closedAt:"desc"},take:20,include:{openedBy:{select:{fullName:true}},transactions:{select:{type:true,amount:true,method:true}}}}),
     ]);
     return NextResponse.json({
       active: active ? {id:active.id,openedAt:active.openedAt.toISOString(),openedBy:active.openedBy.fullName,openingFloat:Number(active.openingFloat),balance:balance(Number(active.openingFloat),active.transactions),transactions:active.transactions.map(t=>({id:t.id,type:t.type,amount:Number(t.amount),method:t.method,description:t.description,reference:t.reference,createdAt:t.createdAt.toISOString()}))} : null,
