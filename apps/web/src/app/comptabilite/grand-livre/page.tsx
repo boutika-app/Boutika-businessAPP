@@ -8,5 +8,5 @@ export default async function GeneralLedgerPage() {
   const session = await getAuthenticatedSession();
   if (!session) redirect("/connexion");
   if (!session.permissions.includes("reports.read")) redirect("/accueil");
-  return <GeneralLedgerClient currency={session.company.currency} />;
+  return <GeneralLedgerClient currency={session.company.currency} canWrite={session.permissions.includes("accounting.write")} />;
 }
