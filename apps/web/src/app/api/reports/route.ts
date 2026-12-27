@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       prisma.sale.findMany({
         where: { organizationId, isDemo: false, createdAt: range },
         orderBy: { createdAt: "desc" },
-        include: { customer: { select: { name: true } }, items: { include: { product: { select: { id: true, name: true, sku: true, purchasePrice: true } } } }, payments: { select: { amount: true } } },
+        include: { customer: { select: { name: true } }, items: { include: { product: { select: { id: true, name: true, sku: true } } } }, payments: { select: { amount: true } } },
       }),
       prisma.payment.findMany({ where: { organizationId, sale: { isDemo: false }, createdAt: range }, select: { amount: true, method: true, createdAt: true } }),
       prisma.purchase.findMany({
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
 
     const saleRows = sales.map(sale => {
       const total = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0);
-      const cost = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.product.purchasePrice), 0);
+      const cost = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitCost), 0);
       const paid = sale.payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
       return { id: sale.id, reference: sale.reference, customer: sale.customer?.name || "Client de passage", createdAt: sale.createdAt.toISOString(), total, cost, margin: total - cost, paid, due: Math.max(0, total - paid) };
     });
