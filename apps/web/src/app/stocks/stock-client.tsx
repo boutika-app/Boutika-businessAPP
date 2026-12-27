@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { enqueueOfflineOperation } from "../../server/offline/queue";
 type Product = { id: string; sku: string; name: string; unit: string; stockQuantity: number; minimumStock: number; isDemo: boolean };
 type Movement = { id: string; type: string; quantity: number; note: string | null; createdAt: string; product: { name: string; sku: string } };
 const labels: Record<string,string> = { PURCHASE:"Entrée / achat", SALE:"Sortie / vente", RETURN:"Retour", ADJUSTMENT:"Ajustement" };
@@ -37,7 +38,19 @@ export default function StockClient({ canWrite }: { canWrite: boolean }) {
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Mouvement refusé.");
       setNotice("Mouvement de stock enregistré.");setQuantity("1");setNote("");await load();
-    }catch(cause){setError(cause instanceof Error?cause.message:"Mouvement refusé.");}
+    }catch(cause){
+      if(!navigator.onLine && type==="ADJUSTMENT"){
+        const organizationId=localStorage.getItem("boutika_organization_id"),deviceKey=localStorage.getItem("boutika_device_key");
+        if(organizationId&&deviceKey){
+          try{
+            await enqueueOfflineOperation({operationId:crypto.randomUUID(),organizationId,deviceId:deviceKey,aggregateType:"STOCK",aggregateId:productId,operationType:"ADJUSTMENT",payload:{quantity:Number(quantity),note},createdAt:new Date().toISOString()});
+            setNotice("Ajustement conservé sur cet appareil. Il sera synchronisé au retour de la connexion.");
+            setQuantity("1");setNote("");return;
+          }catch{setError("Impossible de conserver cet ajustement hors ligne sur cet appareil.");return;}
+        }
+      }
+      setError(cause instanceof Error?cause.message:"Mouvement refusé.");
+    }
     finally{setBusy(false);}
   }
 
