@@ -45,8 +45,13 @@ export async function POST(request: NextRequest) {
   if ([...quantities.values()].some(q => !Number.isFinite(q) || q > 1_000_000)) return NextResponse.json({ error: "Quantité totale invalide." }, { status: 400 });
   try {
     const result = await prisma.$transaction(async tx => {
-      const previous = await tx.purchase.findFirst({ where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey }, select: { id: true, reference: true, createdAt: true } });
-      if (previous) return { purchase: previous, replayed: true };
+      const previous = await tx.purchase.findFirst({ where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey }, include: { items: true } });
+      if (previous) {
+        const oldItems = previous.items.map(i => ({ productId: i.productId, quantity: Number(i.quantity), unitCost: Number(i.unitCost) })).sort((a,b) => a.productId.localeCompare(b.productId));
+        const newItems = input.items.map(i => ({ productId: i.productId, quantity: i.quantity, unitCost: i.unitCost })).sort((a,b) => a.productId.localeCompare(b.productId));
+        if (previous.supplierId !== (input.supplierId || null) || JSON.stringify(oldItems) !== JSON.stringify(newItems)) throw new Error("IDEMPOTENCY_KEY_REUSED");
+        return { purchase: previous, replayed: true };
+      }
       let supplierName = input.supplierName;
       if (input.supplierId) {
         const supplier = await tx.supplier.findFirst({ where: { id: input.supplierId, organizationId: session.company.id, isActive: true } });
@@ -72,6 +77,7 @@ export async function POST(request: NextRequest) {
     }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 15_000 });
     return NextResponse.json({ created: true, replayed: result.replayed, purchase: { id: result.purchase.id, reference: result.purchase.reference, createdAt: result.purchase.createdAt.toISOString() } }, { status: result.replayed ? 200 : 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") return NextResponse.json({ error: "Cette clé d’achat a déjà été utilisée pour une autre réception." }, { status: 409 });
     if (error instanceof Error && error.message === "SUPPLIER_NOT_FOUND") return NextResponse.json({ error: "Fournisseur introuvable ou inactif." }, { status: 404 });
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
     return NextResponse.json({ error: "Enregistrement de l’achat impossible." }, { status: 503 });
