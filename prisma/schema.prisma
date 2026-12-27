@@ -36,6 +36,16 @@ enum SyncOperationStatus {
   CONFLICT
   REJECTED
 }
+enum CashTransactionType {
+  OPENING
+  SALE_RECEIPT
+  PAYMENT_RECEIPT
+  EXPENSE
+  CASH_IN
+  CASH_OUT
+  CLOSING_ADJUSTMENT
+}
+
 enum MigrationStatus {
   DRAFT
   VALIDATING
@@ -542,4 +552,41 @@ model CreatorCase {
   closedAt     DateTime? @db.Timestamptz(6)
   @@index([status, priority, createdAt])
   @@index([companyName, createdAt])
+}
+
+
+model CashSession {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  openedById     String
+  openedBy       User         @relation(fields: [openedById], references: [id], onDelete: Restrict)
+  openedAt       DateTime     @default(now())
+  openingFloat   Decimal      @db.Decimal(18, 2)
+  closedById     String?
+  closedAt       DateTime?
+  closingCount   Decimal?     @db.Decimal(18, 2)
+  note           String?
+  transactions   CashTransaction[]
+  @@index([organizationId, openedAt])
+  @@index([organizationId, closedAt])
+}
+
+model CashTransaction {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sessionId      String
+  session        CashSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  actorUserId    String?
+  actor          User?              @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  type           CashTransactionType
+  amount         Decimal            @db.Decimal(18, 2)
+  method         String             @default("CASH")
+  reference      String?
+  description    String?
+  paymentId      String?            @unique
+  createdAt      DateTime           @default(now())
+  @@index([organizationId, createdAt])
+  @@index([sessionId, createdAt])
 }
