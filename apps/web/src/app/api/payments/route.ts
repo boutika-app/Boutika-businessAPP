@@ -20,7 +20,7 @@ export async function POST(request:NextRequest){
  try{
   const result=await prisma.$transaction(async tx=>{
    const previous=await tx.payment.findFirst({where:{organizationId:session.company.id,idempotencyKey:input.idempotencyKey}});
-   if(previous)return {payment:previous,replayed:true};
+   if(previous){if(previous.saleId!==input.saleId||Number(previous.amount)!==input.amount||previous.method!==input.method)throw new Error("IDEMPOTENCY_KEY_REUSED");return {payment:previous,replayed:true};}
    const sale=await tx.sale.findFirst({where:{id:input.saleId,organizationId:session.company.id},include:{items:true,payments:true}});
    if(!sale)throw new Error("SALE_NOT_FOUND");
    const total=sale.items.reduce((sum,i)=>sum+Number(i.quantity)*Number(i.unitPrice),0);
@@ -32,5 +32,5 @@ export async function POST(request:NextRequest){
    return {payment,replayed:false};
   },{isolationLevel:"Serializable",maxWait:10_000,timeout:15_000});
   return NextResponse.json({created:true,replayed:result.replayed,payment:{id:result.payment.id,amount:Number(result.payment.amount),method:result.payment.method,createdAt:result.payment.createdAt.toISOString()}},{status:result.replayed?200:201,headers:{"Cache-Control":"no-store"}});
- }catch(error){if(error instanceof Error&&error.message==="SALE_NOT_FOUND")return NextResponse.json({error:"Vente introuvable."},{status:404});if(error instanceof Error&&error.message==="PAYMENT_EXCEEDS_DUE")return NextResponse.json({error:"Le paiement dépasse le solde restant."},{status:409});return NextResponse.json({error:"Enregistrement du paiement impossible."},{status:503});}
+ }catch(error){if(error instanceof Error&&error.message==="IDEMPOTENCY_KEY_REUSED")return NextResponse.json({error:"Cette clé de paiement a déjà été utilisée pour une autre opération."},{status:409});if(error instanceof Error&&error.message==="SALE_NOT_FOUND")return NextResponse.json({error:"Vente introuvable."},{status:404});if(error instanceof Error&&error.message==="PAYMENT_EXCEEDS_DUE")return NextResponse.json({error:"Le paiement dépasse le solde restant."},{status:409});return NextResponse.json({error:"Enregistrement du paiement impossible."},{status:503});}
 }
