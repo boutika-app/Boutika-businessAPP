@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 type Summary = {
   period: { from: string; to: string };
-  metrics: { turnover:number; estimatedCostOfSales:number; estimatedGrossMargin:number; collected:number; receivables:number; purchases:number; cashIn:number; cashOut:number; cashNetMovement:number; inventoryValue:number };
+  metrics: { turnover:number; estimatedCostOfSales:number; estimatedGrossMargin:number; collected:number; receivables:number; purchases:number; supplierPayments:number; supplierPayables:number; cashIn:number; cashOut:number; cashNetMovement:number; inventoryValue:number };
   paymentMethods: { method:string; amount:number }[];
   sales: { id:string; reference:string; createdAt:string; total:number; cost:number; margin:number; paid:number; due:number }[];
   cashTransactions: { id:string; type:string; amount:number; description:string|null; reference:string|null; createdAt:string }[];
@@ -31,10 +31,10 @@ export default function AccountingClient({currency}:{currency:string}) {
     {loading&&!data?<p>Chargement des écritures…</p>:m&&<>
       <section className="accounting-kpis">
         <article><small>Chiffre d’affaires</small><strong>{money(m.turnover,currency)}</strong><span>Ventes de la période, hors démonstration</span></article>
-        <article><small>Encaissements</small><strong>{money(m.collected,currency)}</strong><span>Paiements effectivement reçus</span></article>
+        <article><small>Encaissements</small><strong>{money(m.collected,currency)}</strong><span>Paiements clients effectivement reçus</span></article>
         <article><small>Créances clients</small><strong>{money(m.receivables,currency)}</strong><span>Solde actuel des ventes de la période</span></article>
         <article><small>Marge brute estimée</small><strong>{money(m.estimatedGrossMargin,currency)}</strong><span>Après coût d’achat mémorisé à la vente</span></article>
-        <article><small>Achats enregistrés</small><strong>{money(m.purchases,currency)}</strong><span>Valeur des réceptions de marchandises</span></article>
+        <article><small>Achats enregistrés</small><strong>{money(m.purchases,currency)}</strong><span>Valeur des réceptions de marchandises</span></article><article><small>Dettes fournisseurs</small><strong>{money(m.supplierPayables,currency)}</strong><span>Reste à payer sur les achats</span></article>
         <article><small>Valeur du stock</small><strong>{money(m.inventoryValue,currency)}</strong><span>Évaluation au prix d’achat courant</span></article>
       </section>
       <section className="accounting-panels">
