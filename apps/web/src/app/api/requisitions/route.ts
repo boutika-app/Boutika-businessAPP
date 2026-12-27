@@ -137,7 +137,7 @@ export async function PATCH(request: NextRequest) {
       if (input.action === "approve") {
         if (requisition.status !== "SUBMITTED") throw new Error("INVALID_TRANSITION");
         const approved = input.items ?? requisition.items.map(i => ({ productId: i.productId, quantity: Number(i.requestedQuantity) }));
-        if (approved.length !== requisition.items.length || approved.some(a => !requisition.items.some(i => i.productId === a.productId))) throw new Error("ITEM_SET_MISMATCH");
+        if (approved.length !== requisition.items.length || new Set(approved.map(a => a.productId)).size !== requisition.items.length || approved.some(a => !requisition.items.some(i => i.productId === a.productId))) throw new Error("ITEM_SET_MISMATCH");
         for (const item of approved) {
           await tx.requisitionItem.update({ where: { requisitionId_productId: { requisitionId: requisition.id, productId: item.productId } }, data: { approvedQuantity: item.quantity } });
         }
@@ -154,7 +154,7 @@ export async function PATCH(request: NextRequest) {
         resultStatus = "CANCELLED";
       } else {
         if (!["APPROVED", "PARTIALLY_RECEIVED"].includes(requisition.status)) throw new Error("INVALID_TRANSITION");
-        if (input.items.length !== requisition.items.length || input.items.some(a => !requisition.items.some(i => i.productId === a.productId))) throw new Error("ITEM_SET_MISMATCH");
+        if (input.items.length !== requisition.items.length || new Set(input.items.map(a => a.productId)).size !== requisition.items.length || input.items.some(a => !requisition.items.some(i => i.productId === a.productId))) throw new Error("ITEM_SET_MISMATCH");
         for (const received of input.items) {
           const item = requisition.items.find(i => i.productId === received.productId)!;
           const remaining = Number(item.approvedQuantity) - Number(item.receivedQuantity);
