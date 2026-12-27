@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type Product = { id: string; sku: string; name: string; category: string; unit: string; sellingPrice: number; stockQuantity: number; imageUrl: string | null; lowStock: boolean };
 type CartLine = { product: Product; quantity: number };
 type Customer = { id: string; name: string; phone: string | null; email: string | null };
-type Sale = { id: string; reference: string; createdAt: string; total: number; items: { productId: string; name: string; sku: string; unit: string; quantity: number; unitPrice: number; lineTotal: number }[] };
+type Sale = { id: string; reference: string; createdAt: string; total: number; paid?: number; due?: number; customer?: { id: string; name: string; phone: string | null } | null; items: { productId: string; name: string; sku: string; unit: string; quantity: number; unitPrice: number; lineTotal: number }[] };
 
 export default function SalesClient({ canWrite, currency }: { canWrite: boolean; currency: string }) {
   const [products,setProducts]=useState<Product[]>([]);
@@ -13,6 +13,8 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
   const [customerId,setCustomerId]=useState("");
   const [paymentAmount,setPaymentAmount]=useState("");
   const [paymentMethod,setPaymentMethod]=useState("CASH");
+  const [balanceAmount,setBalanceAmount]=useState("");
+  const [balanceMethod,setBalanceMethod]=useState("CASH");
   const [cart,setCart]=useState<CartLine[]>([]);
   const [sales,setSales]=useState<Sale[]>([]);
   const [query,setQuery]=useState("");
@@ -64,7 +66,7 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
   function setQuantity(id:string,value:number){setCart(current=>current.map(line=>line.product.id===id?{...line,quantity:Math.max(1,Math.min(Number.isFinite(value)?value:1,line.product.stockQuantity))}:line))}
   function remove(id:string){setCart(current=>current.filter(line=>line.product.id!==id))}
 
-  async function validateSale(){
+  async function collectBalance(sale:Sale){\n    const amount=Number(balanceAmount);if(!Number.isFinite(amount)||amount<=0||amount>(sale.due??0)){setError("Montant de règlement invalide.");return;}\n    setBusy(true);setError("");setNotice("");try{const response=await fetch("/api/payments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({saleId:sale.id,idempotencyKey:crypto.randomUUID(),amount,method:balanceMethod})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Règlement impossible.");const paid=(sale.paid??0)+amount;const updated={...sale,paid,due:Math.max(0,(sale.due??0)-amount)};setLastSale(updated);setBalanceAmount("");setNotice("Règlement enregistré pour "+sale.reference);await loadSales();}catch(e){setError(e instanceof Error?e.message:"Règlement impossible.");}finally{setBusy(false);}\n  }\n\n  async function validateSale(){
     if(!cart.length)return;
     setBusy(true);setError("");setNotice("");setLastSale(null);
     try{
@@ -116,7 +118,7 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
       <div className="sales-panel-heading"><div><span>JOURNAL COMMERCIAL</span><h2>Historique des ventes</h2></div><button type="button" onClick={()=>void loadSales()}>Actualiser</button></div>
       <div className="sales-history-filters"><input value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)} placeholder="Référence ou produit…"/><label>Du<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>Au<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button type="button" onClick={()=>void loadSales()}>Filtrer</button></div>
       {loading?<p className="catalog-empty">Chargement…</p>:sales.length===0?<p className="catalog-empty">Aucune vente pour cette période.</p>:<div className="catalog-table-wrap"><table><thead><tr><th>Référence</th><th>Date</th><th>Articles</th><th>Total</th><th>Action</th></tr></thead><tbody>{sales.map(sale=><tr key={sale.id}><td><strong>{sale.reference}</strong></td><td>{new Date(sale.createdAt).toLocaleString("fr-FR")}</td><td>{sale.items.length}</td><td><strong>{money(sale.total)}</strong></td><td><button type="button" className="sales-detail-button" onClick={()=>setLastSale(sale)}>Détails / ticket</button></td></tr>)}</tbody></table></div>}
-      {lastSale&&<div className="sales-detail-panel"><div className="sales-panel-heading"><div><span>FICHE DE VENTE</span><h2>{lastSale.reference}</h2></div><button type="button" onClick={()=>setLastSale(null)}>Fermer</button></div><p>{new Date(lastSale.createdAt).toLocaleString("fr-FR")}</p><div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead><tbody>{lastSale.items.map((item,index)=><tr key={item.productId+"-"+index}><td>{item.name}</td><td>{item.quantity} {item.unit}</td><td>{money(item.unitPrice)}</td><td>{money(item.lineTotal)}</td></tr>)}</tbody></table></div><h3>Total : {money(lastSale.total)}</h3><button type="button" className="sales-confirm-button" onClick={()=>printSale(lastSale)}>Imprimer le ticket</button></div>}
+      {lastSale&&<div className="sales-detail-panel"><div className="sales-panel-heading"><div><span>FICHE DE VENTE</span><h2>{lastSale.reference}</h2></div><button type="button" onClick={()=>setLastSale(null)}>Fermer</button></div><p>{new Date(lastSale.createdAt).toLocaleString("fr-FR")} · Client : {lastSale.customer?.name||"Client de passage"}</p><div className="sales-balance-summary"><span>Total <strong>{money(lastSale.total)}</strong></span><span>Encaissé <strong>{money(lastSale.paid??0)}</strong></span><span>Reste dû <strong>{money(lastSale.due??Math.max(0,lastSale.total-(lastSale.paid??0)))}</strong></span></div><div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead><tbody>{lastSale.items.map((item,index)=><tr key={item.productId+"-"+index}><td>{item.name}</td><td>{item.quantity} {item.unit}</td><td>{money(item.unitPrice)}</td><td>{money(item.lineTotal)}</td></tr>)}</tbody></table></div><h3>Total : {money(lastSale.total)}</h3>{(lastSale.due??0)>0&&canWrite&&<div className="sales-balance-form"><strong>Encaisser le solde</strong><input type="number" min="0.01" max={lastSale.due} step="0.01" value={balanceAmount} onChange={e=>setBalanceAmount(e.target.value)} placeholder="Montant reçu"/><select value={balanceMethod} onChange={e=>setBalanceMethod(e.target.value)}><option value="CASH">Espèces</option><option value="MOBILE_MONEY">Mobile money</option><option value="CARD">Carte</option><option value="BANK_TRANSFER">Virement</option><option value="OTHER">Autre</option></select><button type="button" className="sales-confirm-button" disabled={busy||!balanceAmount} onClick={()=>void collectBalance(lastSale)}>Enregistrer le règlement</button></div>}<button type="button" className="sales-confirm-button" onClick={()=>printSale(lastSale)}>Imprimer le ticket</button></div>}
     </section>}
   </div>;
 }
