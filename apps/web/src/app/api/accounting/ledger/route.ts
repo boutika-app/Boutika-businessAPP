@@ -47,7 +47,11 @@ export async function GET(request: NextRequest) {
       }),
       prisma.journalEntry.findMany({
         where: { organizationId: session.company.id, status: "POSTED", entryDate: { gte: from, lte: to } },
-        include: { lines: { include: { account: { select: { code: true, name: true, type: true } } }, },
+        include: {
+          lines: {
+            include: { account: { select: { code: true, name: true, type: true } } },
+          },
+        },
         orderBy: [{ entryDate: "desc" }, { reference: "desc" }],
         take: 250,
       }),
