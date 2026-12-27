@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const organizationId = session.company.id;
   const period = { gte: from, lte: to };
   try {
-    const [sales, payments, purchases, cashTransactions, inventory, supplierPurchases, supplierPayments] = await Promise.all([
+    const [sales, payments, purchases, cashTransactions, inventory, supplierPurchases, supplierPayments, cashTotals] = await Promise.all([
       prisma.sale.findMany({
         where: { organizationId, isDemo: false, createdAt: period },
         include: { items: true, payments: { select: { amount: true } } },
@@ -59,6 +59,11 @@ export async function GET(request: NextRequest) {
         where: { organizationId, createdAt: period, purchase: { isDemo: false } },
         select: { amount: true, method: true },
       }),
+      prisma.cashTransaction.groupBy({
+        by: ["type"],
+        where: { organizationId, createdAt: period, method: "CASH" },
+        _sum: { amount: true },
+      }),
     ]);
     const saleRows = sales.map(sale => {
       const total = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0);
@@ -66,8 +71,8 @@ export async function GET(request: NextRequest) {
       const paid = sale.payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
       return { id: sale.id, reference: sale.reference, createdAt: sale.createdAt.toISOString(), total, cost, margin: total - cost, paid, due: Math.max(0, total - paid) };
     });
-    const cashIn = cashTransactions.filter(item => !["EXPENSE", "CASH_OUT"].includes(item.type)).reduce((sum, item) => sum + Number(item.amount), 0);
-    const cashOut = cashTransactions.filter(item => ["EXPENSE", "CASH_OUT"].includes(item.type)).reduce((sum, item) => sum + Number(item.amount), 0);
+    const cashIn = cashTotals.filter(item => !["EXPENSE", "CASH_OUT"].includes(item.type)).reduce((sum, item) => sum + Number(item._sum.amount ?? 0), 0);
+    const cashOut = cashTotals.filter(item => ["EXPENSE", "CASH_OUT"].includes(item.type)).reduce((sum, item) => sum + Number(item._sum.amount ?? 0), 0);
     const purchaseTotal = purchases.reduce((sum, purchase) => sum + purchase.items.reduce((sub, item) => sub + Number(item.quantity) * Number(item.unitCost), 0), 0);
     const paymentTotal = payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
     const supplierPayables = supplierPurchases.reduce((sum, purchase) => {
