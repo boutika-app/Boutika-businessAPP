@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
@@ -8,7 +9,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const createSchema = z.object({
-  sku: z.string().trim().min(1).max(60),
+  sku: z.string().trim().max(60).optional().default(""),
+  imageUrl: z.string().trim().max(2000).optional().default(""),
   name: z.string().trim().min(2).max(160),
   description: z.string().trim().max(2000).optional().default(""),
   categoryId: z.string().min(1).optional().nullable(),
@@ -76,7 +78,8 @@ export async function POST(request: NextRequest) {
       }
       const product = await tx.product.create({
         data: {
-          organizationId: session.company.id, sku: input.sku, name: input.name,
+          organizationId: session.company.id, sku: input.sku || `BTK-${randomUUID().slice(0, 8).toUpperCase()}`, name: input.name,
+          imageUrl: input.imageUrl || null,
           description: input.description || null, category: categoryName, categoryId: input.categoryId || null,
           unit: input.unit, purchasePrice: input.purchasePrice, sellingPrice: input.sellingPrice,
           minimumStock: input.minimumStock, stockQuantity: input.initialStock,
