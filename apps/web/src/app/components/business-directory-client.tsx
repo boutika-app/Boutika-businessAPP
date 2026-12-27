@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 type RecordItem = { id: string; name: string; phone: string | null; email: string | null; address: string | null; taxNumber: string | null; notes: string | null; contactName?: string | null; salesCount?: number; purchasesCount?: number };
 type FormState = { name: string; contactName: string; phone: string; email: string; address: string; taxNumber: string; notes: string };
@@ -28,7 +29,7 @@ export default function BusinessDirectoryClient({ kind, endpoint }: { kind: "cli
   useEffect(()=>{void load()},[load]);
   function edit(item:RecordItem){setEditing(item.id);setForm({name:item.name,contactName:item.contactName||"",phone:item.phone||"",email:item.email||"",address:item.address||"",taxNumber:item.taxNumber||"",notes:item.notes||""});setNotice("");}
   function reset(){setEditing("");setForm(empty);}
-  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{const response=await fetch(endpoint,{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editing?{[idKey]:editing,...form}:{...form})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Enregistrement impossible.");setNotice(editing?"Fiche modifiée.":(isSupplier?"Fournisseur":"Client")+" ajouté.");reset();await load();}catch(e){setError(e instanceof Error?e.message:"Enregistrement impossible.");}finally{setBusy(false);}}
+  async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{const response=await fetch(endpoint,{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editing?{[idKey]:editing,...form}:{...form})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Enregistrement impossible.");setNotice(editing?"Fiche modifiée.":(isSupplier?"Fournisseur":"Client")+" ajouté.");reset();await load();}catch(e){setError(e instanceof Error?e.message:"Enregistrement impossible.");}finally{setBusy(false);}}
   async function archive(id:string){if(!window.confirm("Désactiver cette fiche ? L'historique commercial sera conservé."))return;setError("");try{const response=await fetch(endpoint,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({[idKey]:id,isActive:false})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Désactivation impossible.");await load();}catch(e){setError(e instanceof Error?e.message:"Désactivation impossible.");}}
   return <section className="business-directory">
     <div className="business-directory-toolbar"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={"Rechercher un "+noun+"…"} /><span>{records.length} fiche(s)</span></div>
