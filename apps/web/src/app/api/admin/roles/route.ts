@@ -13,6 +13,7 @@ const permissionDescriptions: Record<string,string> = {
   "purchases.read":"Consulter les achats","purchases.write":"Gérer les achats",
   "invoices.read":"Consulter les factures","invoices.write":"Gérer les factures",
   "users.manage":"Gérer les comptes et les rôles","reports.read":"Consulter les rapports",
+  "cash.read":"Consulter la caisse et ses clôtures","cash.write":"Ouvrir, clôturer et enregistrer les opérations de caisse",
   "settings.manage":"Gérer les paramètres","infrastructure.manage":"Administrer l’infrastructure",
 };
 const permissionKeys = Object.keys(permissionDescriptions) as [string,...string[]];
