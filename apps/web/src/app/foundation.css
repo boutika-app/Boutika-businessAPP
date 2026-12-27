@@ -598,3 +598,24 @@ html,body{background:#061d27!important}
 .sales-balance-form input,.sales-balance-form select{min-width:0;width:100%;min-height:42px;border:1px solid rgba(13,108,103,.2);border-radius:10px;padding:9px;background:var(--surface,#fff);color:var(--text-primary,#173c3a)}
 .sales-balance-form button{grid-column:1/-1}
 @media(max-width:420px){.sales-balance-summary{grid-template-columns:1fr}.sales-balance-form{grid-template-columns:1fr}}
+
+
+/* Navigation principale : vente centrale et accès rapides */
+.dashboard-bottom-nav .dashboard-scan{width:62px;height:62px;display:grid;place-items:center;margin-top:-30px;border-radius:50%;background:linear-gradient(145deg,#0b9b91,#075b57);border:4px solid var(--page-bg,#f2f7f6);box-shadow:0 8px 22px rgba(4,95,89,.32);color:#fff;text-decoration:none}
+.dashboard-bottom-nav .dashboard-scan span{font-size:39px;line-height:1;font-weight:300;color:#fff}
+.dashboard-more-menu{display:grid;gap:4px;min-width:190px;z-index:30}
+.dashboard-more-menu strong{padding:7px 10px;color:var(--text-secondary,#637b78);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.dashboard-more-menu button{text-align:left;border:0;border-radius:9px;background:transparent;padding:10px;color:var(--text-primary,#173c3a);font:inherit}
+.dashboard-more-menu button:hover{background:rgba(7,117,109,.08)}
+.sales-scanner{display:grid;gap:16px;max-width:760px}
+.scanner-camera-panel,.scanner-manual,.scanner-result{padding:18px;border:1px solid rgba(13,108,103,.14);border-radius:18px;background:var(--surface,#fff);box-shadow:0 12px 30px rgba(12,53,50,.06)}
+.scanner-video{width:100%;max-height:360px;object-fit:cover;border-radius:14px;background:#071f1e}
+.scanner-video--hidden{display:none}
+.scanner-placeholder{min-height:210px;display:grid;place-content:center;justify-items:center;border:1px dashed rgba(13,108,103,.28);border-radius:14px;color:var(--text-secondary,#637b78);text-align:center;padding:20px}
+.scanner-placeholder span{font-size:56px;color:#087b73}
+.scanner-actions button,.scanner-manual button{border:0;border-radius:11px;padding:12px 18px;background:#087b73;color:#fff;font-weight:700}
+.scanner-actions{margin-top:12px}
+.scanner-manual{display:grid;gap:10px}
+.scanner-manual strong{color:var(--text-primary,#173c3a)}
+.scanner-manual input{min-height:44px;border:1px solid rgba(13,108,103,.2);border-radius:10px;padding:10px;background:var(--surface,#fff);color:var(--text-primary,#173c3a)}
+.scanner-result{display:grid;gap:12px}
