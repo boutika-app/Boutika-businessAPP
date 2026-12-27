@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const organizationId = session.company.id;
   const period = { gte: from, lte: to };
   try {
-    const [sales, payments, purchases, cashTransactions, inventory] = await Promise.all([
+    const [sales, payments, purchases, cashTransactions, inventory, supplierPurchases, supplierPayments] = await Promise.all([
       prisma.sale.findMany({
         where: { organizationId, isDemo: false, createdAt: period },
         include: { items: true, payments: { select: { amount: true } } },
@@ -51,6 +51,14 @@ export async function GET(request: NextRequest) {
         where: { organizationId, isDemo: false, status: "ACTIVE" },
         select: { stockQuantity: true, purchasePrice: true },
       }),
+      prisma.purchase.findMany({
+        where: { organizationId, isDemo: false },
+        include: { items: { select: { quantity: true, unitCost: true } }, payments: { select: { amount: true } } },
+      }),
+      prisma.purchasePayment.findMany({
+        where: { organizationId, createdAt: period, purchase: { isDemo: false } },
+        select: { amount: true, method: true },
+      }),
     ]);
     const saleRows = sales.map(sale => {
       const total = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0);
@@ -62,6 +70,12 @@ export async function GET(request: NextRequest) {
     const cashOut = cashTransactions.filter(item => ["EXPENSE", "CASH_OUT"].includes(item.type)).reduce((sum, item) => sum + Number(item.amount), 0);
     const purchaseTotal = purchases.reduce((sum, purchase) => sum + purchase.items.reduce((sub, item) => sub + Number(item.quantity) * Number(item.unitCost), 0), 0);
     const paymentTotal = payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
+    const supplierPayables = supplierPurchases.reduce((sum, purchase) => {
+      const total = purchase.items.reduce((sub, item) => sub + Number(item.quantity) * Number(item.unitCost), 0);
+      const paid = purchase.payments.reduce((sub, payment) => sub + Number(payment.amount), 0);
+      return sum + Math.max(0, total - paid);
+    }, 0);
+    const supplierPaymentsTotal = supplierPayments.reduce((sum, payment) => sum + Number(payment.amount), 0);
     return NextResponse.json({
       period: { from: from.toISOString(), to: to.toISOString() },
       metrics: {
@@ -70,13 +84,13 @@ export async function GET(request: NextRequest) {
         estimatedGrossMargin: saleRows.reduce((sum, sale) => sum + sale.margin, 0),
         collected: paymentTotal,
         receivables: saleRows.reduce((sum, sale) => sum + sale.due, 0),
-        purchases: purchaseTotal,
+        purchases: purchaseTotal,\n        supplierPayments: supplierPaymentsTotal,\n        supplierPayables,
         cashIn,
         cashOut,
         cashNetMovement: cashIn - cashOut,
         inventoryValue: inventory.reduce((sum, product) => sum + Number(product.stockQuantity) * Number(product.purchasePrice), 0),
       },
-      paymentMethods: Object.entries(payments.reduce<Record<string, number>>((acc, payment) => {
+      paymentMethods: Object.entries([...payments, ...supplierPayments].reduce<Record<string, number>>((acc, payment) => {
         acc[payment.method] = (acc[payment.method] || 0) + Number(payment.amount);
         return acc;
       }, {})).map(([method, amount]) => ({ method, amount })),
