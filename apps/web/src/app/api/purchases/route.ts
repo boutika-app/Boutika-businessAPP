@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { postJournalEntry } from "../../../server/accounting/ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,6 +75,16 @@ export async function POST(request: NextRequest) {
         await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: item.quantity }, purchasePrice: item.unitCost } });
         await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", isDemo: demoMode, quantity: item.quantity, unitCost: item.unitCost, note: "Achat " + reference } });
       }
+      const purchaseTotal = items.reduce((sum, item) => sum + item.quantity * item.unitCost, 0);
+      if (!demoMode && purchaseTotal > 0) await postJournalEntry(tx, {
+        organizationId: session.company.id, sourceType: "PURCHASE", sourceId: purchase.id,
+        reference: "JRN-" + reference, description: "Réception de marchandises " + reference,
+        entryDate: purchase.createdAt,
+        lines: [
+          { accountCode: "31", debit: purchaseTotal, credit: 0, label: "Entrée de stock · " + reference },
+          { accountCode: "401", debit: 0, credit: purchaseTotal, label: "Dette fournisseur · " + reference },
+        ],
+      });
       await tx.auditLog.create({ data: { organizationId: session.company.id, actorUserId: session.user.id, action: "PURCHASE_CREATED", resource: "Purchase", resourceId: purchase.id, metadata: { reference, supplierId: input.supplierId || null, lineCount: items.length } } });
       return { purchase, replayed: false };
     }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 15_000 });
