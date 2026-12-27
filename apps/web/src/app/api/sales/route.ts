@@ -90,7 +90,14 @@ export async function POST(request: NextRequest) {
         where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey },
         include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
       });
-      if (previous) return { sale: previous, replayed: true, paid: previous.payments.reduce((sum, payment) => sum + Number(payment.amount), 0) };
+      if (previous) {
+        const previousLines = previous.items.map(item => ({ productId: item.productId, quantity: Number(item.quantity) })).sort((a,b) => a.productId.localeCompare(b.productId));
+        const requestedLines = [...quantities.entries()].map(([productId, quantity]) => ({ productId, quantity })).sort((a,b) => a.productId.localeCompare(b.productId));
+        const previousInitialPayment = previous.payments.find(payment => payment.idempotencyKey === input.idempotencyKey);
+        const samePayment = input.payment ? !!previousInitialPayment && Number(previousInitialPayment.amount) === input.payment.amount && previousInitialPayment.method === input.payment.method : !previousInitialPayment;
+        if (previous.customerId !== (input.customerId || null) || JSON.stringify(previousLines) !== JSON.stringify(requestedLines) || !samePayment) throw new Error("IDEMPOTENCY_KEY_REUSED");
+        return { sale: previous, replayed: true, paid: previous.payments.reduce((sum, payment) => sum + Number(payment.amount), 0) };
+      }
 
       const ids = [...quantities.keys()];
       const products = await tx.product.findMany({
@@ -187,6 +194,7 @@ export async function POST(request: NextRequest) {
       },
     }, { status: result.replayed ? 200 : 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") return NextResponse.json({ error: "Cette clé de vente a déjà été utilisée pour un autre panier ou paiement." }, { status: 409 });
     if (error instanceof Error && error.message === "CUSTOMER_NOT_FOUND") return NextResponse.json({ error: "Client introuvable ou inactif." }, { status: 404 });
     if (error instanceof Error && error.message === "PAYMENT_EXCEEDS_TOTAL") return NextResponse.json({ error: "Le montant encaissé dépasse le total de la vente." }, { status: 400 });
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
