@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 type Category = { id: string; name: string; color: string; productsCount?: number };
@@ -206,7 +207,7 @@ export default function ProductsClient({ canWrite, canManageDemo, currency }: { 
             <h3>{product.name}</h3>
             <strong className="catalog-product-price">{money(product.sellingPrice)}</strong>
             <div className="catalog-product-stock"><span>Stock disponible</span><strong>{product.stockQuantity.toLocaleString("fr-FR")} <small>{product.unit}</small></strong></div>
-            {canWrite && <div className="catalog-card-actions"><button type="button" onClick={() => edit(product)}>Modifier</button>{!product.isDemo && <button type="button" className="catalog-card-archive" disabled={busy} onClick={() => void archive(product)}>Archiver</button>}</div>}
+            {product.stockQuantity > 0 && <Link className="catalog-product-buy" href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}>Ajouter à une vente <span>→</span></Link>}{canWrite && <div className="catalog-card-actions"><button type="button" onClick={() => edit(product)}>Modifier</button>{!product.isDemo && <button type="button" className="catalog-card-archive" disabled={busy} onClick={() => void archive(product)}>Archiver</button>}</div>}
           </div>
         </article>)}</div>}
     </div>
