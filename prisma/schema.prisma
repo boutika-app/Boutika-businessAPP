@@ -488,6 +488,7 @@ model Payment {
   customerId     String?
   customer       Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
   amount         Decimal  @db.Decimal(18, 2)
+  idempotencyKey String?
   method         String
   reference      String?
   note           String?
@@ -496,6 +497,7 @@ model Payment {
   @@index([organizationId, createdAt])
   @@index([saleId, createdAt])
   @@index([customerId])
+  @@unique([organizationId, idempotencyKey])
 }
 
 model CreatorAuditLog {
