@@ -619,3 +619,14 @@ html,body{background:#061d27!important}
 .scanner-manual strong{color:var(--text-primary,#173c3a)}
 .scanner-manual input{min-height:44px;border:1px solid rgba(13,108,103,.2);border-radius:10px;padding:10px;background:var(--surface,#fff);color:var(--text-primary,#173c3a)}
 .scanner-result{display:grid;gap:12px}
+
+
+/* Historique et détails des factures */
+.invoices-workspace{display:grid;gap:16px}
+.invoice-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.invoice-toolbar select{min-height:44px;border:1px solid rgba(13,108,103,.2);border-radius:11px;padding:9px 12px;background:var(--surface,#fff);color:var(--text-primary,#173c3a)}
+.invoice-toolbar>button{min-height:44px;border:0;border-radius:11px;padding:9px 16px;background:#087b73;color:#fff;font-weight:700}
+.sales-document-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sales-document-actions .sales-confirm-button{flex:1;min-width:170px}
+.dashboard-bottom-nav{gap:clamp(4px,1.4vw,16px)}
+@media(max-width:520px){.invoice-toolbar{grid-template-columns:1fr 1fr}.invoice-toolbar .catalog-search{grid-column:1/-1}.invoice-toolbar>button{grid-column:1/-1}.dashboard-bottom-nav{gap:2px}.dashboard-bottom-nav a,.dashboard-bottom-nav button{font-size:10px}.dashboard-bottom-nav .dashboard-scan{width:56px;height:56px}}
