@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { paymentAccountCode, postJournalEntry } from "../../../server/accounting/ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -65,6 +66,15 @@ export async function POST(request:NextRequest){
    if(cashSessionId){
     await tx.cashTransaction.create({data:{organizationId:session.company.id,sessionId:cashSessionId,actorUserId:session.user.id,type:"CASH_OUT",amount:input.amount,method:"CASH",reference:input.reference||purchase.reference,description:"Règlement fournisseur · "+purchase.reference}});
    }
+   await postJournalEntry(tx,{
+    organizationId:session.company.id,sourceType:"SUPPLIER_PAYMENT",sourceId:payment.id,
+    reference:"JRN-SUP-"+payment.id.slice(-12),description:"Règlement fournisseur · "+purchase.reference,
+    entryDate:payment.createdAt,
+    lines:[
+     {accountCode:"401",debit:input.amount,credit:0,label:"Diminution dette fournisseur · "+purchase.reference},
+     {accountCode:paymentAccountCode(input.method),debit:0,credit:input.amount,label:"Décaissement fournisseur"},
+    ],
+   });
    await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"SUPPLIER_PAYMENT_RECORDED",resource:"PurchasePayment",resourceId:payment.id,metadata:{purchaseId:purchase.id,amount:input.amount,method:input.method,remainingBalance:due-input.amount}}});
    return {id:payment.id,replayed:false,remainingBalance:due-input.amount};
   },{isolationLevel:"Serializable",maxWait:10000,timeout:15000});
