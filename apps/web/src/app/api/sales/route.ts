@@ -15,6 +15,49 @@ const schema = z.object({
   }).strict()).min(1).max(200),
 }).strict();
 
+export async function GET(request: NextRequest) {
+  const session = await getAuthenticatedSession();
+  if (!session) return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
+  if (!session.permissions.includes("sales.read")) return NextResponse.json({ error: "Permission insuffisante." }, { status: 403 });
+  const url = new URL(request.url);
+  const query = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
+  const from = url.searchParams.get("from");
+  const to = url.searchParams.get("to");
+  const where = {
+    organizationId: session.company.id,
+    ...(from && !Number.isNaN(Date.parse(from)) ? { createdAt: { gte: new Date(from) } } : {}),
+    ...(to && !Number.isNaN(Date.parse(to)) ? { createdAt: { lte: new Date(to) } } : {}),
+    ...(query ? { OR: [{ reference: { contains: query, mode: "insensitive" as const } }, { items: { some: { product: { name: { contains: query, mode: "insensitive" as const } } } } }] } : {}),
+  };
+  try {
+    const sales = await prisma.sale.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      include: { items: { include: { product: { select: { id: true, name: true, sku: true, unit: true } } } } },
+    });
+    return NextResponse.json({
+      sales: sales.map(sale => ({
+        id: sale.id,
+        reference: sale.reference,
+        createdAt: sale.createdAt.toISOString(),
+        total: sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0),
+        items: sale.items.map(item => ({
+          productId: item.productId,
+          name: item.product.name,
+          sku: item.product.sku,
+          unit: item.product.unit,
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
+          lineTotal: Number(item.quantity) * Number(item.unitPrice),
+        })),
+      })),
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Historique des ventes indisponible." }, { status: 503 });
+  }
+}
+
 export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
