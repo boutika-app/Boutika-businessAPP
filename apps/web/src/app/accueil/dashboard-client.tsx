@@ -144,7 +144,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
           <button type="button" onClick={() => router.push("/administration")} aria-label="Paramètres"><Icon name="settings" size={27} /></button>
         </div>
       </div>
-      {moreOpen && <div className="dashboard-popover dashboard-more-menu"><strong>Accès rapides</strong><button onClick={() => router.push("/clients")}>Clients</button><button onClick={() => router.push("/fournisseurs")}>Fournisseurs</button><button onClick={() => router.push("/achats")}>Bon d’entrée / Achats</button><button onClick={() => router.push("/stocks")}>Bon de sortie / Stock</button><button onClick={() => router.push("/administration")}>Paramètres</button><button onClick={() => void logout()} disabled={loggingOut}>{loggingOut?"Déconnexion…":"Déconnexion"}</button></div>}
+      {moreOpen && <div className="dashboard-popover dashboard-more-menu"><strong>Accès rapides</strong>{permissions.includes("sales.read") && <button onClick={() => router.push("/clients")}>Clients</button>}{permissions.includes("purchases.read") && <button onClick={() => router.push("/fournisseurs")}>Fournisseurs</button>}{permissions.includes("purchases.write") && <button onClick={() => router.push("/achats")}>Bon d’entrée / Achats</button>}{permissions.includes("stock.write") && <button onClick={() => router.push("/stocks")}>Bon de sortie / Stock</button>}{permissions.includes("users.manage") && <button onClick={() => router.push("/administration")}>Paramètres</button>}<button onClick={() => void logout()} disabled={loggingOut}>{loggingOut?"Déconnexion…":"Déconnexion"}</button></div>}
       {notificationsOpen && <div className="dashboard-popover dashboard-notice"><strong>Notifications</strong><span>Aucune nouvelle notification système.</span><button onClick={() => setNotificationsOpen(false)}>Fermer</button></div>}
     </section>
 
@@ -173,10 +173,10 @@ export default function DashboardClient({ company, user, permissions }: { compan
 
     <nav className="dashboard-bottom-nav" aria-label="Navigation principale">
       <Link className="active" href="/accueil"><span><Icon name="home" size={27} /></span>Accueil</Link>
-      <Link href="/ventes"><span><Icon name="book" size={27} /></span>Ventes</Link>
-      <Link href="/scanner"><span><Icon name="scan" size={27} /></span>QR code</Link>
-      <Link href="/ventes/nouvelle" className="dashboard-scan" aria-label="Nouvelle vente"><span>＋</span></Link>
-      <Link href="/stocks"><span><Icon name="boxes" size={29} /></span>Stock</Link>
+      {permissions.includes("sales.read") && <Link href="/ventes"><span><Icon name="book" size={27} /></span>Ventes</Link>}
+      {permissions.includes("sales.read") && <Link href="/scanner"><span><Icon name="scan" size={27} /></span>QR code</Link>}
+      {permissions.includes("sales.write") && <Link href="/ventes/nouvelle" className="dashboard-scan" aria-label="Nouvelle vente"><span>＋</span></Link>}
+      {permissions.includes("stock.read") && <Link href="/stocks"><span><Icon name="boxes" size={29} /></span>Stock</Link>}
       <button type="button" onClick={() => setMoreOpen((v) => !v)}><span><Icon name="more" size={27} /></span>Plus</button>
     </nav>
     <footer className="dashboard-footer">Built with DSQUARE Technologies _ DTECH by Musagara Daniel<br />Copyright © 2027</footer>
