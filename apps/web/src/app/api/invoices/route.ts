@@ -28,7 +28,7 @@ export async function POST(request:NextRequest){
    const existing=await tx.invoice.findFirst({where:{organizationId:session.company.id,saleId:sale.id},select:{id:true,reference:true,createdAt:true}});
    if(existing)return{invoice:existing,replayed:true};
    const reference="FAC-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+randomUUID().slice(0,8).toUpperCase();
-   const invoice=await tx.invoice.create({data:{organizationId:session.company.id,reference,saleId:sale.id,customerId:sale.customerId,items:{create:sale.items.map(i=>({productId:i.productId,quantity:i.quantity,unitPrice:i.unitPrice}))}},select:{id:true,reference:true,createdAt:true}});
+   const invoice=await tx.invoice.create({data:{organizationId:session.company.id,reference,isDemo:sale.isDemo,saleId:sale.id,customerId:sale.customerId,items:{create:sale.items.map(i=>({productId:i.productId,quantity:i.quantity,unitPrice:i.unitPrice}))}},select:{id:true,reference:true,createdAt:true}});
    await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"INVOICE_CREATED",resource:"Invoice",resourceId:invoice.id,metadata:{reference,saleId:sale.id}}});
    return{invoice,replayed:false};
   },{isolationLevel:"Serializable",maxWait:10_000,timeout:15_000});
