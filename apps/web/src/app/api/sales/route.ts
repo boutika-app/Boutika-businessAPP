@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
     const result = await prisma.$transaction(async tx => {
       const previous = await tx.sale.findFirst({
         where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey },
-        include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+        include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true, unit: true } } } } },
       });
       if (previous) {
         const previousLines = previous.items.map(item => ({ productId: item.productId, quantity: Number(item.quantity) })).sort((a,b) => a.productId.localeCompare(b.productId));
@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
             unitPrice: line.unitPrice,
           })) },
         },
-        include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+        include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true, unit: true } } } } },
       });
 
       for (const line of lines) {
@@ -191,6 +191,7 @@ export async function POST(request: NextRequest) {
           productId: item.productId,
           name: item.product.name,
           sku: item.product.sku,
+          unit: item.product.unit,
           quantity: Number(item.quantity),
           unitPrice: Number(item.unitPrice),
           lineTotal: Number(item.quantity) * Number(item.unitPrice),
