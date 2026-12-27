@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
       }
 
       if (input.payment) {
-        await tx.payment.create({ data: { organizationId: session.company.id, saleId: sale.id, customerId: input.customerId || null, amount: input.payment.amount, method: input.payment.method, reference: input.payment.reference || null, receivedBy: session.user.id } });
+        await tx.payment.create({ data: { organizationId: session.company.id, saleId: sale.id, customerId: input.customerId || null, amount: input.payment.amount, idempotencyKey: input.idempotencyKey, method: input.payment.method, reference: input.payment.reference || null, receivedBy: session.user.id } });
       }
 
       await tx.auditLog.create({
