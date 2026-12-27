@@ -66,7 +66,11 @@ export default function SalesClient({ canWrite, currency, initialView = "history
   function setQuantity(id:string,value:number){setCart(current=>current.map(line=>line.product.id===id?{...line,quantity:Math.max(1,Math.min(Number.isFinite(value)?value:1,line.product.stockQuantity))}:line))}
   function remove(id:string){setCart(current=>current.filter(line=>line.product.id!==id))}
 
-  async function generateInvoice(sale:Sale){\n    setBusy(true);setError("");setNotice("");try{const response=await fetch("/api/invoices",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({saleId:sale.id})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Génération de facture impossible.");setNotice("Facture "+data.invoice.reference+" prête.");}catch(e){setError(e instanceof Error?e.message:"Génération de facture impossible.");}finally{setBusy(false);}\n  }\n\n  async function collectBalance(sale:Sale){
+  async function generateInvoice(sale:Sale){
+    setBusy(true);setError("");setNotice("");try{const response=await fetch("/api/invoices",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({saleId:sale.id})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Génération de facture impossible.");setNotice("Facture "+data.invoice.reference+" prête.");}catch(e){setError(e instanceof Error?e.message:"Génération de facture impossible.");}finally{setBusy(false);}
+  }
+
+  async function collectBalance(sale:Sale){
     const amount=Number(balanceAmount);if(!Number.isFinite(amount)||amount<=0||amount>(sale.due??0)){setError("Montant de règlement invalide.");return;}
     setBusy(true);setError("");setNotice("");try{const response=await fetch("/api/payments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({saleId:sale.id,idempotencyKey:crypto.randomUUID(),amount,method:balanceMethod})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Règlement impossible.");const paid=(sale.paid??0)+amount;const updated={...sale,paid,due:Math.max(0,(sale.due??0)-amount)};setLastSale(updated);setBalanceAmount("");setNotice("Règlement enregistré pour "+sale.reference);await loadSales();}catch(e){setError(e instanceof Error?e.message:"Règlement impossible.");}finally{setBusy(false);}
   }
