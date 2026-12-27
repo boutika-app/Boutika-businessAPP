@@ -8,7 +8,7 @@ type Product = {
   category: string; unit: string; purchasePrice: number; sellingPrice: number;
   stockQuantity: number; minimumStock: number; lowStock: boolean; imageUrl: string | null; isDemo: boolean;
 };
-const blank = { sku: "", name: "", description: "", categoryId: "", unit: "pièce", purchasePrice: "0", sellingPrice: "0", minimumStock: "0", initialStock: "0" };
+const blank = { sku: "", name: "", description: "", imageUrl: "", categoryId: "", unit: "pièce", purchasePrice: "0", sellingPrice: "0", minimumStock: "0", initialStock: "0" };
 
 export default function ProductsClient({ canWrite, canManageDemo, currency }: { canWrite: boolean; canManageDemo: boolean; currency: string }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -62,7 +62,7 @@ export default function ProductsClient({ canWrite, canManageDemo, currency }: { 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Enregistrement impossible.");
       setForm(blank); setEditingId(null);
-      setNotice(editingId ? "Produit mis à jour." : "Produit créé dans le catalogue.");
+      setNotice(editingId ? "Produit mis à jour." : `Produit créé dans le catalogue · Référence ${data.product?.sku || "générée"}.`);
       await load();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Enregistrement impossible."); }
     finally { setBusy(false); }
@@ -137,7 +137,7 @@ export default function ProductsClient({ canWrite, canManageDemo, currency }: { 
   function edit(product: Product) {
     setEditingId(product.id);
     setForm({
-      sku: product.sku, name: product.name, description: product.description || "",
+      sku: product.sku, name: product.name, description: product.description || "", imageUrl: product.imageUrl || "",
       categoryId: product.categoryId || "", unit: product.unit,
       purchasePrice: String(product.purchasePrice), sellingPrice: String(product.sellingPrice),
       minimumStock: String(product.minimumStock), initialStock: "0",
@@ -154,7 +154,7 @@ export default function ProductsClient({ canWrite, canManageDemo, currency }: { 
         <section className="catalog-panel">
           <h2>{editingId ? "Modifier le produit" : "Ajouter un produit"}</h2>
           <form className="catalog-form" onSubmit={saveProduct}>
-            <label>Référence / SKU<input value={form.sku} onChange={e=>setField("sku",e.target.value)} required maxLength={60}/></label>
+            
             <label>Nom du produit<input value={form.name} onChange={e=>setField("name",e.target.value)} required minLength={2}/></label>
             <label>Catégorie<select value={form.categoryId} onChange={e=>setField("categoryId",e.target.value)}><option value="">Général</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label>Unité<input value={form.unit} onChange={e=>setField("unit",e.target.value)} required maxLength={24}/></label>
@@ -162,7 +162,7 @@ export default function ProductsClient({ canWrite, canManageDemo, currency }: { 
             <label>Prix de vente<input type="number" min="0" step="0.01" value={form.sellingPrice} onChange={e=>setField("sellingPrice",e.target.value)} required/></label>
             <label>Stock minimum<input type="number" min="0" step="0.001" value={form.minimumStock} onChange={e=>setField("minimumStock",e.target.value)} required/></label>
             {!editingId && <label>Stock initial<input type="number" min="0" step="0.001" value={form.initialStock} onChange={e=>setField("initialStock",e.target.value)} required/></label>}
-            <label className="catalog-wide">Description<textarea value={form.description} onChange={e=>setField("description",e.target.value)} rows={2}/></label>
+            <label className="catalog-wide">Image du produit (URL)<input type="url" value={form.imageUrl} onChange={e=>setField("imageUrl",e.target.value)} placeholder="https://…"/></label>\n            <label className="catalog-wide">Description<textarea value={form.description} onChange={e=>setField("description",e.target.value)} rows={2}/></label>
             <div className="catalog-form-actions"><button type="submit" disabled={busy}>{busy?"Enregistrement…":editingId?"Enregistrer les modifications":"Créer le produit"}</button>{editingId&&<button type="button" className="catalog-secondary" onClick={()=>{setEditingId(null);setForm(blank)}}>Annuler</button>}</div>
           </form>
         </section>
