@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
             unitPrice: line.unitPrice,
           })) },
         },
-        include: { items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+        include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
       });
 
       for (const line of lines) {
