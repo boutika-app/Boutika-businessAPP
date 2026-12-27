@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
         orderBy: { createdAt: "desc" },
         include: { customer: { select: { name: true } }, items: { include: { product: { select: { id: true, name: true, sku: true } } } }, payments: { select: { amount: true } } },
       }),
-      prisma.payment.findMany({ where: { organizationId, sale: { isDemo: false }, createdAt: range }, select: { amount: true, method: true, createdAt: true } }),
+      prisma.payment.findMany({ where: { organizationId, sale: { isDemo: false }, createdAt: range }, select: { saleId: true, amount: true, method: true, createdAt: true } }),
       prisma.purchase.findMany({
         where: { organizationId, isDemo: false, createdAt: range },
         include: { items: { include: { product: { select: { id: true, name: true } } } } },
@@ -43,11 +43,13 @@ export async function GET(request: NextRequest) {
       prisma.product.findMany({ where: { organizationId, isDemo: false, status: "ACTIVE" }, select: { id: true, name: true, sku: true, stockQuantity: true, purchasePrice: true, sellingPrice: true, minimumStock: true } }),
     ]);
 
+    const paidInPeriodBySale = new Map<string, number>();
+    for (const payment of payments) paidInPeriodBySale.set(payment.saleId, (paidInPeriodBySale.get(payment.saleId) || 0) + Number(payment.amount));
     const saleRows = sales.map(sale => {
       const total = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0);
       const cost = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitCost), 0);
       const paid = sale.payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
-      return { id: sale.id, reference: sale.reference, customer: sale.customer?.name || "Client de passage", createdAt: sale.createdAt.toISOString(), total, cost, margin: total - cost, paid, due: Math.max(0, total - paid) };
+      return { id: sale.id, reference: sale.reference, customer: sale.customer?.name || "Client de passage", createdAt: sale.createdAt.toISOString(), total, cost, margin: total - cost, paid, paidInPeriod: paidInPeriodBySale.get(sale.id) || 0, due: Math.max(0, total - paid) };
     });
     const purchaseTotal = purchases.reduce((sum, purchase) => sum + purchase.items.reduce((part, item) => part + Number(item.quantity) * Number(item.unitCost), 0), 0);
     const salesTotal = saleRows.reduce((sum, sale) => sum + sale.total, 0);
