@@ -102,6 +102,9 @@ model Organization {
   syncOperations SyncOperation[]
   syncCursors SyncCursor[]
   auditLogs AuditLog[]
+  customers Customer[]
+  suppliers Supplier[]
+  payments Payment[]
 }
 
 model User {
@@ -366,6 +369,10 @@ model Sale {
   idempotencyKey String?
   createdAt      DateTime   @default(now())
   items          SaleItem[]
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  payments       Payment[]
+  @@index([customerId])
   @@unique([organizationId, reference])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, createdAt])
@@ -390,8 +397,11 @@ model Purchase {
   isDemo         Boolean         @default(false)
   idempotencyKey String?
   supplierName   String?
+  supplierId     String?
+  supplier       Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   createdAt      DateTime        @default(now())
   items          PurchaseItem[]
+  @@index([supplierId])
   @@unique([organizationId, reference])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, createdAt])
@@ -428,6 +438,64 @@ model InvoiceItem {
   quantity  Decimal @db.Decimal(18, 3)
   unitPrice Decimal @db.Decimal(18, 2)
   @@index([productId])
+}
+
+
+model Customer {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String?
+  email          String?
+  address        String?
+  taxNumber      String?
+  notes          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  sales          Sale[]
+  payments       Payment[]
+  @@index([organizationId, name])
+  @@unique([organizationId, phone])
+}
+
+model Supplier {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  contactName    String?
+  phone          String?
+  email          String?
+  address        String?
+  taxNumber      String?
+  notes          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  purchases      Purchase[]
+  @@index([organizationId, name])
+  @@unique([organizationId, phone])
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  saleId         String
+  sale           Sale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  amount         Decimal  @db.Decimal(18, 2)
+  method         String
+  reference      String?
+  note           String?
+  receivedBy     String?
+  createdAt      DateTime @default(now())
+  @@index([organizationId, createdAt])
+  @@index([saleId, createdAt])
+  @@index([customerId])
 }
 
 model CreatorAuditLog {
