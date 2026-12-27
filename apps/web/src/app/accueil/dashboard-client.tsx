@@ -28,7 +28,7 @@ const modules = [
   { icon: "boxes", label: "Fournisseurs", description: "Fichier fournisseurs", href: "/fournisseurs", available: true, tone: "violet" },
   { icon: "clipboard", label: "Réquisition", description: "Demandes internes", href: "", available: false, tone: "orange" },
   { icon: "file", label: "Facturation", description: "Factures clients", href: "", available: false, tone: "violet" },
-  { icon: "book", label: "Journal de ventes", description: "Historique des ventes", href: "", available: false, tone: "orange" },
+  { icon: "book", label: "Journal de ventes", description: "Historique des ventes", href: "/ventes", available: true, tone: "orange" },
   { icon: "chart", label: "Rapports", description: "Analyses et statistiques", href: "", available: false, tone: "violet" },
 ] as const;
 
@@ -144,7 +144,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
           <button type="button" onClick={() => router.push("/administration")} aria-label="Paramètres"><Icon name="settings" size={27} /></button>
         </div>
       </div>
-      {moreOpen && <div className="dashboard-popover"><button onClick={() => router.push("/administration")}>Administration</button><button onClick={logout}>Déconnexion</button></div>}
+      {moreOpen && <div className="dashboard-popover dashboard-more-menu"><strong>Accès rapides</strong><button onClick={() => router.push("/clients")}>Clients</button><button onClick={() => router.push("/fournisseurs")}>Fournisseurs</button><button onClick={() => router.push("/achats")}>Bon d’entrée / Achats</button><button onClick={() => router.push("/stocks")}>Bon de sortie / Stock</button><button onClick={() => router.push("/administration")}>Paramètres</button><button onClick={() => void logout()} disabled={loggingOut}>{loggingOut?"Déconnexion…":"Déconnexion"}</button></div>}
       {notificationsOpen && <div className="dashboard-popover dashboard-notice"><strong>Notifications</strong><span>Aucune nouvelle notification système.</span><button onClick={() => setNotificationsOpen(false)}>Fermer</button></div>}
     </section>
 
@@ -173,8 +173,8 @@ export default function DashboardClient({ company, user, permissions }: { compan
 
     <nav className="dashboard-bottom-nav" aria-label="Navigation principale">
       <Link className="active" href="/accueil"><span><Icon name="home" size={27} /></span>Accueil</Link>
-      <Link href="/ventes"><span><Icon name="cart" size={27} /></span>Ventes</Link>
-      <span className="dashboard-scan" aria-hidden="true"><Icon name="scan" size={34} /></span>
+      <Link href="/ventes"><span><Icon name="book" size={27} /></span>Ventes</Link>
+      <Link href="/ventes/nouvelle" className="dashboard-scan" aria-label="Nouvelle vente"><span>＋</span></Link>
       <Link href="/stocks"><span><Icon name="boxes" size={29} /></span>Stock</Link>
       <button type="button" onClick={() => setMoreOpen((v) => !v)}><span><Icon name="more" size={27} /></span>Plus</button>
     </nav>
