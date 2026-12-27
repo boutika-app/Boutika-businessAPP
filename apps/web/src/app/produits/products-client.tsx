@@ -11,7 +11,7 @@ type Product = {
 };
 const blank = { name: "", description: "", imageUrl: "", categoryId: "", unit: "pièce", purchasePrice: "0", sellingPrice: "0", minimumStock: "0", initialStock: "0" };
 
-export default function ProductsClient({ canWrite, canManageDemo, currency }: { canWrite: boolean; canManageDemo: boolean; currency: string }) {
+export default function ProductsClient({ canWrite, canManageDemo, canSell, currency }: { canWrite: boolean; canManageDemo: boolean; canSell: boolean; currency: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState(blank);
@@ -207,7 +207,7 @@ export default function ProductsClient({ canWrite, canManageDemo, currency }: { 
             <h3>{product.name}</h3>
             <strong className="catalog-product-price">{money(product.sellingPrice)}</strong>
             <div className="catalog-product-stock"><span>Stock disponible</span><strong>{product.stockQuantity.toLocaleString("fr-FR")} <small>{product.unit}</small></strong></div>
-            {product.stockQuantity > 0 && <Link className="catalog-product-buy" href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}>Ajouter à une vente <span>→</span></Link>}{canWrite && <div className="catalog-card-actions"><button type="button" onClick={() => edit(product)}>Modifier</button>{!product.isDemo && <button type="button" className="catalog-card-archive" disabled={busy} onClick={() => void archive(product)}>Archiver</button>}</div>}
+            {canSell && product.stockQuantity > 0 && <Link className="catalog-product-buy" href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}>Ajouter à une vente <span>→</span></Link>}{canWrite && <div className="catalog-card-actions"><button type="button" onClick={() => edit(product)}>Modifier</button>{!product.isDemo && <button type="button" className="catalog-card-archive" disabled={busy} onClick={() => void archive(product)}>Archiver</button>}</div>}
           </div>
         </article>)}</div>}
     </div>
