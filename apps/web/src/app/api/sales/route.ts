@@ -9,6 +9,8 @@ export const dynamic = "force-dynamic";
 
 const schema = z.object({
   idempotencyKey: z.string().uuid(),
+  customerId: z.string().min(1).nullable().optional(),
+  payment: z.object({ amount: z.number().finite().positive().max(1_000_000_000), method: z.enum(["CASH", "MOBILE_MONEY", "CARD", "BANK_TRANSFER", "OTHER"]), reference: z.string().trim().max(120).optional().default("") }).strict().optional(),
   items: z.array(z.object({
     productId: z.string().min(1),
     quantity: z.number().finite().positive().max(1_000_000),
@@ -36,13 +38,16 @@ export async function GET(request: NextRequest) {
       where,
       orderBy: { createdAt: "desc" },
       take: 100,
-      include: { items: { include: { product: { select: { id: true, name: true, sku: true, unit: true } } } } },
+      include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true, unit: true } } } } },
     });
     return NextResponse.json({
       sales: sales.map(sale => ({
         id: sale.id,
         reference: sale.reference,
         createdAt: sale.createdAt.toISOString(),
+        customer: sale.customer ? { id: sale.customer.id, name: sale.customer.name, phone: sale.customer.phone } : null,
+        paid: sale.payments.reduce((sum, payment) => sum + Number(payment.amount), 0),
+        due: Math.max(0, sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0) - sale.payments.reduce((sum, payment) => sum + Number(payment.amount), 0)),
         total: sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0),
         items: sale.items.map(item => ({
           productId: item.productId,
@@ -93,16 +98,17 @@ export async function POST(request: NextRequest) {
       });
       if (products.length !== ids.length) throw new Error("PRODUCT_NOT_FOUND");
 
-      const lines = products.map(product => {
+      if (input.customerId) {\n        const customer = await tx.customer.findFirst({ where: { id: input.customerId, organizationId: session.company.id, isActive: true }, select: { id: true } });\n        if (!customer) throw new Error("CUSTOMER_NOT_FOUND");\n      }\n      const lines = products.map(product => {
         const quantity = quantities.get(product.id)!;
         return { product, quantity, unitPrice: product.sellingPrice };
       });
-      const reference = `VTE-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
+      const totalAmount = lines.reduce((sum, line) => sum + line.quantity * Number(line.unitPrice), 0);\n      if (input.payment && input.payment.amount > totalAmount) throw new Error("PAYMENT_EXCEEDS_TOTAL");\n      const reference = `VTE-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
       const sale = await tx.sale.create({
         data: {
           organizationId: session.company.id,
           reference,
           idempotencyKey: input.idempotencyKey,
+          customerId: input.customerId || null,
           items: { create: lines.map(line => ({
             productId: line.product.id,
             quantity: line.quantity,
@@ -135,7 +141,7 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      await tx.auditLog.create({
+      if (input.payment) {\n        await tx.payment.create({ data: { organizationId: session.company.id, saleId: sale.id, customerId: input.customerId || null, amount: input.payment.amount, method: input.payment.method, reference: input.payment.reference || null, receivedBy: session.user.id } });\n      }\n\n      await tx.auditLog.create({
         data: {
           organizationId: session.company.id,
           actorUserId: session.user.id,
@@ -156,6 +162,9 @@ export async function POST(request: NextRequest) {
         id: result.sale.id,
         reference: result.sale.reference,
         createdAt: result.sale.createdAt.toISOString(),
+        customer: result.sale.customer ? { id: result.sale.customer.id, name: result.sale.customer.name, phone: result.sale.customer.phone } : null,
+        paid: input.payment?.amount ?? 0,
+        due: Math.max(0, total - (input.payment?.amount ?? 0)),
         total,
         items: result.sale.items.map(item => ({
           productId: item.productId,
@@ -168,7 +177,7 @@ export async function POST(request: NextRequest) {
       },
     }, { status: result.replayed ? 200 : 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
+    if (error instanceof Error && error.message === "CUSTOMER_NOT_FOUND") return NextResponse.json({ error: "Client introuvable ou inactif." }, { status: 404 });\n    if (error instanceof Error && error.message === "PAYMENT_EXCEEDS_TOTAL") return NextResponse.json({ error: "Le montant encaissé dépasse le total de la vente." }, { status: 400 });\n    if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
     if (error instanceof Error && error.message === "INSUFFICIENT_STOCK") return NextResponse.json({ error: "Stock insuffisant : la vente n’a pas été enregistrée." }, { status: 409 });
     return NextResponse.json({ error: "Enregistrement de la vente impossible." }, { status: 503 });
   }
