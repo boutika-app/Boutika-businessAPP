@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const ink = rgb(0.16, 0.10, 0.25);
-const purple = rgb(0.31, 0.10, 0.57);
+const brandTeal = rgb(0.02, 0.39, 0.36);
 const muted = rgb(0.43, 0.39, 0.48);
 const pale = rgb(0.96, 0.93, 0.98);
 const orange = rgb(0.94, 0.48, 0.08);
@@ -37,7 +37,7 @@ function drawWrapped(page: PDFPage, text: string, x: number, y: number, width: n
   return y;
 }
 function heading(page: PDFPage, title: string, y: number, bold: PDFFont) {
-  page.drawText(safeText(title), { x: margin, y, size: 15, font: bold, color: purple });
+  page.drawText(safeText(title), { x: margin, y, size: 15, font: bold, color: brandTeal });
   page.drawLine({ start: { x: margin, y: y - 9 }, end: { x: pageWidth - margin, y: y - 9 }, thickness: 1, color: pale });
   return y - 30;
 }
@@ -96,12 +96,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         first.drawImage(logo, { x: margin, y: y - 42, width: logo.width * scale, height: logo.height * scale });
       }
     } catch { /* Logo facultatif : le document reste lisible sans image. */ }
-    first.drawText("DSQUARE TECHNOLOGIES - DTECH", { x: margin + 78, y, size: 15, font: bold, color: purple });
+    first.drawText("DSQUARE TECHNOLOGIES - DTECH", { x: margin + 78, y, size: 15, font: bold, color: brandTeal });
     first.drawText("EDITEUR DE LA SOLUTION BOUTIKä", { x: margin + 78, y: y - 19, size: 8, font: regular, color: muted });
     y -= 78;
-    first.drawLine({ start: { x: margin, y }, end: { x: pageWidth - margin, y }, thickness: 2, color: purple });
+    first.drawLine({ start: { x: margin, y }, end: { x: pageWidth - margin, y }, thickness: 2, color: brandTeal });
     y -= 35;
-    first.drawText("ATTESTATION DE LICENCE BOUTIKä", { x: margin, y, size: 18, font: bold, color: purple });
+    first.drawText("ATTESTATION DE LICENCE BOUTIKä", { x: margin, y, size: 18, font: bold, color: brandTeal });
     y -= 27;
     first.drawText("Date d'emission : " + dateCreated, { x: margin, y, size: 9, font: regular, color: muted });
     y -= 34;
@@ -168,13 +168,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       const spec = termsPages[i];
       const page = pdf.addPage([pageWidth, pageHeight]);
       let cursor = pageHeight - 65;
-      page.drawText("BOUTIKä", { x: margin, y: cursor, size: 23, font: bold, color: purple });
+      page.drawText("BOUTIKä", { x: margin, y: cursor, size: 23, font: bold, color: brandTeal });
       cursor -= 35;
       cursor = heading(page, spec.title, cursor, bold);
       page.drawText("Version des conditions : 1.0 - 25/12/2026", { x: margin, y: cursor, size: 8, font: regular, color: muted });
       cursor -= 24;
       for (const [title, body] of spec.sections) {
-        page.drawText(safeText(title), { x: margin, y: cursor, size: 10.5, font: bold, color: purple });
+        page.drawText(safeText(title), { x: margin, y: cursor, size: 10.5, font: bold, color: brandTeal });
         cursor -= 17;
         cursor = drawWrapped(page, body, margin, cursor, pageWidth - 2 * margin, regular, 8.7, ink, 3.7);
         cursor -= 10;
