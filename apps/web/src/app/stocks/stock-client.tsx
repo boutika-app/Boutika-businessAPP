@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-type Product = { id: string; sku: string; name: string; unit: string; stockQuantity: number; minimumStock: number };
+type Product = { id: string; sku: string; name: string; unit: string; stockQuantity: number; minimumStock: number; isDemo: boolean };
 type Movement = { id: string; type: string; quantity: number; note: string | null; createdAt: string; product: { name: string; sku: string } };
 const labels: Record<string,string> = { PURCHASE:"Entrée / achat", SALE:"Sortie / vente", RETURN:"Retour", ADJUSTMENT:"Ajustement" };
 
@@ -53,7 +53,7 @@ export default function StockClient({ canWrite }: { canWrite: boolean }) {
     </form></section>}
     {!canWrite&&<p className="catalog-readonly">Votre rôle permet la consultation des stocks, mais pas l’enregistrement des mouvements.</p>}
     <section className="catalog-panel"><div className="catalog-list-heading"><div><h2>État des stocks</h2><p>Quantités calculées à partir des mouvements enregistrés.</p></div><button type="button" onClick={()=>void load()} disabled={loading}>Actualiser</button></div>
-      {loading?<p className="catalog-empty">Chargement…</p>:<div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Stock actuel</th><th>Seuil minimum</th><th>État</th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td><strong>{p.name}</strong><small>{p.sku}</small></td><td>{p.stockQuantity} {p.unit}</td><td>{p.minimumStock} {p.unit}</td><td><span className={p.stockQuantity<=p.minimumStock?"catalog-stock-low":"catalog-stock-ok"}>{p.stockQuantity<=p.minimumStock?"Stock faible":"Disponible"}</span></td></tr>)}</tbody></table></div>}
+      {loading?<p className="catalog-empty">Chargement…</p>:<div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Stock actuel</th><th>Seuil minimum</th><th>État</th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td><strong>{p.name}{p.isDemo&&<span className="catalog-demo-pill">DÉMO</span>}</strong><small>{p.sku}</small></td><td>{p.stockQuantity} {p.unit}</td><td>{p.minimumStock} {p.unit}</td><td><span className={p.stockQuantity<=p.minimumStock?"catalog-stock-low":"catalog-stock-ok"}>{p.stockQuantity<=p.minimumStock?"Stock faible":"Disponible"}</span></td></tr>)}</tbody></table></div>}
     </section>
     <section className="catalog-panel"><h2>Historique des mouvements</h2>{loading?<p className="catalog-empty">Chargement…</p>:movements.length===0?<p className="catalog-empty">Aucun mouvement enregistré.</p>:<div className="catalog-table-wrap"><table><thead><tr><th>Date</th><th>Produit</th><th>Opération</th><th>Quantité</th><th>Note</th></tr></thead><tbody>{movements.map(m=><tr key={m.id}><td>{new Date(m.createdAt).toLocaleString("fr-FR")}</td><td><strong>{m.product.name}</strong><small>{m.product.sku}</small></td><td>{labels[m.type]||m.type}</td><td className={m.quantity<0?"catalog-stock-low":"catalog-stock-ok"}>{m.quantity>0?"+":""}{m.quantity}</td><td>{m.note||"—"}</td></tr>)}</tbody></table></div>}</section>
   </div>;
