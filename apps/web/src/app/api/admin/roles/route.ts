@@ -13,7 +13,7 @@ const permissionDescriptions: Record<string,string> = {
   "purchases.read":"Consulter les achats","purchases.write":"Gérer les achats",
   "requisitions.read":"Consulter les demandes de réquisition","requisitions.write":"Créer, recevoir et annuler les réquisitions","requisitions.approve":"Approuver ou refuser les réquisitions",
   "invoices.read":"Consulter les factures","invoices.write":"Gérer les factures",
-  "users.manage":"Gérer les comptes et les rôles","reports.read":"Consulter les rapports",
+  "users.manage":"Gérer les comptes et les rôles","reports.read":"Consulter les rapports","accounting.write":"Saisir les écritures comptables et régularisations",
   "cash.read":"Consulter la caisse et ses clôtures","cash.write":"Ouvrir, clôturer et enregistrer les opérations de caisse",
   "settings.manage":"Gérer les paramètres","infrastructure.manage":"Administrer l’infrastructure",
 };
