@@ -1,8 +1,8 @@
-INSERT INTO "Permission" ("key","description") VALUES
-  ('requisitions.read','Consulter les demandes de réquisition'),
-  ('requisitions.write','Créer, recevoir et annuler les réquisitions'),
-  ('requisitions.approve','Approuver ou refuser les réquisitions'),
-  ('accounting.write','Saisir les écritures comptables et régularisations')
+INSERT INTO "Permission" ("id","key","description") VALUES
+  (gen_random_uuid()::text,'requisitions.read','Consulter les demandes de réquisition'),
+  (gen_random_uuid()::text,'requisitions.write','Créer, recevoir et annuler les réquisitions'),
+  (gen_random_uuid()::text,'requisitions.approve','Approuver ou refuser les réquisitions'),
+  (gen_random_uuid()::text,'accounting.write','Saisir les écritures comptables et régularisations')
 ON CONFLICT ("key") DO UPDATE SET "description"=EXCLUDED."description";
 
 INSERT INTO "RolePermission" ("roleId","permissionId")
