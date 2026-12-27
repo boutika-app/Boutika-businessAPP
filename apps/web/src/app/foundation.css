@@ -703,3 +703,33 @@ html,body{background:#061d27!important}
 .accounting-disclaimer{padding:14px 16px;border-left:3px solid #d99a36;background:var(--surface,white);border-radius:8px}
 @media(max-width:760px){.accounting-page{padding:16px}.accounting-header{align-items:flex-start}.accounting-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.accounting-kpis article{padding:13px}.accounting-panels{grid-template-columns:1fr}.accounting-filters{align-items:stretch}.accounting-filters label{flex:1;min-width:125px}}
 @media(max-width:420px){.accounting-kpis{grid-template-columns:1fr 1fr}.accounting-kpis strong{font-size:16px}}
+
+
+.supplier-debts-page{max-width:1400px;margin:0 auto;padding:20px;color:var(--foreground,#183330)}
+.supplier-debts-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.supplier-debts-header p{font-size:11px;font-weight:800;letter-spacing:.15em;color:#16847d;margin:0 0 6px}
+.supplier-debts-header h1{font-size:clamp(25px,4vw,36px);margin:0 0 5px}
+.supplier-debts-header span{font-size:13px;color:var(--muted,#71817f)}
+.supplier-debts-header button,.supplier-debts-table-wrap button,.supplier-payment-panel form>div button:last-child{border:0;border-radius:11px;padding:11px 15px;background:#087f78;color:white;font-weight:750}
+.supplier-debts-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.supplier-debts-kpis article,.supplier-debts-panel,.supplier-payment-panel{background:var(--surface,white);border:1px solid var(--line,rgba(20,70,65,.12));border-radius:17px;padding:17px;min-width:0}
+.supplier-debts-kpis small{display:block;color:var(--muted,#71817f);font-size:12px}
+.supplier-debts-kpis strong{display:block;font-size:clamp(18px,2.5vw,25px);margin-top:8px;overflow-wrap:anywhere}
+.supplier-debts-panel{margin:14px 0}
+.supplier-debts-panel h2,.supplier-payment-panel h2{font-size:17px;margin:0 0 13px}
+.supplier-debts-table-wrap{overflow:auto}
+.supplier-debts-table-wrap table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.supplier-debts-table-wrap th,.supplier-debts-table-wrap td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line,rgba(20,70,65,.1))}
+.supplier-debts-table-wrap th{color:var(--muted,#71817f)}
+.supplier-debts-table-wrap td small{display:block;color:var(--muted,#71817f);margin-top:4px}
+.supplier-debts-table-wrap button{padding:8px 12px}
+.supplier-payment-panel{margin:16px 0}
+.supplier-payment-panel p{font-size:13px;color:var(--muted,#71817f)}
+.supplier-payment-panel form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.supplier-payment-panel label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.supplier-payment-panel input,.supplier-payment-panel select{min-width:0;border:1px solid var(--line,#d9e5e2);border-radius:10px;padding:11px;background:transparent;color:inherit}
+.supplier-payment-panel form>div{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px}
+.supplier-payment-panel form>div button:first-child{border:1px solid var(--line,#d9e5e2);border-radius:11px;padding:11px 15px;background:transparent;color:inherit}
+.supplier-debts-error,.supplier-debts-notice{padding:12px 14px;border-radius:11px;background:var(--surface,white);font-size:13px}
+.supplier-debts-error{color:#b33e36}.supplier-debts-notice{color:#087f78}
+@media(max-width:650px){.supplier-debts-page{padding:15px}.supplier-debts-kpis{gap:8px}.supplier-debts-kpis article{padding:12px}.supplier-debts-kpis strong{font-size:16px}.supplier-payment-panel form{grid-template-columns:1fr}.supplier-payment-panel form>div{grid-column:auto}}
