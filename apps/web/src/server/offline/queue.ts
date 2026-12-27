@@ -63,3 +63,32 @@ export async function removeOfflineOperation(operationId: string): Promise<void>
   });
   database.close();
 }
+
+
+/** Add a business mutation to the durable browser outbox. The device must already be registered by the authenticated app. */
+export async function enqueueOfflineBusinessOperation(
+  aggregateType: "SALE" | "PURCHASE" | "PAYMENT" | "PURCHASE_PAYMENT",
+  aggregateId: string,
+  payload: unknown,
+): Promise<string> {
+  if (typeof localStorage === "undefined" || typeof crypto === "undefined" || !crypto.randomUUID) {
+    throw new Error("Stockage local sécurisé indisponible.");
+  }
+  const organizationId = localStorage.getItem("boutika_organization_id");
+  const deviceId = localStorage.getItem("boutika_device_key");
+  if (!organizationId || !deviceId) {
+    throw new Error("Cet appareil doit être associé à l'entreprise avant de travailler hors connexion.");
+  }
+  const operationId = crypto.randomUUID();
+  await enqueueOfflineOperation({
+    operationId,
+    organizationId,
+    deviceId,
+    aggregateType,
+    aggregateId,
+    operationType: "CREATE",
+    payload,
+    createdAt: new Date().toISOString(),
+  });
+  return operationId;
+}
