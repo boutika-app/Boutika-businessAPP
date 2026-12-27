@@ -115,6 +115,8 @@ model Organization {
   customers Customer[]
   suppliers Supplier[]
   payments Payment[]
+  cashSessions CashSession[]
+  cashTransactions CashTransaction[]
 }
 
 model User {
@@ -132,6 +134,8 @@ model User {
   roles          UserRole[]
   devices        Device[]
   auditLogs      AuditLog[]
+  openedCashSessions CashSession[]
+  cashTransactions CashTransaction[]
   @@unique([organizationId, email])
   @@index([organizationId, status])
 }
