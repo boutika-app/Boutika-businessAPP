@@ -30,6 +30,7 @@ const administratorPermissions = [
   ["invoices.write", "Créer et gérer les factures"],
   ["users.manage", "Gérer les utilisateurs et les rôles"],
   ["reports.read", "Consulter les rapports"],
+  ["accounting.write", "Saisir les écritures comptables et régularisations"],
   ["cash.read", "Consulter la caisse et ses clôtures"],
   ["cash.write", "Ouvrir, clôturer et enregistrer les opérations de caisse"],
   ["settings.manage", "Gérer les paramètres de l'entreprise"],
