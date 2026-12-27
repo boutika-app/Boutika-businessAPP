@@ -83,7 +83,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
   const [showAllActivities, setShowAllActivities] = useState(false);
   const allowed = modules.map((m) => ({
     ...m,
-    available: m.available && (m.label === "Produits" ? permissions.includes("products.read") : m.label === "Stock" ? permissions.includes("stock.read") : m.label === "Ventes" || m.label === "Clients" ? permissions.includes("sales.read") : m.label === "Achats" || m.label === "Fournisseurs" ? permissions.includes("purchases.read") : m.label === "Rapports" ? permissions.includes("reports.read") : m.label === "Gestion de caisse" ? permissions.includes("cash.read") : true),
+    available: m.available && (m.label === "Produits" ? permissions.includes("products.read") : m.label === "Stock" ? permissions.includes("stock.read") : m.label === "Ventes" || m.label === "Clients" ? permissions.includes("sales.read") : m.label === "Achats" || m.label === "Fournisseurs" ? permissions.includes("purchases.read") : m.label === "Rapports" || m.label === "Comptabilité" ? permissions.includes("reports.read") : m.label === "Gestion de caisse" ? permissions.includes("cash.read") : true),
   }));
 
   useEffect(() => {
