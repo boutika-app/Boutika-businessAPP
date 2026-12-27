@@ -33,6 +33,9 @@ export async function GET(request: NextRequest) {
         { organizationId: session.company.id, code: "661", name: "Charges de personnel", type: "EXPENSE", isSystem: true },
         { organizationId: session.company.id, code: "701", name: "Ventes de marchandises", type: "REVENUE", isSystem: true },
         { organizationId: session.company.id, code: "445", name: "Taxes sur le chiffre d’affaires", type: "LIABILITY", isSystem: true },
+        { organizationId: session.company.id, code: "471", name: "Compte d’attente et apports de caisse", type: "EQUITY", isSystem: true },
+        { organizationId: session.company.id, code: "658", name: "Écarts de caisse", type: "EXPENSE", isSystem: true },
+        { organizationId: session.company.id, code: "758", name: "Produits divers et écarts positifs", type: "REVENUE", isSystem: true },
       ],
       skipDuplicates: true,
     });
