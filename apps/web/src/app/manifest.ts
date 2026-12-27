@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Gestion commerciale, stocks et ventes, même hors connexion.",
     start_url: "/",
     display: "standalone",
-    background_color: "#12072a",
-    theme_color: "#26104b",
+    background_color: "#061d27",
+    theme_color: "#03464a",
     lang: "fr",
     icons: [{ src: "/assets/branding/boutika_logo_vertical.png", sizes: "512x512", type: "image/png", purpose: "any" }]
   };
