@@ -19,26 +19,6 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    await prisma.ledgerAccount.createMany({
-      data: [
-        { organizationId: session.company.id, code: "31", name: "Stocks de marchandises", type: "ASSET", isSystem: true },
-        { organizationId: session.company.id, code: "401", name: "Fournisseurs", type: "LIABILITY", isSystem: true },
-        { organizationId: session.company.id, code: "411", name: "Clients", type: "ASSET", isSystem: true },
-        { organizationId: session.company.id, code: "521", name: "Banques", type: "ASSET", isSystem: true },
-        { organizationId: session.company.id, code: "571", name: "Caisse espèces", type: "ASSET", isSystem: true },
-        { organizationId: session.company.id, code: "580", name: "Mobile Money", type: "ASSET", isSystem: true },
-        { organizationId: session.company.id, code: "601", name: "Achats de marchandises", type: "EXPENSE", isSystem: true },
-        { organizationId: session.company.id, code: "603", name: "Variation des stocks", type: "EXPENSE", isSystem: true },
-        { organizationId: session.company.id, code: "625", name: "Transports et déplacements", type: "EXPENSE", isSystem: true },
-        { organizationId: session.company.id, code: "661", name: "Charges de personnel", type: "EXPENSE", isSystem: true },
-        { organizationId: session.company.id, code: "701", name: "Ventes de marchandises", type: "REVENUE", isSystem: true },
-        { organizationId: session.company.id, code: "445", name: "Taxes sur le chiffre d’affaires", type: "LIABILITY", isSystem: true },
-        { organizationId: session.company.id, code: "471", name: "Compte d’attente et apports de caisse", type: "EQUITY", isSystem: true },
-        { organizationId: session.company.id, code: "658", name: "Écarts de caisse", type: "EXPENSE", isSystem: true },
-        { organizationId: session.company.id, code: "758", name: "Produits divers et écarts positifs", type: "REVENUE", isSystem: true },
-      ],
-      skipDuplicates: true,
-    });
     const [accounts, entries] = await Promise.all([
       prisma.ledgerAccount.findMany({
         where: { organizationId: session.company.id, isActive: true },
