@@ -14,7 +14,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fr">
       <head>
-        <meta name="theme-color" content="#10051d" />
+        <meta name="theme-color" content="#061d27" />
         <link rel="preload" as="image" href="/assets/branding/bck_mobile.png" fetchPriority="high" />
         <link rel="preload" as="image" href="/assets/branding/dtech-logo.png" fetchPriority="high" />
         <link rel="preload" as="image" href="/assets/branding/boutika_logo_vertical.png" fetchPriority="high" />
