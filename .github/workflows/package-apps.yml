@@ -6,7 +6,7 @@ on:
       server_url:
         description: "URL HTTPS de la version BOUTIKä à embarquer"
         required: true
-        default: "https://dtech-boutika.vercel.app"
+        default: "https://boutika-businessapp-git-feat-boutika-foundation-v1-boutika-app.vercel.app"
 
 permissions:
   contents: read
@@ -18,6 +18,8 @@ jobs:
       BOUTIKA_SERVER_URL: ${{ inputs.server_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Preview URL
+        run: node -e "const u=new URL(process.env.BOUTIKA_SERVER_URL); if(u.protocol!==\x27https:\x27 || u.hostname===\x27dtech-boutika.vercel.app\x27) process.exit(1)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -50,6 +52,8 @@ jobs:
       BOUTIKA_SERVER_URL: ${{ inputs.server_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Preview URL
+        run: node -e "const u=new URL(process.env.BOUTIKA_SERVER_URL); if(u.protocol!==\x27https:\x27 || u.hostname===\x27dtech-boutika.vercel.app\x27) process.exit(1)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
