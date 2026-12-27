@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
       }
 
       if (!demoMode && totalAmount > 0) {
-        const costOfGoods = lines.reduce((sum, line) => sum + line.quantity * Number(line.product.purchasePrice), 0);
+        const costOfGoods = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitCost), 0);
         const journalLines = [
           { accountCode: "411", debit: totalAmount, credit: 0, label: "Créance client · " + reference },
           { accountCode: "701", debit: 0, credit: totalAmount, label: "Vente de marchandises · " + reference },
