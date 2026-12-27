@@ -1,0 +1,130 @@
+import { randomUUID } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "../../../server/infrastructure/prisma";
+import { getAuthenticatedSession } from "../../../server/auth/session";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const schema = z.object({
+  idempotencyKey: z.string().uuid(),
+  items: z.array(z.object({
+    productId: z.string().min(1),
+    quantity: z.number().finite().positive().max(1_000_000),
+  }).strict()).min(1).max(200),
+}).strict();
+
+export async function POST(request: NextRequest) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
+  const session = await getAuthenticatedSession();
+  if (!session) return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
+  if (!session.permissions.includes("sales.write")) return NextResponse.json({ error: "Permission insuffisante." }, { status: 403 });
+
+  let input: z.infer<typeof schema>;
+  try { input = schema.parse(await request.json()); }
+  catch { return NextResponse.json({ error: "Panier de vente invalide." }, { status: 400 }); }
+
+  // Combine duplicate product lines before validating and decrementing stock.
+  const quantities = new Map<string, number>();
+  for (const item of input.items) quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
+  if ([...quantities.values()].some(quantity => !Number.isFinite(quantity) || quantity > 1_000_000)) {
+    return NextResponse.json({ error: "Quantité totale invalide." }, { status: 400 });
+  }
+
+  try {
+    const result = await prisma.$transaction(async tx => {
+      const previous = await tx.sale.findFirst({
+        where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey },
+        include: { items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+      });
+      if (previous) return { sale: previous, replayed: true };
+
+      const ids = [...quantities.keys()];
+      const products = await tx.product.findMany({
+        where: { organizationId: session.company.id, id: { in: ids }, status: "ACTIVE", isDemo: false },
+      });
+      if (products.length !== ids.length) throw new Error("PRODUCT_NOT_FOUND");
+
+      const lines = products.map(product => {
+        const quantity = quantities.get(product.id)!;
+        return { product, quantity, unitPrice: product.sellingPrice };
+      });
+      const reference = `VTE-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
+      const sale = await tx.sale.create({
+        data: {
+          organizationId: session.company.id,
+          reference,
+          idempotencyKey: input.idempotencyKey,
+          items: { create: lines.map(line => ({
+            productId: line.product.id,
+            quantity: line.quantity,
+            unitPrice: line.unitPrice,
+          })) },
+        },
+        include: { items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+      });
+
+      for (const line of lines) {
+        const updated = await tx.product.updateMany({
+          where: {
+            id: line.product.id,
+            organizationId: session.company.id,
+            status: "ACTIVE",
+            stockQuantity: { gte: line.quantity },
+          },
+          data: { stockQuantity: { decrement: line.quantity } },
+        });
+        if (updated.count !== 1) throw new Error("INSUFFICIENT_STOCK");
+        await tx.stockMovement.create({
+          data: {
+            organizationId: session.company.id,
+            productId: line.product.id,
+            type: "SALE",
+            quantity: -line.quantity,
+            unitCost: line.product.purchasePrice,
+            note: `Vente ${reference}`,
+          },
+        });
+      }
+
+      await tx.auditLog.create({
+        data: {
+          organizationId: session.company.id,
+          actorUserId: session.user.id,
+          action: "SALE_CREATED",
+          resource: "Sale",
+          resourceId: sale.id,
+          metadata: { reference, lineCount: lines.length, idempotencyKey: input.idempotencyKey },
+        },
+      });
+      return { sale, replayed: false };
+    }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 15_000 });
+
+    const total = result.sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0);
+    return NextResponse.json({
+      created: true,
+      replayed: result.replayed,
+      sale: {
+        id: result.sale.id,
+        reference: result.sale.reference,
+        createdAt: result.sale.createdAt.toISOString(),
+        total,
+        items: result.sale.items.map(item => ({
+          productId: item.productId,
+          name: item.product.name,
+          sku: item.product.sku,
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
+          lineTotal: Number(item.quantity) * Number(item.unitPrice),
+        })),
+      },
+    }, { status: result.replayed ? 200 : 201, headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return NextResponse.json({ error: "Un ou plusieurs produits sont introuvables ou indisponibles." }, { status: 404 });
+    if (error instanceof Error && error.message === "INSUFFICIENT_STOCK") return NextResponse.json({ error: "Stock insuffisant : la vente n’a pas été enregistrée." }, { status: 409 });
+    return NextResponse.json({ error: "Enregistrement de la vente impossible." }, { status: 503 });
+  }
+}
