@@ -1,0 +1,109 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+type Product = { id: string; sku: string; name: string; category: string; unit: string; sellingPrice: number; stockQuantity: number; imageUrl: string | null; lowStock: boolean };
+type CartLine = { product: Product; quantity: number };
+type Sale = { id: string; reference: string; createdAt: string; total: number; items: { productId: string; name: string; sku: string; unit: string; quantity: number; unitPrice: number; lineTotal: number }[] };
+
+export default function SalesClient({ canWrite, currency }: { canWrite: boolean; currency: string }) {
+  const [products,setProducts]=useState<Product[]>([]);
+  const [cart,setCart]=useState<CartLine[]>([]);
+  const [sales,setSales]=useState<Sale[]>([]);
+  const [query,setQuery]=useState("");
+  const [historyQuery,setHistoryQuery]=useState("");
+  const [from,setFrom]=useState("");
+  const [to,setTo]=useState("");
+  const [view,setView]=useState<"pos"|"history">("pos");
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  const [lastSale,setLastSale]=useState<Sale|null>(null);
+
+  const money=useCallback((amount:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(amount)+" "+currency,[currency]);
+  const loadProducts=useCallback(async()=>{
+    const response=await fetch("/api/products",{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Impossible de charger les produits.");
+    setProducts(data.products);
+  },[]);
+  const loadSales=useCallback(async()=>{
+    const params=new URLSearchParams();
+    if(historyQuery.trim())params.set("q",historyQuery.trim());
+    if(from)params.set("from",new Date(from+"T00:00:00").toISOString());
+    if(to)params.set("to",new Date(to+"T23:59:59.999").toISOString());
+    const response=await fetch("/api/sales?"+params.toString(),{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Impossible de charger l’historique.");
+    setSales(data.sales);
+  },[historyQuery,from,to]);
+  const load=useCallback(async()=>{
+    setLoading(true);setError("");
+    try{await Promise.all([loadProducts(),loadSales()]);}
+    catch(cause){setError(cause instanceof Error?cause.message:"Chargement impossible.");}
+    finally{setLoading(false);}
+  },[loadProducts,loadSales]);
+  useEffect(()=>{void load()},[load]);
+
+  const visibleProducts=useMemo(()=>products.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase())).filter(p=>p.stockQuantity>0),[products,query]);
+  const total=cart.reduce((sum,line)=>sum+line.quantity*line.product.sellingPrice,0);
+  function add(product:Product){setCart(current=>{const existing=current.find(line=>line.product.id===product.id);if(existing)return current.map(line=>line.product.id===product.id?{...line,quantity:Math.min(line.quantity+1,product.stockQuantity)}:line);return [...current,{product,quantity:1}]})}
+  function setQuantity(id:string,value:number){setCart(current=>current.map(line=>line.product.id===id?{...line,quantity:Math.max(1,Math.min(Number.isFinite(value)?value:1,line.product.stockQuantity))}:line))}
+  function remove(id:string){setCart(current=>current.filter(line=>line.product.id!==id))}
+
+  async function validateSale(){
+    if(!cart.length)return;
+    setBusy(true);setError("");setNotice("");setLastSale(null);
+    try{
+      const response=await fetch("/api/sales",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idempotencyKey:crypto.randomUUID(),items:cart.map(line=>({productId:line.product.id,quantity:line.quantity}))})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"La vente n’a pas pu être enregistrée.");
+      setLastSale(data.sale);setNotice("Vente enregistrée : "+data.sale.reference);setCart([]);
+      await Promise.all([loadProducts(),loadSales()]);
+    }catch(cause){setError(cause instanceof Error?cause.message:"Échec de la vente.");}
+    finally{setBusy(false);}
+  }
+
+  function printSale(sale:Sale){
+    const rows=sale.items.map(item=>"<tr><td>"+escapeHtml(item.name)+"</td><td>"+item.quantity+" "+escapeHtml(item.unit)+"</td><td>"+money(item.unitPrice)+"</td><td>"+money(item.lineTotal)+"</td></tr>").join("");
+    const html="<!doctype html><html lang='fr'><meta charset='utf-8'><title>"+escapeHtml(sale.reference)+"</title><style>body{font:14px Arial;padding:24px;color:#123}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}tfoot{font-weight:bold}</style><h1>BOUTIKä</h1><p>Ticket de vente · "+escapeHtml(sale.reference)+"</p><p>"+new Date(sale.createdAt).toLocaleString("fr-FR")+"</p><table><thead><tr><th>Article</th><th>Qté</th><th>Prix</th><th>Total</th></tr></thead><tbody>"+rows+"</tbody></table><h2>Total : "+money(sale.total)+"</h2><script>window.onload=()=>window.print()</script></html>";
+    const popup=window.open("","_blank","width=760,height=800");
+    if(!popup){setError("Autorisez les fenêtres contextuelles pour imprimer le ticket.");return;}
+    popup.document.write(html);popup.document.close();
+  }
+  function escapeHtml(value:string){return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]||char));}
+
+  return <div className="sales-workspace">
+    {error&&<p className="catalog-feedback catalog-error" role="alert">{error}</p>}
+    {notice&&<p className="catalog-feedback" role="status">{notice}</p>}
+    <div className="sales-view-tabs"><button className={view==="pos"?"is-active":""} onClick={()=>setView("pos")} type="button">＋ Nouvelle vente</button><button className={view==="history"?"is-active":""} onClick={()=>setView("history")} type="button">Historique des ventes</button></div>
+    {view==="pos"&&<div className="sales-pos-layout">
+      <section className="sales-products-panel">
+        <div className="sales-panel-heading"><div><span>POINT DE VENTE</span><h2>Choisir des produits</h2></div><strong>{visibleProducts.length} article(s)</strong></div>
+        <input className="sales-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher par nom ou référence…"/>
+        {loading?<p className="catalog-empty">Chargement des produits…</p>:visibleProducts.length===0?<p className="catalog-empty">Aucun produit disponible en stock.</p>:<div className="sales-product-grid">{visibleProducts.map(product=><button type="button" className="sales-product-tile" key={product.id} onClick={()=>add(product)} disabled={!canWrite}>
+          <span className="sales-product-image">{product.imageUrl?<img src={product.imageUrl} alt=""/>:<b>▧</b>}</span><strong>{product.name}</strong><small>{product.category}</small><b className="sales-product-price">{money(product.sellingPrice)}</b><em>{product.stockQuantity} {product.unit} disponible(s)</em>
+        </button>)}</div>}
+      </section>
+      <aside className="sales-cart-panel">
+        <div className="sales-panel-heading"><div><span>COMMANDE EN COURS</span><h2>Panier</h2></div><strong>{cart.length} ligne(s)</strong></div>
+        <div className="sales-cart-lines">{cart.length===0?<p className="catalog-empty">Sélectionnez les produits à vendre.</p>:cart.map(line=><div className="sales-cart-line" key={line.product.id}>
+          <div><strong>{line.product.name}</strong><small>{money(line.product.sellingPrice)} / {line.product.unit}</small></div>
+          <input aria-label={"Quantité "+line.product.name} type="number" min="1" max={line.product.stockQuantity} step="1" value={line.quantity} onChange={e=>setQuantity(line.product.id,Number(e.target.value))}/>
+          <b>{money(line.quantity*line.product.sellingPrice)}</b><button type="button" aria-label={"Retirer "+line.product.name} onClick={()=>remove(line.product.id)}>×</button>
+        </div>)}</div>
+        <div className="sales-cart-total"><span>Total à payer</span><strong>{money(total)}</strong></div>
+        {canWrite?<button className="sales-confirm-button" type="button" onClick={()=>void validateSale()} disabled={busy||cart.length===0}>{busy?"Validation…":"Valider la vente"}</button>:<p className="catalog-readonly">Consultation uniquement : permission de vente manquante.</p>}
+        {lastSale&&<div className="sales-last-sale"><strong>Vente confirmée</strong><span>{lastSale.reference}</span><button type="button" onClick={()=>printSale(lastSale)}>Imprimer le ticket</button><button type="button" onClick={()=>{setView("history");setHistoryQuery(lastSale.reference)}}>Voir dans l’historique</button></div>}
+        <small className="sales-hint">La validation enregistre la vente et décrémente le stock dans une transaction.</small>
+      </aside>
+    </div>}
+    {view==="history"&&<section className="sales-history-panel">
+      <div className="sales-panel-heading"><div><span>JOURNAL COMMERCIAL</span><h2>Historique des ventes</h2></div><button type="button" onClick={()=>void loadSales()}>Actualiser</button></div>
+      <div className="sales-history-filters"><input value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)} placeholder="Référence ou produit…"/><label>Du<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>Au<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button type="button" onClick={()=>void loadSales()}>Filtrer</button></div>
+      {loading?<p className="catalog-empty">Chargement…</p>:sales.length===0?<p className="catalog-empty">Aucune vente pour cette période.</p>:<div className="catalog-table-wrap"><table><thead><tr><th>Référence</th><th>Date</th><th>Articles</th><th>Total</th><th>Action</th></tr></thead><tbody>{sales.map(sale=><tr key={sale.id}><td><strong>{sale.reference}</strong></td><td>{new Date(sale.createdAt).toLocaleString("fr-FR")}</td><td>{sale.items.length}</td><td><strong>{money(sale.total)}</strong></td><td><button type="button" className="sales-detail-button" onClick={()=>setLastSale(sale)}>Détails / ticket</button></td></tr>)}</tbody></table></div>}
+      {lastSale&&<div className="sales-detail-panel"><div className="sales-panel-heading"><div><span>FICHE DE VENTE</span><h2>{lastSale.reference}</h2></div><button type="button" onClick={()=>setLastSale(null)}>Fermer</button></div><p>{new Date(lastSale.createdAt).toLocaleString("fr-FR")}</p><div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead><tbody>{lastSale.items.map((item,index)=><tr key={item.productId+"-"+index}><td>{item.name}</td><td>{item.quantity} {item.unit}</td><td>{money(item.unitPrice)}</td><td>{money(item.lineTotal)}</td></tr>)}</tbody></table></div><h3>Total : {money(lastSale.total)}</h3><button type="button" className="sales-confirm-button" onClick={()=>printSale(lastSale)}>Imprimer le ticket</button></div>}
+    </section>}
+  </div>;
+}
