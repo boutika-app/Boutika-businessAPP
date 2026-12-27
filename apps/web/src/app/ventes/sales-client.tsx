@@ -7,7 +7,7 @@ type CartLine = { product: Product; quantity: number };
 type Customer = { id: string; name: string; phone: string | null; email: string | null };
 type Sale = { id: string; reference: string; createdAt: string; total: number; paid?: number; due?: number; customer?: { id: string; name: string; phone: string | null } | null; items: { productId: string; name: string; sku: string; unit: string; quantity: number; unitPrice: number; lineTotal: number }[] };
 
-export default function SalesClient({ canWrite, currency }: { canWrite: boolean; currency: string }) {
+export default function SalesClient({ canWrite, currency, initialView = "history" }: { canWrite: boolean; currency: string; initialView?: "pos" | "history" }) {
   const [products,setProducts]=useState<Product[]>([]);
   const [customers,setCustomers]=useState<Customer[]>([]);
   const [customerId,setCustomerId]=useState("");
@@ -21,7 +21,7 @@ export default function SalesClient({ canWrite, currency }: { canWrite: boolean;
   const [historyQuery,setHistoryQuery]=useState("");
   const [from,setFrom]=useState("");
   const [to,setTo]=useState("");
-  const [view,setView]=useState<"pos"|"history">("pos");
+  const [view,setView]=useState<"pos"|"history">(initialView);
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
