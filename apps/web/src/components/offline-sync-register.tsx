@@ -51,7 +51,9 @@ export function OfflineSyncRegister() {
       }
 
       for (const operation of business) {
-        const response = await fetch(BUSINESS_ENDPOINTS[operation.aggregateType], {
+        const endpoint = BUSINESS_ENDPOINTS[operation.aggregateType];
+        if (!endpoint) continue;
+        const response = await fetch(endpoint, {
           method: "POST",
           headers: {"Content-Type":"application/json"},
           body: JSON.stringify(operation.payload),
