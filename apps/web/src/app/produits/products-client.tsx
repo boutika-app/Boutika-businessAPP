@@ -73,7 +73,7 @@ export default function ProductsClient({ canWrite, canManageDemo, currency }: { 
     try {
       const response = await fetch("/api/categories", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: categoryName, color: "#6B4A91" }),
+        body: JSON.stringify({ name: categoryName, color: "#05635F" }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Création impossible.");
