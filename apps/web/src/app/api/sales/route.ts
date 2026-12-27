@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
         where: { organizationId: session.company.id, idempotencyKey: input.idempotencyKey },
         include: { customer: { select: { id: true, name: true, phone: true } }, payments: true, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
       });
-      if (previous) return { sale: previous, replayed: true };
+      if (previous) return { sale: previous, replayed: true, paid: previous.payments.reduce((sum, payment) => sum + Number(payment.amount), 0) };
 
       const ids = [...quantities.keys()];
       const products = await tx.product.findMany({
@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
           metadata: { reference, lineCount: lines.length, idempotencyKey: input.idempotencyKey },
         },
       });
-      return { sale, replayed: false };
+      return { sale, replayed: false, paid: input.payment?.amount ?? 0 };
     }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 15_000 });
 
     const total = result.sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0);
@@ -173,8 +173,8 @@ export async function POST(request: NextRequest) {
         reference: result.sale.reference,
         createdAt: result.sale.createdAt.toISOString(),
         customer: result.sale.customer ? { id: result.sale.customer.id, name: result.sale.customer.name, phone: result.sale.customer.phone } : null,
-        paid: input.payment?.amount ?? 0,
-        due: Math.max(0, total - (input.payment?.amount ?? 0)),
+        paid: result.paid,
+        due: Math.max(0, total - result.paid),
         total,
         items: result.sale.items.map(item => ({
           productId: item.productId,
