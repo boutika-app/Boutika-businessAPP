@@ -54,7 +54,8 @@ export async function POST(request: NextRequest) {
           knownDevice.organizationId === user.organizationId &&
           (!knownDevice.licenseId ||
             knownDevice.licenseId === activeLicense.id ||
-            knownDevice.license?.status !== "ACTIVE" ||
+            !knownDevice.license ||
+            knownDevice.license.status !== "ACTIVE" ||
             Boolean(knownDevice.license.expiresAt && knownDevice.license.expiresAt <= new Date()))
         );
 
