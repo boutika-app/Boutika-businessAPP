@@ -15,27 +15,21 @@ const schema = z.object({
 }).strict();
 
 const administratorPermissions = [
-  ["products.read", "Consulter le catalogue des produits"],
-  ["products.write", "Créer et modifier les produits"],
-  ["stock.read", "Consulter les stocks"],
-  ["stock.write", "Gérer les mouvements de stock"],
-  ["sales.read", "Consulter les ventes"],
-  ["sales.write", "Enregistrer les ventes et encaissements"],
-  ["purchases.read", "Consulter les achats"],
-  ["purchases.write", "Gérer les achats"],
-  ["requisitions.read", "Consulter les demandes de réquisition"],
-  ["requisitions.write", "Créer, recevoir et annuler les réquisitions"],
-  ["requisitions.approve", "Approuver ou refuser les réquisitions"],
-  ["invoices.read", "Consulter les factures"],
-  ["invoices.write", "Créer et gérer les factures"],
-  ["users.manage", "Gérer les utilisateurs et les rôles"],
-  ["reports.read", "Consulter les rapports"],
-  ["accounting.write", "Saisir les écritures comptables et régularisations"],
-  ["cash.read", "Consulter la caisse et ses clôtures"],
-  ["cash.write", "Ouvrir, clôturer et enregistrer les opérations de caisse"],
-  ["settings.manage", "Gérer les paramètres de l'entreprise"],
-  ["infrastructure.manage", "Administrer l'infrastructure"],
+  ["products.read", "Consulter le catalogue des produits"], ["products.write", "Créer et modifier les produits"],
+  ["stock.read", "Consulter les stocks"], ["stock.write", "Gérer les mouvements de stock"],
+  ["sales.read", "Consulter les ventes"], ["sales.write", "Enregistrer les ventes et encaissements"],
+  ["purchases.read", "Consulter les achats"], ["purchases.write", "Gérer les achats"],
+  ["requisitions.read", "Consulter les demandes de réquisition"], ["requisitions.write", "Créer, recevoir et annuler les réquisitions"],
+  ["requisitions.approve", "Approuver ou refuser les réquisitions"], ["invoices.read", "Consulter les factures"],
+  ["invoices.write", "Créer et gérer les factures"], ["users.manage", "Gérer les utilisateurs et les rôles"],
+  ["reports.read", "Consulter les rapports"], ["accounting.write", "Saisir les écritures comptables et régularisations"],
+  ["cash.read", "Consulter la caisse et ses clôtures"], ["cash.write", "Ouvrir, clôturer et enregistrer les opérations de caisse"],
+  ["settings.manage", "Gérer les paramètres de l'entreprise"], ["infrastructure.manage", "Administrer l'infrastructure"],
 ] as const;
+
+function isUniqueViolation(error: unknown) {
+  return typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2002";
+}
 
 export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
@@ -43,29 +37,37 @@ export async function POST(request: NextRequest) {
   }
   let input: z.infer<typeof schema>;
   try { input = schema.parse(await request.json()); }
-  catch { return NextResponse.json({ error: "Informations administrateur invalides." }, { status: 400 }); }
+  catch { return NextResponse.json({ error: "Informations administrateur invalides. Vérifiez le nom, l’identifiant et le mot de passe (6 caractères minimum)." }, { status: 400 }); }
 
   try {
+    const usernameExists = await prisma.user.findFirst({
+      where: { username: { equals: input.username, mode: "insensitive" } },
+      select: { id: true },
+    });
+    if (usernameExists) return NextResponse.json({ error: "Ce nom d’utilisateur est déjà utilisé. Choisissez un autre identifiant." }, { status: 409 });
+
     const user = await prisma.$transaction(async tx => {
       const organization = await tx.organization.findUnique({
         where: { id: input.organizationId },
         include: { licenses: true, users: { select: { id: true } } },
       });
       const keyHash = createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
-      const activeLicense = organization?.licenses.some(license =>
-        license.keyHash === keyHash && license.status === "ACTIVE" && license.activationDeviceId === input.deviceKey && Boolean(license.companySetupCompletedAt) && !license.setupCompletedAt && (!license.expiresAt || license.expiresAt > new Date()),
+      const licenseForDevice = organization?.licenses.find(license => license.keyHash === keyHash);
+      const validSetupLicense = Boolean(
+        licenseForDevice &&
+        licenseForDevice.status === "ACTIVE" &&
+        licenseForDevice.activationDeviceId === input.deviceKey &&
+        licenseForDevice.companySetupCompletedAt &&
+        !licenseForDevice.setupCompletedAt &&
+        (!licenseForDevice.expiresAt || licenseForDevice.expiresAt > new Date())
       );
-      if (!organization || organization.users.length > 0 || !activeLicense) throw new Error("SETUP_NOT_ALLOWED");
+      if (!organization || organization.users.length > 0 || !validSetupLicense || !licenseForDevice) throw new Error("SETUP_NOT_ALLOWED");
 
       const role = await tx.role.create({
         data: { organizationId: organization.id, name: "Administrateur", description: "Accès complet à l’entreprise" },
       });
       for (const [key, description] of administratorPermissions) {
-        const permission = await tx.permission.upsert({
-          where: { key },
-          create: { key, description },
-          update: { description },
-        });
+        const permission = await tx.permission.upsert({ where: { key }, create: { key, description }, update: { description } });
         await tx.rolePermission.create({ data: { roleId: role.id, permissionId: permission.id } });
       }
 
@@ -80,8 +82,7 @@ export async function POST(request: NextRequest) {
         },
         include: { organization: true },
       });
-      const licenseForDevice = organization.licenses.find(license => license.keyHash === keyHash);
-      if (!licenseForDevice) throw new Error("SETUP_NOT_ALLOWED");
+
       await tx.device.updateMany({
         where: { licenseId: licenseForDevice.id, deviceKey: { not: input.deviceKey }, revokedAt: null },
         data: { revokedAt: new Date() },
@@ -93,7 +94,7 @@ export async function POST(request: NextRequest) {
       });
 
       const finalized = await tx.license.updateMany({
-        where: { organizationId: organization.id, keyHash, status: "ACTIVE", activationDeviceId: input.deviceKey, setupCompletedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+        where: { id: licenseForDevice.id, organizationId: organization.id, keyHash, status: "ACTIVE", activationDeviceId: input.deviceKey, setupCompletedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
         data: { setupCompletedAt: new Date() },
       });
       if (finalized.count !== 1) throw new Error("LICENSE_FINALIZATION_FAILED");
@@ -112,11 +113,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message === "SETUP_NOT_ALLOWED" || message === "LICENSE_FINALIZATION_FAILED") {
-      return NextResponse.json({ error: "Configuration déjà terminée ou licence indisponible." }, { status: 409 });
+      return NextResponse.json({ error: "Configuration déjà terminée ou licence indisponible. Revenez à l’étape Licence pour vérifier son état." }, { status: 409 });
     }
-    if (message.includes("Unique constraint")) {
-      return NextResponse.json({ error: "Ce nom d’utilisateur est déjà utilisé." }, { status: 409 });
+    if (isUniqueViolation(error)) {
+      return NextResponse.json({ error: "Un identifiant administrateur ou un rôle existe déjà. Choisissez un autre nom d’utilisateur puis réessayez." }, { status: 409 });
     }
-    return NextResponse.json({ error: "Création du compte administrateur impossible." }, { status: 500 });
+    console.error("[BOUTIKA_ADMIN_SETUP]", error);
+    return NextResponse.json({ error: "Création du compte administrateur impossible. Réessayez ; aucune modification partielle n’a été enregistrée." }, { status: 500 });
   }
 }

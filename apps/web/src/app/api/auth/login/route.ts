@@ -33,25 +33,44 @@ export async function POST(request: NextRequest) {
       await registerFailedLogin(throttleId);
       return NextResponse.json({ error: "Nom d’utilisateur ou mot de passe incorrect." }, { status: 401 });
     }
+
     const activeLicense = await prisma.license.findFirst({
       where: { organizationId: user.organizationId, status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
       include: { devices: { where: { revokedAt: null }, select: { id: true, deviceKey: true } } },
     });
     if (!activeLicense) return NextResponse.json({ error: "La licence de cette entreprise n’est plus active." }, { status: 403 });
+
     if (input.deviceKey) {
-      const knownDevice = await prisma.device.findUnique({ where: { deviceKey: input.deviceKey } });
-      if (knownDevice && knownDevice.organizationId !== user.organizationId) {
-        return NextResponse.json({ error: "Cet appareil est déjà associé à une autre entreprise." }, { status: 409 });
-      }
-      const alreadyLinked = activeLicense.devices.some(device => device.deviceKey === input.deviceKey);
-      if (!alreadyLinked && activeLicense.devices.length >= activeLicense.maxDevices) {
-        return NextResponse.json({ error: "Le nombre maximal d’appareils autorisés par cette licence est atteint." }, { status: 409 });
-      }
-      await prisma.device.upsert({
-        where: { deviceKey: input.deviceKey },
-        create: { deviceKey: input.deviceKey, organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, label: "Appareil lié", lastSeenAt: new Date() },
-        update: { organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, lastSeenAt: new Date(), revokedAt: null },
-      });
+      const deviceResult = await prisma.$transaction(async tx => {
+        const knownDevice = await tx.device.findUnique({ where: { deviceKey: input.deviceKey! }, include: { license: { select: { status: true, expiresAt: true } } } });
+        if (knownDevice && knownDevice.organizationId !== user.organizationId) {
+          return { ok: false as const, reason: "Cet appareil est déjà associé à une autre entreprise." };
+        }
+
+        const alreadyLinked = activeLicense.devices.some(device => device.deviceKey === input.deviceKey);
+        const isActivationDevice = activeLicense.activationDeviceId === input.deviceKey;
+        const canReuseKnownDevice = Boolean(
+          knownDevice &&
+          knownDevice.organizationId === user.organizationId &&
+          (!knownDevice.licenseId ||
+            knownDevice.licenseId === activeLicense.id ||
+            knownDevice.license?.status !== "ACTIVE" ||
+            Boolean(knownDevice.license.expiresAt && knownDevice.license.expiresAt <= new Date()))
+        );
+
+        if (!alreadyLinked && !isActivationDevice && !canReuseKnownDevice && activeLicense.devices.length >= activeLicense.maxDevices) {
+          return { ok: false as const, reason: "Le nombre maximal d’appareils autorisés par cette licence est atteint. Réutilisez un appareil déjà associé ou libérez une place depuis l’administration des licences." };
+        }
+
+        await tx.device.upsert({
+          where: { deviceKey: input.deviceKey! },
+          create: { deviceKey: input.deviceKey!, organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, label: "Appareil lié", lastSeenAt: new Date() },
+          update: { organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, lastSeenAt: new Date(), revokedAt: null },
+        });
+        return { ok: true as const };
+      }, { isolationLevel: "Serializable" });
+
+      if (!deviceResult.ok) return NextResponse.json({ error: deviceResult.reason }, { status: 409 });
     }
 
     await clearLoginFailures(throttleId);
