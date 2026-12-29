@@ -1724,3 +1724,25 @@ html,body{background:#061d27!important}
   .products-reference-screen .catalog-product-info{padding:5px!important}
   .products-reference-screen .catalog-product-price{font-size:9px!important}
 }
+
+
+/* Navigation basse commune injectée au niveau racine pour toutes les pages connectées. */
+.boutika-main-bottom-nav{
+  position:fixed!important;z-index:100!important;left:10px!important;right:10px!important;
+  bottom:max(8px,env(safe-area-inset-bottom))!important;min-height:62px!important;
+  display:flex!important;align-items:center!important;justify-content:space-around!important;gap:4px!important;
+  padding:6px 5px!important;border:1px solid rgba(141,211,199,.24)!important;border-radius:19px!important;
+  background:linear-gradient(105deg,#032b31 0%,#03464a 56%,#061d27 100%)!important;
+  box-shadow:0 -5px 24px rgba(0,24,31,.24),0 9px 24px rgba(0,24,31,.2)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+.boutika-main-bottom-nav a{
+  min-width:0!important;min-height:46px!important;flex:1 1 0!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:2px!important;color:#fff!important;text-decoration:none!important;font-size:20px!important;font-weight:800!important;
+}
+.boutika-main-bottom-nav a>span{font-size:22px!important;line-height:1!important;color:inherit!important}
+.boutika-main-bottom-nav a small{font-size:9px!important;line-height:1.1!important;font-weight:700!important;color:inherit!important}
+.boutika-main-bottom-nav a.is-active,.boutika-main-bottom-nav a.is-active>span,.boutika-main-bottom-nav a.is-active small{color:#ff9418!important}
+.boutika-dashboard,.module-screen,.sales-reference-screen,.products-reference-screen{padding-bottom:104px!important}
+@media(max-width:380px){.boutika-main-bottom-nav{left:7px!important;right:7px!important;min-height:58px!important}.boutika-main-bottom-nav a small{font-size:8px!important}}
