@@ -2296,3 +2296,50 @@ button:active{transform:scale(.98)}
   transform:translateY(-2px)!important;
 }
 .onboarding-screen .onboarding-choice.onboarding-reference-choice:active{transform:scale(.985)!important}
+
+
+
+/* Connexion — médaillon circulaire adaptatif au contraste du logo de l'entreprise. */
+.login-screen .login-brand{
+  width:100%!important;max-width:440px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;text-align:center!important;
+  margin:0 auto clamp(28px,5vh,46px)!important;padding:0!important;
+}
+.login-screen .company-logo-slot{
+  width:clamp(104px,28vw,144px)!important;
+  height:clamp(104px,28vw,144px)!important;
+  min-width:clamp(104px,28vw,144px)!important;
+  min-height:clamp(104px,28vw,144px)!important;
+  aspect-ratio:1/1!important;flex:0 0 auto!important;
+  display:grid!important;place-items:center!important;
+  overflow:hidden!important;border-radius:50%!important;
+  padding:9px!important;
+  border:2px solid rgba(206,244,235,.92)!important;
+  box-shadow:0 10px 30px rgba(0,12,22,.34),0 0 0 6px rgba(67,173,154,.13),inset 0 1px 4px rgba(255,255,255,.5)!important;
+  transition:background .2s ease,border-color .2s ease!important;
+}
+.login-screen .company-logo-slot.logo-tone-dark{
+  background:radial-gradient(circle at 35% 28%,#fff 0%,#f4f8f6 62%,#dce9e5 100%)!important;
+  border-color:#f4fffb!important;
+}
+.login-screen .company-logo-slot.logo-tone-light{
+  background:radial-gradient(circle at 35% 28%,#173a43 0%,#082632 68%,#041923 100%)!important;
+  border-color:#65b9a9!important;
+}
+.login-screen .company-logo-slot img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  padding:4px!important;border-radius:50%!important;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))!important;
+}
+.login-screen .company-logo-slot span{
+  display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;overflow-wrap:anywhere!important;
+  padding:8px!important;text-align:center!important;font-size:clamp(12px,3vw,17px)!important;
+  line-height:1.15!important;font-weight:850!important;color:#073d40!important;
+}
+@media(max-width:390px){
+ .login-screen .company-logo-slot{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important}
+}
