@@ -105,7 +105,7 @@ export default function SplashPage() {
             <source media="(min-width: 700px)" srcSet="/assets/branding/bck_desk.png" />
             <NextImage src="/assets/branding/bck_mobile.png" alt="" fill priority sizes="100vw" />
           </picture>
-          <span className="splash-background-shade" />
+          <span className="splash-background-shade" /><span className="splash-depth-ornaments" aria-hidden="true"><i /><i /><i /><b /><b /><b /></span>
         </div>
         <section className="dtech-intro__identity">
           <div className="dtech-intro__logo-stage">
