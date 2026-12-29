@@ -24,9 +24,6 @@ export default async function SalesPage() {
       <section className="module-content sales-reference-content">
         <SalesClient canWrite={session.permissions.includes("sales.write")} currency={session.company.currency} initialView="pos" />
       </section>
-      <nav className="sales-reference-bottom" aria-label="Navigation principale">
-        <Link href="/accueil">⌂<span>Accueil</span></Link><Link className="active" href="/ventes">🛒<span>Ventes</span></Link><Link href="/produits">◇<span>Produits</span></Link><Link href="/rapports">▥<span>Rapports</span></Link><Link href="/accueil#dashboard-activity">•••<span>Plus</span></Link>
-      </nav>
     </main>
   );
 }
