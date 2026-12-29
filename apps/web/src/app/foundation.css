@@ -1460,3 +1460,92 @@ html,body{background:#061d27!important}
 .products-reference-screen .catalog-inventory-summary strong{color:#064e49!important;font-size:clamp(12px,3.3vw,17px)!important;font-weight:900!important;overflow-wrap:anywhere!important}
 .products-reference-screen .catalog-inventory-summary i{width:1px!important;height:34px!important;background:#dce9e7!important}
 @media(max-width:360px){.products-reference-screen .catalog-inventory-summary{gap:6px!important;padding:10px!important}.products-reference-screen .catalog-inventory-summary span{font-size:8px!important}}
+
+
+/* Ajustements de fidélité mobile aux maquettes Dashboard / Ventes / Produits. */
+.boutika-dashboard .dashboard-hero{min-height:268px!important}
+.boutika-dashboard .dashboard-company-watermark{
+ opacity:1!important;filter:none!important;
+ width:48%!important;height:210px!important;top:4px!important;right:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:radial-gradient(ellipse at 72% 48%,rgba(12,112,103,.22),rgba(4,31,47,.08) 58%,transparent 78%)!important;
+}
+.boutika-dashboard .dashboard-company-logo{
+ opacity:.78!important;mix-blend-mode:screen!important;
+ object-fit:contain!important;object-position:center right!important;
+ filter:drop-shadow(0 10px 24px rgba(0,8,20,.34))!important;
+}
+.boutika-dashboard .dashboard-company-logo-filter{
+ background:linear-gradient(90deg,rgba(3,35,46,.18),rgba(3,27,43,.04) 46%,rgba(3,25,41,.14))!important;
+ box-shadow:inset 0 0 34px rgba(1,20,32,.18)!important;
+}
+.boutika-dashboard .dashboard-company-fallback{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+ color:rgba(242,255,251,.84)!important;text-align:center!important;font-size:clamp(11px,2vw,16px)!important;font-weight:850!important;
+ text-shadow:0 3px 10px rgba(0,0,0,.32)!important;
+}
+.boutika-dashboard .dashboard-profile-avatar{background:linear-gradient(145deg,#e4f1ee,#fff)!important;border:2px solid #fff!important;color:#075b55!important}
+.boutika-dashboard .dashboard-profile-avatar>span{color:#075b55!important}
+.sales-reference-screen .sales-reference-title{position:relative!important}
+.sales-reference-screen .sales-reference-date{box-shadow:0 3px 9px rgba(0,28,39,.08)!important}
+.sales-reference-screen .sales-category-chips{
+ display:flex!important;gap:8px!important;overflow-x:auto!important;padding:2px 1px 7px!important;
+ scrollbar-width:none!important;overscroll-behavior-x:contain!important;
+}
+.sales-reference-screen .sales-category-chips::-webkit-scrollbar{display:none!important}
+.sales-reference-screen .sales-category-chips button{
+ flex:0 0 auto!important;min-height:43px!important;padding:8px 13px!important;border:1px solid #dce9e7!important;
+ border-radius:14px!important;background:#fff!important;color:#31545d!important;font-size:11px!important;font-weight:750!important;
+ box-shadow:0 4px 11px rgba(7,43,55,.06)!important;
+}
+.sales-reference-screen .sales-category-chips button.is-active{
+ border-color:#00443f!important;background:linear-gradient(110deg,#00443f,#071d36)!important;color:#fff!important;
+ box-shadow:0 6px 13px rgba(0,39,43,.2)!important;
+}
+.sales-reference-screen .sales-product-tile{transition:transform .16s ease,box-shadow .16s ease!important}
+.sales-reference-screen .sales-product-tile:active{transform:scale(.975)!important}
+.products-reference-screen .catalog-category-chips{
+ display:flex!important;gap:8px!important;overflow-x:auto!important;padding:2px 1px 7px!important;
+ scrollbar-width:none!important;overscroll-behavior-x:contain!important;
+}
+.products-reference-screen .catalog-category-chips::-webkit-scrollbar{display:none!important}
+.products-reference-screen .catalog-category-chips button{
+ flex:0 0 auto!important;min-height:42px!important;padding:8px 14px!important;border:1px solid #dce9e7!important;
+ border-radius:14px!important;background:#fff!important;color:#31545d!important;font-size:11px!important;font-weight:750!important;
+ box-shadow:0 4px 11px rgba(7,43,55,.06)!important;
+}
+.products-reference-screen .catalog-category-chips button.is-active{
+ border-color:#00443f!important;background:linear-gradient(110deg,#00443f,#071d36)!important;color:#fff!important;
+}
+.products-reference-screen .catalog-stock-pill{position:absolute!important;top:9px!important;right:9px!important;padding:6px 9px!important}
+.products-reference-screen .catalog-product-card{transition:transform .16s ease,box-shadow .16s ease!important}
+.products-reference-screen .catalog-product-card:active{transform:scale(.985)!important}
+@media(max-width:760px){
+ .boutika-dashboard .dashboard-hero{min-height:236px!important}
+ .boutika-dashboard .dashboard-company-watermark{width:47%!important;height:164px!important;top:8px!important;right:0!important}
+ .boutika-dashboard .dashboard-company-logo{padding:7px!important;opacity:.78!important}
+ .sales-reference-screen .sales-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+ .sales-reference-screen .sales-product-tile{padding:6px!important;border-radius:14px!important;gap:3px!important}
+ .sales-reference-screen .sales-product-image{height:78px!important;border-radius:10px!important}
+ .sales-reference-screen .sales-product-tile>strong{font-size:10px!important;line-height:1.15!important;min-height:23px!important;overflow:hidden!important}
+ .sales-reference-screen .sales-product-tile>small{font-size:8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ .sales-reference-screen .sales-product-price{font-size:10px!important;white-space:nowrap!important}
+ .sales-reference-screen .sales-product-tile em{font-size:8px!important;white-space:nowrap!important;overflow:hidden!important}
+ .sales-reference-screen .sales-products-panel{padding:10px!important}
+ .sales-reference-screen .sales-panel-heading h2{font-size:16px!important}
+ .sales-reference-screen .sales-search-row{gap:7px!important}
+ .sales-reference-screen .sales-search{min-height:45px!important}
+ .sales-reference-screen .sales-cart-panel{padding:12px!important}
+ .products-reference-screen .catalog-product-visual{height:145px!important}
+}
+@media(max-width:390px){
+ .boutika-dashboard .dashboard-company-watermark{width:44%!important;height:148px!important}
+ .sales-reference-screen .sales-product-grid{gap:6px!important}
+ .sales-reference-screen .sales-product-image{height:68px!important}
+ .sales-reference-screen .sales-product-tile>strong{font-size:9px!important}
+ .sales-reference-screen .sales-product-price{font-size:9px!important}
+ .products-reference-screen .catalog-product-visual{height:118px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .sales-reference-screen .sales-product-tile,.products-reference-screen .catalog-product-card{transition:none!important}
+}
