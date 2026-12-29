@@ -1549,3 +1549,40 @@ html,body{background:#061d27!important}
 @media(prefers-reduced-motion:reduce){
  .sales-reference-screen .sales-product-tile,.products-reference-screen .catalog-product-card{transition:none!important}
 }
+
+
+/* Correction finale des choix de licence — cette feuille est chargée après globals.css. */
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice{
+  min-height:94px!important;
+  border:2px solid #9bcfc5!important;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease!important;
+}
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice.selected{
+  background:linear-gradient(112deg,#003f39 0%,#002b2b 58%,#00232a 100%)!important;
+  border-color:#00443e!important;
+  color:#fff!important;
+  box-shadow:0 5px 0 #001d20,0 12px 24px rgba(0,28,29,.30)!important;
+}
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice:not(.selected){
+  background:linear-gradient(112deg,#e9faf6 0%,#d4f1e9 58%,#c5e9df 100%)!important;
+  border-color:#8fcfc0!important;
+  color:#064b45!important;
+  box-shadow:0 4px 0 rgba(9,105,91,.16),0 8px 18px rgba(4,65,58,.10)!important;
+}
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice:not(.selected) strong,
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice:not(.selected) .reference-choice-icon,
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice:not(.selected) .reference-choice-arrow{
+  color:#064b45!important;
+}
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice.selected strong,
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice.selected .reference-choice-icon,
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice.selected .reference-choice-arrow{
+  color:#fff!important;
+}
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice:not(.selected):hover{
+  background:linear-gradient(112deg,#d8f5ed 0%,#bfe9dc 100%)!important;
+  border-color:#62bba9!important;
+}
+.onboarding-screen .onboarding-reference-choices .onboarding-reference-choice.selected:hover{
+  background:linear-gradient(112deg,#064b43 0%,#002629 100%)!important;
+}
