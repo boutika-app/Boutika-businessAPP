@@ -24,9 +24,6 @@ export default async function ProductsPage() {
       <section className="module-content products-reference-content">
         <ProductsClient canWrite={session.permissions.includes("products.write")} canManageDemo={session.permissions.includes("users.manage")} canSell={session.permissions.includes("sales.write")} currency={session.company.currency} />
       </section>
-      <nav className="products-reference-bottom" aria-label="Navigation principale">
-        <Link href="/accueil">⌂<span>Accueil</span></Link><Link href="/ventes">🛒<span>Ventes</span></Link><Link className="active" href="/produits">◇<span>Produits</span></Link><Link href="/rapports">▥<span>Rapports</span></Link><Link href="/accueil#dashboard-activity">•••<span>Plus</span></Link>
-      </nav>
     </main>
   );
 }
