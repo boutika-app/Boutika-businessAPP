@@ -77,3 +77,16 @@ Les écrans de splash, licence, entreprise, administrateur, connexion, tableau d
 - Les ajustements de schéma sont versionnés et appliqués uniquement dans la base Neon Preview ; l'historique Prisma est à jour.
 - La base Production n'a reçu aucune migration ni donnée de test pendant cette phase.
 - Aucun déploiement de production ni merge vers la branche de production n'a été lancé. Le dernier code est sur `feat/boutika-foundation-v1` ; le déploiement Preview reste à effectuer dès que le quota Vercel le permettra. Aucune version de cette consolidation n'est actuellement confirmée en ligne.
+
+
+## Ajustements UI — 29 décembre 2026
+- [x] Réduction de la hauteur des deux choix sur l'écran Licence.
+- [x] Logo d'entreprise de connexion dans un cercle plus petit, sans contour carré, avec image entière en object-fit contain.
+- [x] Raccourcis du dashboard en trois colonnes compactes.
+- [x] En-tête du dashboard assombri en dégradé pétrole et logo de l'entreprise conservé en filigrane visible.
+- [x] Navigation basse commune montée au niveau racine pour les pages authentifiées ; fond pétrole profond, icônes et libellés blancs, sélection orange.
+- [x] Catalogue produits en trois colonnes compactes, cartes et contrôles avec ombres ; résumé secondaire masqué sur petit écran pour libérer l'espace des produits.
+- [x] Action « Supprimer les produits de test » déplacée sous la grille ; elle disparaît automatiquement quand il ne reste plus de produit de démonstration.
+- [x] Dix photos de produits de quincaillerie ajoutées au seed et utilisées en repli pour les produits de démonstration sans image enregistrée.
+- [ ] Vérification visuelle réelle sur téléphone : confirmer neuf cartes visibles avant défilement et contrôler le chargement des dix photos externes.
+- [ ] Vérification CI et déploiement Preview de ce lot ; aucune modification de Production.
