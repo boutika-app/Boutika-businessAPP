@@ -65,7 +65,7 @@ export default function SalesClient({ canWrite, currency, initialView = "history
   useEffect(()=>{void load()},[load]);
 
   const salesCategories=useMemo(()=>["Tous",...Array.from(new Set(products.map(p=>p.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"fr"))],[products]);
-  const visibleProducts=useMemo(()=>products.filter(p=>(p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase())).filter(p=>p.stockQuantity>0)).filter(p=>categoryFilter==="Tous"||p.category===categoryFilter),[products,query,categoryFilter]);
+  const visibleProducts=useMemo(()=>products.filter(p=>(p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase()))&&p.stockQuantity>0&&(categoryFilter==="Tous"||p.category===categoryFilter)),[products,query,categoryFilter]);
   const total=cart.reduce((sum,line)=>sum+line.quantity*line.product.sellingPrice,0);
   function add(product:Product){setCart(current=>{const existing=current.find(line=>line.product.id===product.id);if(existing)return current.map(line=>line.product.id===product.id?{...line,quantity:Math.min(line.quantity+1,product.stockQuantity)}:line);return [...current,{product,quantity:1}]})}
   function setQuantity(id:string,value:number){setCart(current=>current.map(line=>line.product.id===id?{...line,quantity:Math.max(1,Math.min(Number.isFinite(value)?value:1,line.product.stockQuantity))}:line))}
