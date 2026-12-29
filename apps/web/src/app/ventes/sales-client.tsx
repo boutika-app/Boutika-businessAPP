@@ -20,6 +20,7 @@ export default function SalesClient({ canWrite, currency, initialView = "history
   const [cart,setCart]=useState<CartLine[]>([]);
   const [sales,setSales]=useState<Sale[]>([]);
   const [query,setQuery]=useState("");
+  const [categoryFilter,setCategoryFilter]=useState("Tous");
   const [historyQuery,setHistoryQuery]=useState("");
   const [from,setFrom]=useState("");
   const [to,setTo]=useState("");
@@ -63,7 +64,8 @@ export default function SalesClient({ canWrite, currency, initialView = "history
   },[loadProducts,loadSales,loadCustomers]);
   useEffect(()=>{void load()},[load]);
 
-  const visibleProducts=useMemo(()=>products.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase())).filter(p=>p.stockQuantity>0),[products,query]);
+  const salesCategories=useMemo(()=>["Tous",...Array.from(new Set(products.map(p=>p.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"fr"))],[products]);
+  const visibleProducts=useMemo(()=>products.filter(p=>(p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase())).filter(p=>p.stockQuantity>0)).filter(p=>categoryFilter==="Tous"||p.category===categoryFilter),[products,query,categoryFilter]);
   const total=cart.reduce((sum,line)=>sum+line.quantity*line.product.sellingPrice,0);
   function add(product:Product){setCart(current=>{const existing=current.find(line=>line.product.id===product.id);if(existing)return current.map(line=>line.product.id===product.id?{...line,quantity:Math.min(line.quantity+1,product.stockQuantity)}:line);return [...current,{product,quantity:1}]})}
   function setQuantity(id:string,value:number){setCart(current=>current.map(line=>line.product.id===id?{...line,quantity:Math.max(1,Math.min(Number.isFinite(value)?value:1,line.product.stockQuantity))}:line))}
@@ -127,7 +129,8 @@ export default function SalesClient({ canWrite, currency, initialView = "history
     {view==="pos"&&<div className="sales-pos-layout">
       <section className="sales-products-panel">
         <div className="sales-panel-heading"><div><span>POINT DE VENTE</span><h2>Choisir des produits</h2></div><strong>{visibleProducts.length} article(s)</strong></div>
-        <input className="sales-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher par nom ou référence…"/>
+        <div className="sales-search-row"><label className="sales-search-wrap"><span aria-hidden="true">⌕</span><input className="sales-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un produit…"/></label><Link className="sales-scan-shortcut" href="/scanner" aria-label="Scanner un produit">▣</Link></div>
+        <nav className="sales-category-chips" aria-label="Catégories de produits">{salesCategories.map(category=><button key={category} type="button" className={categoryFilter===category?"is-active":""} onClick={()=>setCategoryFilter(category)}>{category==="Tous"?"▦": "•"} <span>{category}</span></button>)}</nav>
         {loading?<p className="catalog-empty">Chargement des produits…</p>:visibleProducts.length===0?<p className="catalog-empty">Aucun produit disponible en stock.</p>:<div className="sales-product-grid">{visibleProducts.map(product=><button type="button" className="sales-product-tile" key={product.id} onClick={()=>add(product)} disabled={!canWrite}>
           <span className="sales-product-image">{product.imageUrl?<img src={product.imageUrl} alt=""/>:<b>▧</b>}</span><strong>{product.name}</strong><small>{product.category}</small><b className="sales-product-price">{money(product.sellingPrice)}</b><em>{product.stockQuantity} {product.unit} disponible(s)</em>
         </button>)}</div>}
