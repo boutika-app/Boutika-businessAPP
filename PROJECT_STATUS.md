@@ -90,3 +90,12 @@ Les écrans de splash, licence, entreprise, administrateur, connexion, tableau d
 - [x] Dix photos de produits de quincaillerie ajoutées au seed et utilisées en repli pour les produits de démonstration sans image enregistrée.
 - [ ] Vérification visuelle réelle sur téléphone : confirmer neuf cartes visibles avant défilement et contrôler le chargement des dix photos externes.
 - [ ] Vérification CI et déploiement Preview de ce lot ; aucune modification de Production.
+
+
+## Barre de navigation premium — 29 décembre 2026
+- [x] Barre basse commune limitée à cinq positions : Accueil, Ventes, action centrale Vendre, Produits et Plus.
+- [x] Scanner QR code déplacé dans le panneau Plus, avec contrôle de permission identique à la page scanner.
+- [x] Autres modules secondaires accessibles depuis Plus selon les permissions de l'utilisateur.
+- [x] Icônes SVG dessinées pour la navigation, libellés blancs et sélection orange sur fond pétrole foncé.
+- [x] Action centrale Vendre sous forme de disque circulaire plat, sans effet sphérique/3D, pour lancer une nouvelle vente.
+- [ ] Vérification visuelle et tactile sur téléphone après déploiement Preview.
