@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 type SessionInfo = { authenticated?: boolean; permissions?: string[] };
 type MenuItem = { label: string; href: string; permission?: string };
 const moreItems: MenuItem[] = [
-  { label: "Scanner QR code", href: "/scanner", permission: "products.read" },
+  { label: "Scanner QR code", href: "/scanner", permission: "sales.read" },
   { label: "Stock", href: "/stocks", permission: "stock.read" },
   { label: "Rapports", href: "/rapports", permission: "reports.read" },
   { label: "Comptabilité", href: "/comptabilite", permission: "reports.read" },
