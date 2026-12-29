@@ -848,3 +848,54 @@ html,body{background:#061d27!important}
  .onboarding-reference-footer .creator-trigger{font-size:8px!important}
 }
 @media(max-width:380px){.onboarding-reference-footer{font-size:7px!important}.onboarding-reference-footer .creator-trigger{font-size:7px!important}}
+
+
+/* Corrections de spécificité : la référence claire doit primer sur les anciens thèmes d'onboarding. */
+.onboarding-screen .onboarding-reference-card{background:#f7f8fa!important;color:#071d36!important;border-color:rgba(10,126,119,.85)!important}
+.onboarding-screen .onboarding-reference-progress{background:linear-gradient(110deg,#00645e 0%,#032e3b 58%,#041d32 100%)!important}
+.onboarding-screen .onboarding-reference-progress>div>span{background:#08283b!important;color:#fff!important;border-color:#8da4b5!important}
+.onboarding-screen .onboarding-reference-progress>div.is-active>span{background:#12bcae!important;border-color:#16cfc0!important}
+.onboarding-screen .onboarding-reference-progress>div small{color:#f7fbff!important}
+.onboarding-screen .onboarding-reference-content h1{color:#071d36!important}
+.onboarding-screen .onboarding-reference-content .onboarding-subtitle{color:#253c55!important}
+.onboarding-screen .onboarding-reference-choice{background:#fbfcfd!important;color:#071d36!important;border-color:#0c6b66!important}
+.onboarding-screen .onboarding-reference-choice.selected{background:linear-gradient(110deg,#006e66,#00574f)!important;color:#fff!important;border-color:#00776e!important}
+.onboarding-screen .onboarding-reference-choice strong{color:inherit!important}
+.onboarding-screen .onboarding-reference-label{color:#071d36!important}
+.onboarding-screen .onboarding-reference-input{background:#fff!important;color:#10253c!important;border-color:#c8ced8!important;-webkit-text-fill-color:#10253c!important}
+.onboarding-screen .onboarding-reference-input::placeholder{color:#7b8798!important;-webkit-text-fill-color:#7b8798!important}
+.onboarding-screen .onboarding-reference-terms{color:#10243c!important}
+.onboarding-screen .onboarding-reference-terms span{color:#10243c!important}
+.onboarding-screen .onboarding-reference-primary{background:linear-gradient(110deg,#006e66,#00564f)!important;color:#fff!important}
+.onboarding-screen .onboarding-reference-footer{color:#e5f1f2!important}
+@media(max-width:560px){
+ .onboarding-reference-header{min-height:78px!important;max-height:78px!important;margin-bottom:8px!important}
+ .onboarding-brand-image,.onboarding-brand-image img{max-height:76px!important}
+ .onboarding-reference-card{border-radius:24px!important}
+ .onboarding-screen .onboarding-reference-progress{min-height:78px!important;padding:11px 10px 13px!important}
+ .onboarding-screen .onboarding-reference-progress:before{top:26px!important;left:24%;right:24%}
+ .onboarding-screen .onboarding-reference-progress>div{gap:5px!important}
+ .onboarding-screen .onboarding-reference-progress>div>span{width:29px!important;height:29px!important;font-size:13px!important;border-width:1.5px!important}
+ .onboarding-screen .onboarding-reference-progress>div small{font-size:10px!important}
+ .onboarding-reference-content{padding:15px 17px 17px!important}
+ .onboarding-reference-accent{width:30px!important;height:4px!important;margin-bottom:10px!important}
+ .onboarding-screen .onboarding-reference-content h1{font-size:clamp(27px,8vw,32px)!important;line-height:1.06!important;letter-spacing:-.8px!important;margin:0 0 10px!important}
+ .onboarding-screen .onboarding-reference-content .onboarding-subtitle{font-size:14px!important;line-height:1.35!important;margin:0 0 14px!important}
+ .onboarding-screen .onboarding-reference-form{gap:9px!important}
+ .onboarding-screen .onboarding-reference-choices{gap:8px!important;margin:0 0 2px!important}
+ .onboarding-screen .onboarding-reference-choice{min-height:42px!important;padding:6px 10px!important;gap:9px!important;border-radius:13px!important;border-width:1px!important}
+ .onboarding-screen .onboarding-reference-choice strong{font-size:12px!important;line-height:1.25!important}
+ .reference-choice-icon{width:27px!important;height:27px!important;flex-basis:27px!important;padding-right:7px!important;font-size:23px!important}
+ .reference-link-icon{font-size:20px!important}
+ .reference-choice-arrow{font-size:25px!important}
+ .onboarding-screen .onboarding-reference-label{font-size:14px!important;gap:7px!important;margin:4px 0 0!important}
+ .onboarding-reference-label span{font-size:22px!important}
+ .onboarding-screen .onboarding-reference-input{min-height:37px!important;padding:0 14px!important;border-radius:13px!important;font-size:13px!important}
+ .onboarding-screen .onboarding-reference-terms{font-size:12px!important;gap:8px!important;margin:2px 0!important}
+ .onboarding-screen .onboarding-reference-terms input{width:17px!important;height:17px!important;flex-basis:17px!important}
+ .onboarding-screen .onboarding-reference-primary{min-height:42px!important;padding:8px 40px!important;border-radius:13px!important;font-size:14px!important}
+ .onboarding-screen .onboarding-reference-primary span{right:13px!important;font-size:27px!important}
+ .onboarding-reference-footer{padding-top:16px!important;font-size:7px!important}
+ .onboarding-screen .onboarding-reference-footer .creator-trigger{font-size:7px!important}
+ .onboarding-screen .onboarding-reference-footer small{font-size:7px!important}
+}
