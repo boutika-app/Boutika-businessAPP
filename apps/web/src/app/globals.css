@@ -2271,3 +2271,28 @@ button:active{transform:scale(.98)}
  .boutika-dashboard .dashboard-company-watermark{top:15px!important;right:0!important;width:47%!important;height:160px!important;border-radius:18px 0 0 22px!important}
  .boutika-dashboard .dashboard-company-logo{padding:8px!important;opacity:.64!important}
 }
+
+
+
+/* FIX DEFINITIF — sélection licence : l'état sélectionné est le seul bouton sombre. */
+.onboarding-screen .onboarding-choice.onboarding-reference-choice{
+  min-height:76px!important;
+  border:1.5px solid #168c7d!important;
+  background:linear-gradient(115deg,#0b8f7c 0%,#087365 100%)!important;
+  color:#f4fffc!important;
+  box-shadow:0 5px 12px rgba(2,46,49,.13),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  transform:translateY(0)!important;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+}
+.onboarding-screen .onboarding-choice.onboarding-reference-choice.selected{
+  background:linear-gradient(115deg,#032d34 0%,#041e31 100%)!important;
+  border-color:#062d36!important;
+  color:#fff!important;
+  box-shadow:0 8px 19px rgba(0,20,30,.32),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.onboarding-screen .onboarding-choice.onboarding-reference-choice:not(.selected):hover{
+  background:linear-gradient(115deg,#13a18c 0%,#0a806f 100%)!important;
+  box-shadow:0 8px 18px rgba(2,65,61,.2)!important;
+  transform:translateY(-2px)!important;
+}
+.onboarding-screen .onboarding-choice.onboarding-reference-choice:active{transform:scale(.985)!important}
