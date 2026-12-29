@@ -9,8 +9,13 @@ export function OnboardingShell({step,title,subtitle,children}:{step:number;titl
   return <main className="onboarding-screen onboarding-reference-screen">
     <div className="onboarding-violet-wash" aria-hidden="true" />
     <header className="onboarding-header onboarding-reference-header">
-      <Link href="/" className="onboarding-brand-image" aria-label="BOUTIKä">
-        <img src="/assets/branding/Boutika_logo_horizontal.png" alt="BOUTIKä — Gérez votre commerce en toute simplicité !" />
+      <Link href="/" className="onboarding-brand-wordmark" aria-label="BOUTIKä">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M5 8h5l4.2 23.2a3 3 0 0 0 3 2.5h20.1a3 3 0 0 0 2.9-2.2L44 16H12" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M16 23h25M20 16l2 15M31 16l-1 15" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"/>
+          <circle cx="19" cy="40" r="3.2" fill="currentColor"/><circle cx="36" cy="40" r="3.2" fill="currentColor"/>
+        </svg>
+        <span>BOUTIK<span>ä</span></span>
       </Link>
     </header>
     <section className="onboarding-card onboarding-reference-card">
