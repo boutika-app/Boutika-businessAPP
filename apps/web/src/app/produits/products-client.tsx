@@ -200,6 +200,14 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
         </div>
       </section>
 
+      {!loading && <section className="catalog-inventory-summary" aria-label="Résumé du stock">
+        <div><span>Valeur du stock</span><strong>{money(products.reduce((sum, product) => sum + product.purchasePrice * product.stockQuantity, 0))}</strong></div>
+        <i aria-hidden="true" />
+        <div><span>Produits actifs</span><strong>{products.length}</strong></div>
+        <i aria-hidden="true" />
+        <div><span>Stock faible</span><strong>{products.filter(product => product.lowStock).length}</strong></div>
+      </section>}
+
       {loading ? <p className="catalog-empty">Chargement du catalogue…</p> : filtered.length === 0 ? <p className="catalog-empty">{products.length ? "Aucun produit ne correspond à ces filtres." : "Aucun produit enregistré pour le moment."}</p> :
         <div className="catalog-product-grid">{filtered.map(product => <article className="catalog-product-card" key={product.id}>
           <div className="catalog-product-visual">
