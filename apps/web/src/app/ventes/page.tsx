@@ -14,7 +14,7 @@ export default async function SalesPage() {
       <header className="module-header sales-reference-header">
         <Link href="/accueil" aria-label="Retour à l'accueil">☰</Link>
         <div className="sales-reference-brand"><strong>BOUTIK<span>ä</span></strong><span>Gérez vos ventes simplement</span></div>
-        <Link href="/notifications" aria-label="Notifications">♧</Link>
+        <Link href="/administration" aria-label="Paramètres">⚙</Link>
       </header>
       <section className="sales-reference-title">
         <span className="sales-reference-title-icon">▣</span>
