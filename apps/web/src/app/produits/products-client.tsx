@@ -184,8 +184,6 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
         <form className="category-create" onSubmit={createCategory}><input value={categoryName} onChange={e=>setCategoryName(e.target.value)} placeholder="Ex. : Électricité" minLength={2} maxLength={80} required/><button type="submit" disabled={busy}>{busy ? "Ajout…" : "Créer la catégorie"}</button></form>
       </section>}
 
-      {canManageDemo && products.some(product => product.isDemo) && <section className="catalog-demo-banner"><div><strong>Catalogue de démonstration</strong><p>Articles de quincaillerie · données de test supprimables par l’administrateur.</p></div><button type="button" disabled={busy} onClick={() => void removeDemoCatalog()}>Supprimer les données de démonstration</button></section>}
-
       <nav className="catalog-category-chips" aria-label="Catégories du catalogue">
         <button type="button" className={categoryFilter==="all"?"is-active":""} onClick={()=>setCategoryFilter("all")}>▦ <span>Tous</span></button>
         {categories.map(category=><button type="button" key={category.id} className={categoryFilter===category.id?"is-active":""} onClick={()=>setCategoryFilter(category.id)}><span>{category.name}</span></button>)}
@@ -223,6 +221,9 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
             {canSell && product.stockQuantity > 0 && <Link className="catalog-product-buy" href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}>Ajouter à une vente <span>→</span></Link>}{canWrite && <div className="catalog-card-actions"><button type="button" onClick={() => edit(product)}>Modifier</button>{!product.isDemo && <button type="button" className="catalog-card-archive" disabled={busy} onClick={() => void archive(product)}>Archiver</button>}</div>}
           </div>
         </article>)}</div>}
+      {canManageDemo && products.some(product => product.isDemo) && <section className="catalog-demo-cleanup" aria-label="Nettoyage des données de test">
+        <button type="button" disabled={busy} onClick={() => void removeDemoCatalog()}>Supprimer les produits de test</button>
+      </section>}
     </div>
   );
 }
