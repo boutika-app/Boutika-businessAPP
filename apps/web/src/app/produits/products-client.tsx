@@ -186,6 +186,11 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
 
       {canManageDemo && products.some(product => product.isDemo) && <section className="catalog-demo-banner"><div><strong>Catalogue de démonstration</strong><p>Articles de quincaillerie · données de test supprimables par l’administrateur.</p></div><button type="button" disabled={busy} onClick={() => void removeDemoCatalog()}>Supprimer les données de démonstration</button></section>}
 
+      <nav className="catalog-category-chips" aria-label="Catégories du catalogue">
+        <button type="button" className={categoryFilter==="all"?"is-active":""} onClick={()=>setCategoryFilter("all")}>▦ <span>Tous</span></button>
+        {categories.map(category=><button type="button" key={category.id} className={categoryFilter===category.id?"is-active":""} onClick={()=>setCategoryFilter(category.id)}><span>{category.name}</span></button>)}
+      </nav>
+
       <section className="catalog-filter-panel">
         <div className="catalog-filter-title"><div><span>VOTRE INVENTAIRE</span><h2>Catalogue des produits</h2></div><strong>{filtered.length} <small>produit(s)</small></strong></div>
         <div className="catalog-filter-controls">
