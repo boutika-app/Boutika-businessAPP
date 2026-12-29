@@ -994,3 +994,28 @@ html,body{background:#061d27!important}
 .onboarding-screen .onboarding-reference-choice .reference-choice-icon,
 .onboarding-screen .onboarding-reference-choice .reference-choice-arrow{color:#fff!important}
 .onboarding-screen .onboarding-reference-choice:focus-visible{outline:3px solid #f5bd00!important;outline-offset:4px!important}
+
+
+/* Palette des deux choix : verts marins nettement plus profonds, en conservant l'inversion actif/inactif. */
+.onboarding-screen .onboarding-reference-choice:first-child.selected,
+.onboarding-screen .onboarding-reference-choice:nth-child(2).selected{
+  background:linear-gradient(112deg,#003f39 0%,#002b2b 58%,#00232a 100%)!important;
+  border-color:#00443e!important;
+  color:#fff!important;
+  box-shadow:0 5px 0 #001d20,0 12px 24px rgba(0,28,29,.34),inset 0 1px 0 rgba(151,226,211,.12)!important;
+}
+.onboarding-screen .onboarding-reference-choice:first-child:not(.selected),
+.onboarding-screen .onboarding-reference-choice:nth-child(2):not(.selected){
+  background:linear-gradient(112deg,#075d54 0%,#06483f 58%,#043b3b 100%)!important;
+  border-color:#07594f!important;
+  color:#fff!important;
+  box-shadow:0 5px 0 #032f30,0 10px 21px rgba(0,38,38,.27),inset 0 1px 0 rgba(165,239,220,.13)!important;
+}
+.onboarding-screen .onboarding-reference-choice:first-child.selected:hover,
+.onboarding-screen .onboarding-reference-choice:nth-child(2).selected:hover{
+  background:linear-gradient(112deg,#064b43 0%,#002629 100%)!important;
+}
+.onboarding-screen .onboarding-reference-choice:first-child:not(.selected):hover,
+.onboarding-screen .onboarding-reference-choice:nth-child(2):not(.selected):hover{
+  background:linear-gradient(112deg,#0a6b60 0%,#07534a 100%)!important;
+}
