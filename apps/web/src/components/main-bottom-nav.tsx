@@ -47,15 +47,16 @@ export function MainBottomNav() {
     return () => { active = false; };
   }, []);
   useEffect(() => { setMoreOpen(false); }, [pathname]);
-  if (!permissions) return null;
-  const canSell = permissions.includes("sales.write");
+  const appRoutes = ["/accueil", "/ventes", "/produits", "/stocks", "/rapports", "/comptabilite", "/achats", "/requisitions", "/factures", "/clients", "/fournisseurs", "/caisse", "/administration", "/scanner"];
+  if (!appRoutes.some(route => pathname === route || pathname.startsWith(route + "/"))) return null;
+  const canSell = permissions?.includes("sales.write") ?? false;
   const links = [
     { key: "home", label: "Accueil", href: "/accueil", icon: "home" as const, active: pathname === "/accueil" },
     { key: "sales", label: "Ventes", href: "/ventes", icon: "receipt" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/") },
     { key: "create", label: "Vendre", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes/nouvelle", disabled: !canSell },
-    { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/"), hidden: !permissions.includes("products.read") },
+    { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/"), hidden: false },
   ];
-  const availableMore = moreItems.filter(item => !item.permission || permissions.includes(item.permission));
+  const availableMore = moreItems.filter(item => !item.permission || permissions?.includes(item.permission));
   const moreActive = moreItems.some(item => pathname === item.href || pathname.startsWith(item.href + "/"));
   return <>
     {moreOpen && <><button className="boutika-more-backdrop" aria-label="Fermer le menu Plus" onClick={() => setMoreOpen(false)} /><section className="boutika-more-sheet" aria-label="Autres rubriques">
