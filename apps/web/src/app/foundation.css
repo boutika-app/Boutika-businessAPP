@@ -1856,3 +1856,48 @@ html,body{background:#061d27!important}
  .boutika-main-bottom-nav>.boutika-nav-create>span{width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important}
  .boutika-more-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
 }
+
+
+/* Correctifs d'interface mobile : navigation persistante et catalogue compact. */
+.boutika-main-bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.boutika-main-bottom-nav>a:nth-child(4){display:flex!important}
+.products-reference-screen .products-reference-header{position:relative!important;isolation:isolate!important;min-height:58px!important;height:58px!important;padding:7px 12px!important;gap:8px!important;border-radius:0 0 15px 15px!important;background:linear-gradient(90deg,#031923 0%,#062d32 43%,rgba(5,48,49,.91) 72%,rgba(5,48,49,.10) 100%)!important;box-shadow:0 5px 15px rgba(0,20,26,.18)!important}
+.products-reference-screen .products-reference-brand{gap:1px!important}
+.products-reference-screen .products-reference-brand strong{font-size:21px!important;letter-spacing:-.8px!important}
+.products-reference-screen .products-reference-brand>span{font-size:7px!important}
+.products-reference-screen .products-reference-company{width:38px!important;height:38px!important;flex:0 0 38px!important;display:grid!important;place-items:center!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:50%!important;background:rgba(255,255,255,.07)!important;color:rgba(255,255,255,.7)!important;text-decoration:none!important}
+.products-reference-screen .products-reference-company img{width:100%!important;height:100%!important;object-fit:contain!important;padding:4px!important;opacity:.58!important;filter:saturate(.78)!important}
+.products-reference-screen .products-reference-content{padding:8px 9px 100px!important}
+.products-reference-screen .catalog-page--cards{gap:7px!important}
+.products-reference-screen .catalog-toolbar-actions{gap:6px!important}
+.products-reference-screen .catalog-toolbar-actions button{min-height:31px!important;padding:6px 9px!important;border-radius:9px!important;font-size:9px!important;box-shadow:0 3px 8px rgba(0,32,39,.13)!important}
+.products-reference-screen .catalog-category-chips{gap:5px!important;padding:0 0 3px!important;margin:0!important}
+.products-reference-screen .catalog-category-chips button{min-height:25px!important;padding:4px 8px!important;border-radius:8px!important;font-size:8px!important}
+.products-reference-screen .catalog-quick-filters{display:flex!important;align-items:center!important;gap:7px!important;min-height:30px!important}
+.products-reference-screen .catalog-search-toggle{width:31px!important;height:31px!important;flex:0 0 31px!important;display:grid!important;place-items:center!important;border:1px solid #cbded9!important;border-radius:9px!important;background:#fff!important;color:#075b55!important;box-shadow:0 3px 9px rgba(7,43,55,.12)!important}
+.products-reference-screen .catalog-search-toggle svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important}
+.products-reference-screen .catalog-search--open{display:flex!important;align-items:center!important;gap:4px!important;flex:1!important;min-width:0!important;height:31px!important;padding:0 7px!important;border:1px solid #cbded9!important;border-radius:9px!important;background:#fff!important;box-shadow:0 3px 9px rgba(7,43,55,.10)!important}
+.products-reference-screen .catalog-search--open input{min-width:0!important;width:100%!important;border:0!important;outline:0!important;background:transparent!important;color:#10283d!important;font-size:10px!important}
+.products-reference-screen .catalog-search--open button{width:20px!important;height:22px!important;border:0!important;background:transparent!important;color:#587078!important;font-size:17px!important}
+.products-reference-screen .catalog-stock-filter{display:flex!important;align-items:center!important;gap:4px!important;margin-left:auto!important;color:#587078!important;font-size:8px!important}
+.products-reference-screen .catalog-stock-filter select{height:29px!important;max-width:88px!important;padding:3px 5px!important;border:1px solid #d5e4e1!important;border-radius:8px!important;background:#fff!important;color:#153b42!important;font-size:8px!important}
+.products-reference-screen .catalog-result-count{font-size:8px!important;color:#6b8186!important;white-space:nowrap!important}
+.products-reference-screen .catalog-inventory-summary,.products-reference-screen .catalog-filter-panel{display:none!important}
+.products-reference-screen .catalog-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.products-reference-screen .catalog-product-card{min-width:0!important;overflow:hidden!important;border:1px solid rgba(11,70,68,.13)!important;border-radius:10px!important;background:#fff!important;box-shadow:0 5px 13px rgba(4,39,45,.16),0 1px 3px rgba(4,39,45,.10)!important}
+.products-reference-screen .catalog-product-visual{height:66px!important;min-height:66px!important;background:linear-gradient(145deg,#fff,#edf4f2)!important}
+.products-reference-screen .catalog-product-visual>img{padding:3px!important}
+.products-reference-screen .catalog-stock-pill{top:3px!important;right:3px!important;padding:2px 4px!important;font-size:6px!important}
+.products-reference-screen .catalog-demo-pill{top:3px!important;left:3px!important;padding:2px 3px!important;font-size:5px!important}
+.products-reference-screen .catalog-product-info{padding:5px!important;gap:2px!important}
+.products-reference-screen .catalog-product-category{font-size:6px!important;line-height:1!important}
+.products-reference-screen .catalog-product-info h3{min-height:19px!important;margin:1px 0!important;font-size:8px!important;line-height:1.15!important}
+.products-reference-screen .catalog-product-price{font-size:9px!important;line-height:1.1!important}
+.products-reference-screen .catalog-product-stock{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:2px!important;margin-top:2px!important;padding:3px!important;border-radius:5px!important;font-size:6px!important;line-height:1.1!important}
+.products-reference-screen .catalog-product-stock strong{font-size:7px!important}
+.products-reference-screen .catalog-card-actions{display:flex!important;justify-content:flex-end!important;gap:4px!important;margin-top:4px!important}
+.products-reference-screen .catalog-card-actions button,.products-reference-screen .catalog-card-actions a{width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important;flex:0 0 23px!important;display:grid!important;place-items:center!important;padding:3px!important;border:1px solid #d6e4df!important;border-radius:7px!important;background:#f5f9f7!important;color:#075b55!important;text-decoration:none!important}
+.products-reference-screen .catalog-card-actions button svg,.products-reference-screen .catalog-card-actions a svg{display:block!important;width:14px!important;height:14px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.products-reference-screen .catalog-card-actions .catalog-card-archive{border-color:#ecd5d3!important;background:#fff7f6!important;color:#a33c38!important}
+.products-reference-screen .catalog-demo-cleanup{margin-top:10px!important}
+@media(max-width:380px){.products-reference-screen .catalog-product-grid{gap:5px!important}.products-reference-screen .catalog-product-visual{height:60px!important;min-height:60px!important}.products-reference-screen .catalog-product-info{padding:4px!important}.products-reference-screen .catalog-card-actions{gap:3px!important}.products-reference-screen .catalog-card-actions button,.products-reference-screen .catalog-card-actions a{width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;flex-basis:21px!important}}
