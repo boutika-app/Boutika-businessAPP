@@ -66,10 +66,23 @@ export async function POST(request: NextRequest) {
       const role = await tx.role.create({
         data: { organizationId: organization.id, name: "Administrateur", description: "Accès complet à l’entreprise" },
       });
-      for (const [key, description] of administratorPermissions) {
-        const permission = await tx.permission.upsert({ where: { key }, create: { key, description }, update: { description } });
-        await tx.rolePermission.create({ data: { roleId: role.id, permissionId: permission.id } });
+      // Keep permission provisioning set-based: sequential upserts inside an interactive
+      // transaction can exceed Prisma's default 5-second transaction timeout on Neon.
+      await tx.permission.createMany({
+        data: administratorPermissions.map(([key, description]) => ({ key, description })),
+        skipDuplicates: true,
+      });
+      const permissions = await tx.permission.findMany({
+        where: { key: { in: administratorPermissions.map(([key]) => key) } },
+        select: { id: true },
+      });
+      if (permissions.length !== administratorPermissions.length) {
+        throw new Error("ADMIN_PERMISSIONS_INCOMPLETE");
       }
+      await tx.rolePermission.createMany({
+        data: permissions.map(permission => ({ roleId: role.id, permissionId: permission.id })),
+        skipDuplicates: true,
+      });
 
       const created = await tx.user.create({
         data: {
@@ -103,7 +116,7 @@ export async function POST(request: NextRequest) {
         data: { organizationId: organization.id, actorUserId: created.id, action: "ADMIN_CREATED", resource: "User", resourceId: created.id },
       });
       return created;
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 30_000 });
 
     return NextResponse.json({
       created: true,
@@ -115,10 +128,19 @@ export async function POST(request: NextRequest) {
     if (message === "SETUP_NOT_ALLOWED" || message === "LICENSE_FINALIZATION_FAILED") {
       return NextResponse.json({ error: "Configuration déjà terminée ou licence indisponible. Revenez à l’étape Licence pour vérifier son état." }, { status: 409 });
     }
+    if (message === "ADMIN_PERMISSIONS_INCOMPLETE") {
+      return NextResponse.json({ error: "Les autorisations du compte administrateur n’ont pas pu être initialisées. Réessayez." }, { status: 500 });
+    }
     if (isUniqueViolation(error)) {
       return NextResponse.json({ error: "Un identifiant administrateur ou un rôle existe déjà. Choisissez un autre nom d’utilisateur puis réessayez." }, { status: 409 });
     }
-    console.error("[BOUTIKA_ADMIN_SETUP]", error);
-    return NextResponse.json({ error: "Création du compte administrateur impossible. Réessayez ; aucune modification partielle n’a été enregistrée." }, { status: 500 });
+    const prismaCode = typeof error === "object" && error !== null && "code" in error ? String((error as { code?: unknown }).code ?? "") : "";
+    console.error("[BOUTIKA_ADMIN_SETUP] Finalisation failed", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message,
+      prismaCode,
+      meta: typeof error === "object" && error !== null && "meta" in error ? (error as { meta?: unknown }).meta : undefined,
+    });
+    return NextResponse.json({ error: "La création du compte administrateur a échoué pendant la finalisation. Vérifiez votre connexion puis réessayez. Si le problème persiste, contactez l’assistance avec le code ADMIN_SETUP_FAILED." }, { status: 500 });
   }
 }
