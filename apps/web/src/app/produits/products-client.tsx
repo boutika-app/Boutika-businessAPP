@@ -10,6 +10,19 @@ type Product = {
   stockQuantity: number; minimumStock: number; lowStock: boolean; imageUrl: string | null; isDemo: boolean;
 };
 const blank = { name: "", description: "", imageUrl: "", categoryId: "", unit: "pièce", purchasePrice: "0", sellingPrice: "0", minimumStock: "0", initialStock: "0" };
+const demoProductImages: Record<string, string> = {
+  "QNC-001": "https://media.falabella.com/sodimacCO/239052_1/public",
+  "QNC-002": "https://www.madar.com/media/catalog/product/cache/f3020b7489dcfc4d1d147cf4dad07b7f/b/a/bahrain.png",
+  "QNC-003": "https://media.hornbach.ch/hb/packshot/as.6395336.jpg?dvid=8",
+  "QNC-004": "https://drillo.pl/img/1150370/gwozdzie-budowlane-1-6-x-30-5kg",
+  "QNC-005": "https://www.bricopresto.com/cache/images/product/peinturemateblanche20kg-538.png",
+  "QNC-006": "https://www.entrepot-du-bricolage.fr/mediaw/img/PHOTO1/3396040/121018.jpg",
+  "QNC-007": "https://media.adeo.com/marketplace/LMES/83590653/1997041.jpeg",
+  "QNC-008": "https://cdn.manomano.com/section-de-cable-electrique-unipolaire-fs17-15-mm2-couleur-noir-echeveau-de-50-m-P-31691406-125068916_1.jpg",
+  "QNC-009": "https://cpc.farnell.com/productimages/large/en_GB/TL22808-40.jpg",
+  "QNC-010": "https://www.cdiscount.com/pdt2/3/2/3/1/700x700/auc3585236589323/rw/cylindre-de-securite-pour-porte-barillet-30-x-60-m.jpg",
+};
+
 
 export default function ProductsClient({ canWrite, canManageDemo, canSell, currency }: { canWrite: boolean; canManageDemo: boolean; canSell: boolean; currency: string }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -209,7 +222,7 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
       {loading ? <p className="catalog-empty">Chargement du catalogue…</p> : filtered.length === 0 ? <p className="catalog-empty">{products.length ? "Aucun produit ne correspond à ces filtres." : "Aucun produit enregistré pour le moment."}</p> :
         <div className="catalog-product-grid">{filtered.map(product => <article className="catalog-product-card" key={product.id}>
           <div className="catalog-product-visual">
-            {product.imageUrl ? <img src={product.imageUrl} alt={product.name} loading="lazy"/> : <div className="catalog-product-placeholder"><span>▧</span><small>BOUTIKä</small></div>}
+            {(product.imageUrl || (product.isDemo ? demoProductImages[product.sku] : null)) ? <img src={product.imageUrl || demoProductImages[product.sku]} alt={product.name} loading="lazy" referrerPolicy="no-referrer"/> : <div className="catalog-product-placeholder"><span>▧</span><small>BOUTIKä</small></div>}
             <span className={product.lowStock ? "catalog-stock-pill catalog-stock-pill--low" : "catalog-stock-pill"}>{product.lowStock ? "Stock bas" : "Disponible"}</span>
             {product.isDemo && <span className="catalog-demo-pill">DÉMO</span>}
           </div>
