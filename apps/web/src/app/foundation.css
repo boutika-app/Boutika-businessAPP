@@ -1901,3 +1901,25 @@ html,body{background:#061d27!important}
 .products-reference-screen .catalog-card-actions .catalog-card-archive{border-color:#ecd5d3!important;background:#fff7f6!important;color:#a33c38!important}
 .products-reference-screen .catalog-demo-cleanup{margin-top:10px!important}
 @media(max-width:380px){.products-reference-screen .catalog-product-grid{gap:5px!important}.products-reference-screen .catalog-product-visual{height:60px!important;min-height:60px!important}.products-reference-screen .catalog-product-info{padding:4px!important}.products-reference-screen .catalog-card-actions{gap:3px!important}.products-reference-screen .catalog-card-actions button,.products-reference-screen .catalog-card-actions a{width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;flex-basis:21px!important}}
+
+
+/* Connexion : véritable médaillon circulaire du logo de l'entreprise. */
+.login-screen .company-logo-slot{
+  box-sizing:border-box!important;
+  width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;
+  flex:0 0 76px!important;aspect-ratio:1/1!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:9px!important;overflow:hidden!important;
+  border:1.5px solid #aeb9bd!important;border-radius:50%!important;outline:0!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(232,239,240,.94))!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.25),0 1px 3px rgba(0,0,0,.12),inset 0 1px 2px rgba(255,255,255,.95)!important;
+}
+.login-screen .company-logo-slot img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  padding:0!important;margin:0!important;object-fit:contain!important;
+  border-radius:50%!important;filter:none!important;
+}
+@media(max-width:560px){
+ .login-screen .company-logo-slot{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;flex-basis:68px!important;padding:8px!important}
+}
