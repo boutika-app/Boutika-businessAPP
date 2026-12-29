@@ -1746,3 +1746,27 @@ html,body{background:#061d27!important}
 .boutika-main-bottom-nav a.is-active,.boutika-main-bottom-nav a.is-active>span,.boutika-main-bottom-nav a.is-active small{color:#ff9418!important}
 .boutika-dashboard,.module-screen,.sales-reference-screen,.products-reference-screen{padding-bottom:104px!important}
 @media(max-width:380px){.boutika-main-bottom-nav{left:7px!important;right:7px!important;min-height:58px!important}.boutika-main-bottom-nav a small{font-size:8px!important}}
+
+@media(max-width:600px){
+  .products-reference-screen .products-reference-header{min-height:62px!important;padding:9px 12px 12px!important;border-radius:0 0 17px 17px!important}
+  .products-reference-screen .products-reference-header>a{width:34px!important;height:34px!important;border-radius:10px!important;font-size:18px!important}
+  .products-reference-screen .products-reference-brand strong{font-size:22px!important}
+  .products-reference-screen .products-reference-brand>span{font-size:8px!important}
+  .products-reference-screen .products-reference-title{min-height:54px!important;margin:6px 0 2px!important;padding:6px 10px!important;gap:7px!important}
+  .products-reference-screen .products-reference-title h1{font-size:16px!important;line-height:1.1!important;margin:0!important}
+  .products-reference-screen .products-reference-title p{font-size:8px!important;margin:2px 0 0!important}
+  .products-reference-screen .products-reference-title-icon{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:17px!important}
+  .products-reference-screen .products-reference-total{font-size:8px!important;padding:4px 6px!important}
+  .products-reference-screen .catalog-inventory-summary{display:none!important}
+  .products-reference-screen .catalog-category-chips{max-height:27px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important}
+  .products-reference-screen .catalog-category-chips button{white-space:nowrap!important;flex:0 0 auto!important}
+  .products-reference-screen .catalog-filter-title{gap:5px!important}
+  .products-reference-screen .catalog-filter-title h2{font-size:12px!important}
+  .products-reference-screen .catalog-filter-controls{gap:5px!important}
+  .products-reference-screen .catalog-select-filter>span{font-size:8px!important}
+  .products-reference-screen .catalog-product-grid{gap:6px!important}
+  .products-reference-screen .catalog-product-card{border-radius:10px!important}
+  .products-reference-screen .catalog-product-visual{height:68px!important;min-height:68px!important}
+  .products-reference-screen .catalog-product-stock{font-size:6.5px!important}
+  .products-reference-screen .catalog-product-buy{font-size:6.5px!important}
+}
