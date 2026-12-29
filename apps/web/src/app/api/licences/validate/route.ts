@@ -14,13 +14,16 @@ export async function POST(request: NextRequest) {
   catch { return NextResponse.json({ valid: false, error: "Informations de validation invalides." }, { status: 400, headers: { "Cache-Control": "no-store" } }); }
   try {
     const keyHash = createHash("sha256").update(input.licenseKey.toUpperCase()).digest("hex");
-    const license = await prisma.license.findUnique({ where: { keyHash }, include: { organization: { select: { id: true, name: true } } } });
+    const license = await prisma.license.findUnique({ where: { keyHash }, include: {
+      organization: { select: { id: true, name: true } },
+      devices: { where: { deviceKey: input.deviceKey, revokedAt: null }, select: { id: true }, take: 1 },
+    } });
     if (!license) return NextResponse.json({ valid: false, error: "Licence inconnue." }, { status: 404, headers: { "Cache-Control": "no-store" } });
     if (license.expiresAt && license.expiresAt <= new Date()) {
       if (license.status !== "REVOKED") await prisma.license.updateMany({ where: { id: license.id, status: { not: "REVOKED" } }, data: { status: "EXPIRED" } });
       return NextResponse.json({ valid: false, status: "EXPIRED", error: "Licence expirée." }, { status: 403, headers: { "Cache-Control": "no-store" } });
     }
-    if (license.status !== "ACTIVE" || license.activationDeviceId !== input.deviceKey) {
+    if (license.status !== "ACTIVE" || (license.activationDeviceId !== input.deviceKey && license.devices.length === 0)) {
       return NextResponse.json({ valid: false, status: license.status, error: "Licence inactive ou associée à un autre appareil." }, { status: 403, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.json({
