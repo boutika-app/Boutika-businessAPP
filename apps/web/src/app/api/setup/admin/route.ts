@@ -5,6 +5,7 @@ import { prisma } from "../../../../server/infrastructure/prisma";
 import { hashPassword } from "../../../../server/auth/password";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 const schema = z.object({
   organizationId: z.string().min(1),
   licenseKey: z.string().trim().min(8).max(128),
