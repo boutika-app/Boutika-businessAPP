@@ -37,6 +37,7 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
 
@@ -202,22 +203,14 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
         {categories.map(category=><button type="button" key={category.id} className={categoryFilter===category.id?"is-active":""} onClick={()=>setCategoryFilter(category.id)}><span>{category.name}</span></button>)}
       </nav>
 
-      <section className="catalog-filter-panel">
-        <div className="catalog-filter-title"><div><span>VOTRE INVENTAIRE</span><h2>Catalogue des produits</h2></div><strong>{filtered.length} <small>produit(s)</small></strong></div>
-        <div className="catalog-filter-controls">
-          <label className="catalog-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un produit…"/></label>
-          <label className="catalog-select-filter"><span>Catégorie</span><select value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="all">Toutes</option>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-          <label className="catalog-select-filter"><span>Disponibilité</span><select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}><option value="all">Tous les stocks</option><option value="available">En stock</option><option value="low">Stock bas / alerte</option></select></label>
-        </div>
-      </section>
-
-      {!loading && <section className="catalog-inventory-summary" aria-label="Résumé du stock">
-        <div><span>Valeur du stock</span><strong>{money(products.reduce((sum, product) => sum + product.purchasePrice * product.stockQuantity, 0))}</strong></div>
-        <i aria-hidden="true" />
-        <div><span>Produits actifs</span><strong>{products.length}</strong></div>
-        <i aria-hidden="true" />
-        <div><span>Stock faible</span><strong>{products.filter(product => product.lowStock).length}</strong></div>
-      </section>}
+      <div className="catalog-quick-filters">
+        <button type="button" className="catalog-search-toggle" aria-label="Rechercher un produit" aria-expanded={showSearch} onClick={() => { setShowSearch(value => !value); if (showSearch) setQuery(""); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        </button>
+        {showSearch && <label className="catalog-search catalog-search--open"><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom du produit ou référence…"/><button type="button" aria-label="Fermer la recherche" onClick={() => {setQuery("");setShowSearch(false);}}>×</button></label>}
+        <label className="catalog-stock-filter"><span>Stock</span><select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}><option value="all">Tous</option><option value="available">En stock</option><option value="low">Stock bas</option></select></label>
+        <span className="catalog-result-count">{filtered.length} produit(s)</span>
+      </div>
 
       {loading ? <p className="catalog-empty">Chargement du catalogue…</p> : filtered.length === 0 ? <p className="catalog-empty">{products.length ? "Aucun produit ne correspond à ces filtres." : "Aucun produit enregistré pour le moment."}</p> :
         <div className="catalog-product-grid">{filtered.map(product => <article className="catalog-product-card" key={product.id}>
@@ -231,7 +224,11 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
             <h3>{product.name}</h3>
             <strong className="catalog-product-price">{money(product.sellingPrice)}</strong>
             <div className="catalog-product-stock"><span>Stock disponible</span><strong>{product.stockQuantity.toLocaleString("fr-FR")} <small>{product.unit}</small></strong></div>
-            {canSell && product.stockQuantity > 0 && <Link className="catalog-product-buy" href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}>Ajouter à une vente <span>→</span></Link>}{canWrite && <div className="catalog-card-actions"><button type="button" onClick={() => edit(product)}>Modifier</button>{!product.isDemo && <button type="button" className="catalog-card-archive" disabled={busy} onClick={() => void archive(product)}>Archiver</button>}</div>}
+            <div className="catalog-card-actions">
+              {canWrite && <button type="button" aria-label={"Modifier "+product.name} title="Modifier" onClick={() => edit(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.8-.8 4 4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L4 16.8Z"/><path d="m14.8 6.4 2.8 2.8"/></svg></button>}
+              {canSell && product.stockQuantity > 0 && <Link aria-label={"Ajouter "+product.name+" au panier"} title="Ajouter au panier" href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></Link>}
+              {canWrite && !product.isDemo && <button type="button" className="catalog-card-archive" aria-label={"Archiver "+product.name} title="Archiver" disabled={busy} onClick={() => void archive(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v11h12V9M10 13h4"/></svg></button>}
+            </div>
           </div>
         </article>)}</div>}
       {canManageDemo && products.some(product => product.isDemo) && <section className="catalog-demo-cleanup" aria-label="Nettoyage des données de test">
