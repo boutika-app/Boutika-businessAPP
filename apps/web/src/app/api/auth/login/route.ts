@@ -6,7 +6,7 @@ import { hashSessionToken, verifyPassword } from "../../../../server/auth/passwo
 import { clearLoginFailures, loginThrottleKey, loginThrottleStatus, registerFailedLogin } from "../../../../server/auth/login-throttle";
 
 export const runtime = "nodejs";
-const schema = z.object({ identifier: z.string().trim().min(1).max(80), password: z.string().min(1).max(200), deviceKey: z.string().uuid().optional() }).strict();
+const schema = z.object({ identifier: z.string().trim().min(1).max(80), password: z.string().min(1).max(200), deviceKey: z.string().uuid() }).strict();
 
 export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
@@ -34,13 +34,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Nom d’utilisateur ou mot de passe incorrect." }, { status: 401 });
     }
 
-    const activeLicense = await prisma.license.findFirst({
+    // Prefer the active license that already owns this device. An organization may
+    // have more than one active license; an unordered findFirst can select another
+    // license and falsely report that this already-authorized device exceeds the limit.
+    const activeLicenses = await prisma.license.findMany({
       where: { organizationId: user.organizationId, status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
       include: { devices: { where: { revokedAt: null }, select: { id: true, deviceKey: true } } },
+      orderBy: [{ activatedAt: "desc" }, { createdAt: "desc" }],
     });
+    const activeLicense = activeLicenses.find(license =>
+      license.activationDeviceId === input.deviceKey ||
+      license.devices.some(device => device.deviceKey === input.deviceKey)
+    ) ?? activeLicenses.find(license => license.devices.length < license.maxDevices) ?? activeLicenses[0];
     if (!activeLicense) return NextResponse.json({ error: "La licence de cette entreprise n’est plus active." }, { status: 403 });
 
-    if (input.deviceKey) {
+    {
       const deviceResult = await prisma.$transaction(async tx => {
         const knownDevice = await tx.device.findUnique({ where: { deviceKey: input.deviceKey! }, include: { license: { select: { status: true, expiresAt: true } } } });
         if (knownDevice && knownDevice.organizationId !== user.organizationId) {
