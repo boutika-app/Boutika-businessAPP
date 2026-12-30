@@ -9,6 +9,7 @@ import { recordCreatorAudit } from "../../../../server/auth/creator-admin";
 export const runtime = "nodejs";
 const schema = z.object({
   duration: z.enum(["24h", "48h", "1w", "2m", "1y", "2y", "3y", "5y", "indefinite"]),
+  maxDevices: z.coerce.number().int().min(1).max(100).default(2),
   organizationId: z.string().trim().min(1).optional(),
   companyName: z.string().trim().min(2).max(140),
   contactName: z.string().trim().min(2).max(120),
@@ -43,8 +44,8 @@ function expiry(duration:z.infer<typeof schema>["duration"]){return addDuration(
 export async function GET(request:NextRequest){
  try{
   if(!(await authorized(request)))return unauthorized();
-  const licenses=await prisma.license.findMany({orderBy:{createdAt:"desc"},include:{organization:{select:{id:true,name:true,phone:true,address:true}}}});
-  return NextResponse.json({licenses:licenses.map(l=>({id:l.id,status:l.status,companyName:l.companyName||l.organization?.name||"",contactName:l.contactName||"",companyPhone:l.companyPhone||l.organization?.phone||"",companyAddress:l.companyAddress||l.organization?.address||"",companyEmail:l.companyEmail||"",expiresAt:l.expiresAt?.toISOString()||null,createdAt:l.createdAt.toISOString(),activatedAt:l.activatedAt?.toISOString()||null,organizationId:l.organizationId,activationDeviceId:l.activationDeviceId}))},{headers:{"Cache-Control":"no-store"}});
+  const licenses=await prisma.license.findMany({orderBy:{createdAt:"desc"},include:{organization:{select:{id:true,name:true,phone:true,address:true}},devices:{where:{revokedAt:null},select:{id:true}}}});
+  return NextResponse.json({licenses:licenses.map(l=>({id:l.id,status:l.status,companyName:l.companyName||l.organization?.name||"",contactName:l.contactName||"",companyPhone:l.companyPhone||l.organization?.phone||"",companyAddress:l.companyAddress||l.organization?.address||"",companyEmail:l.companyEmail||"",expiresAt:l.expiresAt?.toISOString()||null,createdAt:l.createdAt.toISOString(),activatedAt:l.activatedAt?.toISOString()||null,organizationId:l.organizationId,activationDeviceId:l.activationDeviceId,maxDevices:l.maxDevices,registeredDevices:l.devices.length}))},{headers:{"Cache-Control":"no-store"}});
  }catch{return NextResponse.json({error:"Impossible de charger les licences."},{status:503})}
 }
 export async function POST(request:NextRequest){
@@ -62,10 +63,10 @@ export async function POST(request:NextRequest){
     ?await tx.organization.update({where:{id:existing.id},data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress,email:input.companyEmail||null}})
     :await tx.organization.create({data:{name:input.companyName,phone:input.companyPhone,address:input.companyAddress,email:input.companyEmail||null}});
    if(existing)await tx.license.updateMany({where:{organizationId:organization.id},data:{companyName:input.companyName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
-   const license=await tx.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),...encryptedKey,status:"PENDING",expiresAt,maxDevices:2,organizationId:organization.id,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
+   const license=await tx.license.create({data:{keyHash:createHash("sha256").update(raw).digest("hex"),...encryptedKey,status:"PENDING",expiresAt,maxDevices:input.maxDevices,organizationId:organization.id,companyName:input.companyName,contactName:input.contactName,companyPhone:input.companyPhone,companyAddress:input.companyAddress,companyEmail:input.companyEmail||null}});
    return {license,organization,reused:Boolean(existing)};
   });
-  await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "LICENSE_CREATED", "License", created.license.id, { companyName: input.companyName, duration: input.duration, organizationId: created.organization.id });
+  await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "LICENSE_CREATED", "License", created.license.id, { companyName: input.companyName, duration: input.duration, maxDevices: input.maxDevices, organizationId: created.organization.id });
   if(created.reused)await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "COMPANY_UPDATED", "Organization", created.organization.id, { companyName: input.companyName });
   return NextResponse.json({created:true,id:created.license.id,organizationId:created.organization.id,licenseKey:raw,expiresAt:expiresAt?.toISOString()||null},{headers:{"Cache-Control":"no-store"}});
  }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Renseignez correctement les informations de l’entreprise et la durée."},{status:400});if(error instanceof Error&&error.message==="CREATOR_COMPANY_NOT_FOUND")return NextResponse.json({error:"Entreprise sélectionnée introuvable."},{status:404});return NextResponse.json({error:"Émission de licence indisponible. Vérifiez la base de données."},{status:503})}
