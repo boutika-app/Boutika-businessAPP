@@ -40,11 +40,12 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
   const [showSearch, setShowSearch] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch("/api/products", { cache: "no-store" });
+      const response = await fetch("/api/products", { cache: "no-store", priority: "high" as RequestPriority });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Catalogue indisponible.");
       setProducts(data.products);
@@ -214,23 +215,32 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
 
       {loading ? <p className="catalog-empty">Chargement du catalogue…</p> : filtered.length === 0 ? <p className="catalog-empty">{products.length ? "Aucun produit ne correspond à ces filtres." : "Aucun produit enregistré pour le moment."}</p> :
         <div className="catalog-product-grid">{filtered.map(product => <article className="catalog-product-card" key={product.id}>
-          <div className="catalog-product-visual">
-            {(product.imageUrl || (product.isDemo ? demoProductImages[product.sku] : null)) ? <img src={product.imageUrl || demoProductImages[product.sku]} alt={product.name} loading="lazy" referrerPolicy="no-referrer"/> : <div className="catalog-product-placeholder"><span>▧</span><small>BOUTIKä</small></div>}
-            <span className={product.lowStock ? "catalog-stock-pill catalog-stock-pill--low" : "catalog-stock-pill"}>{product.lowStock ? "Stock bas" : "Disponible"}</span>
-            {product.isDemo && <span className="catalog-demo-pill">DÉMO</span>}
-          </div>
-          <div className="catalog-product-info">
-            <span className="catalog-product-category">{product.category}</span>
-            <h3>{product.name}</h3>
-            <strong className="catalog-product-price">{money(product.sellingPrice)}</strong>
-            <div className="catalog-product-stock"><span>Stock disponible</span><strong>{product.stockQuantity.toLocaleString("fr-FR")} <small>{product.unit}</small></strong></div>
-            <div className="catalog-card-actions">
-              {canWrite && <button type="button" aria-label={"Modifier "+product.name} title="Modifier" onClick={() => edit(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.8-.8 4 4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L4 16.8Z"/><path d="m14.8 6.4 2.8 2.8"/></svg></button>}
-              {canSell && product.stockQuantity > 0 && <Link aria-label={"Ajouter "+product.name+" au panier"} title="Ajouter au panier" href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></Link>}
-              {canWrite && !product.isDemo && <button type="button" className="catalog-card-archive" aria-label={"Archiver "+product.name} title="Archiver" disabled={busy} onClick={() => void archive(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v11h12V9M10 13h4"/></svg></button>}
+          <button type="button" className="catalog-product-open" onClick={() => setSelectedProduct(product)} aria-label={"Voir les détails de "+product.name}>
+            <div className="catalog-product-visual">
+              {(product.imageUrl || (product.isDemo ? demoProductImages[product.sku] : null)) ? <img src={product.imageUrl || demoProductImages[product.sku]} alt={product.name} loading="lazy" decoding="async" referrerPolicy="no-referrer"/> : <div className="catalog-product-placeholder"><span>▧</span><small>BOUTIKä</small></div>}
+              <span className={product.lowStock ? "catalog-stock-pill catalog-stock-pill--low" : "catalog-stock-pill"}>{product.lowStock ? "Stock bas" : "Disponible"}</span>
+              {product.isDemo && <span className="catalog-demo-pill">DÉMO</span>}
             </div>
+            <div className="catalog-product-info">
+              <span className="catalog-product-category">{product.category}</span><h3>{product.name}</h3>
+              <strong className="catalog-product-price">{money(product.sellingPrice)}</strong>
+              <div className="catalog-product-stock"><span>Stock disponible</span><strong>{product.stockQuantity.toLocaleString("fr-FR")} <small>{product.unit}</small></strong></div>
+            </div>
+          </button>
+          <div className="catalog-card-actions">
+            {canSell && product.stockQuantity > 0 && <Link className="catalog-sell-button" aria-label={"Vendre "+product.name} href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}>Vendre</Link>}
+            <span className="catalog-card-spacer"/>
+            {canWrite && <button type="button" aria-label={"Modifier "+product.name} title="Modifier" onClick={() => edit(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.8-.8 4 4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L4 16.8Z"/><path d="m14.8 6.4 2.8 2.8"/></svg></button>}
+            {canWrite && !product.isDemo && <button type="button" className="catalog-card-archive" aria-label={"Archiver "+product.name} title="Archiver" disabled={busy} onClick={() => void archive(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v11h12V9M10 13h4"/></svg></button>}
           </div>
-        </article>)}</div>}
+        </article>)}</div>
+      {selectedProduct && <div className="catalog-detail-backdrop" role="presentation" onMouseDown={event => { if(event.target===event.currentTarget) setSelectedProduct(null); }}>
+        <section className="catalog-detail-modal" role="dialog" aria-modal="true" aria-labelledby="catalog-detail-title">
+          <button type="button" className="catalog-detail-close" onClick={() => setSelectedProduct(null)} aria-label="Fermer">×</button>
+          <div className="catalog-detail-image">{(selectedProduct.imageUrl || (selectedProduct.isDemo ? demoProductImages[selectedProduct.sku] : null)) ? <img src={selectedProduct.imageUrl || demoProductImages[selectedProduct.sku]} alt={selectedProduct.name}/> : <div className="catalog-product-placeholder"><span>▧</span><small>BOUTIKä</small></div>}</div>
+          <div className="catalog-detail-copy"><span className="catalog-product-category">{selectedProduct.category}</span><h2 id="catalog-detail-title">{selectedProduct.name}</h2><strong className="catalog-product-price">{money(selectedProduct.sellingPrice)}</strong><p>{selectedProduct.description || "Aucune description renseignée."}</p><dl><div><dt>Référence</dt><dd>{selectedProduct.sku}</dd></div><div><dt>Stock disponible</dt><dd>{selectedProduct.stockQuantity.toLocaleString("fr-FR")} {selectedProduct.unit}</dd></div><div><dt>Prix d’achat</dt><dd>{money(selectedProduct.purchasePrice)}</dd></div><div><dt>Seuil d’alerte</dt><dd>{selectedProduct.minimumStock.toLocaleString("fr-FR")} {selectedProduct.unit}</dd></div></dl><div className="catalog-detail-actions">{canSell && selectedProduct.stockQuantity>0 && <Link className="catalog-sell-button" href={"/ventes/nouvelle?productId="+encodeURIComponent(selectedProduct.id)}>Vendre</Link>}{canWrite && <button type="button" onClick={() => { const p=selectedProduct; setSelectedProduct(null); edit(p); }}>Modifier</button>}</div></div>
+        </section>
+      </div>}
       {canManageDemo && products.some(product => product.isDemo) && <section className="catalog-demo-cleanup" aria-label="Nettoyage des données de test">
         <button type="button" disabled={busy} onClick={() => void removeDemoCatalog()}>Supprimer les produits de test</button>
       </section>}
