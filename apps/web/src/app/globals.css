@@ -2343,3 +2343,15 @@ button:active{transform:scale(.98)}
 @media(max-width:390px){
  .login-screen .company-logo-slot{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important}
 }
+
+/* BOUTIKä — le logo d'entreprise remplit le médaillon de connexion jusqu'au bord. */
+.login-screen .company-logo-slot{
+  padding:0!important;
+}
+.login-screen .company-logo-slot img{
+  width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  padding:0!important;margin:0!important;
+  object-fit:cover!important;object-position:center!important;
+  border-radius:50%!important;
+}
