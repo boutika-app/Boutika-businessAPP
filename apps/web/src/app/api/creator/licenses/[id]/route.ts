@@ -12,6 +12,7 @@ async function authorized(request:NextRequest){
  return Boolean(account&&verifyCreatorSessionToken(token,email,account.passwordHash,Date.now(),account.sessionVersion));
 }
 const schema=z.object({
+ maxDevices:z.coerce.number().int().min(1).max(100).optional(),
  status:z.enum(["ACTIVE","SUSPENDED","REVOKED"]).optional(),
  extendBy:z.enum(["24h","48h","1w","2m","1y","2y","3y","5y","indefinite"]).optional(),
  expiresAt:z.union([z.string().datetime(),z.null()]).optional(),
@@ -31,6 +32,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   if(current.status==="REVOKED")return NextResponse.json({error:"Une licence révoquée ne peut pas être réactivée."},{status:409});
   if(input.status==="ACTIVE"&&current.status!=="SUSPENDED"&&current.status!=="ACTIVE")return NextResponse.json({error:"Seule une licence suspendue peut être réactivée."},{status:409});
   const data:Prisma.LicenseUpdateInput={};
+  if(input.maxDevices!==undefined)data.maxDevices=input.maxDevices;
   if(input.status)data.status=input.status;
   if(input.extendBy){
    const now=new Date(),base=current.expiresAt&&current.expiresAt>now?current.expiresAt:now;
@@ -44,8 +46,8 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   for(const field of ["companyName","contactName","companyPhone","companyAddress"] as const)if(input[field]!==undefined)data[field]=input[field];
   if(input.companyEmail!==undefined)data.companyEmail=input.companyEmail||null;
   const updated=await prisma.$transaction(async tx=>{const saved=await tx.license.update({where:{id},data});if(saved.organizationId){const orgData:Prisma.OrganizationUpdateInput={};if(input.companyName!==undefined)orgData.name=input.companyName;if(input.companyPhone!==undefined)orgData.phone=input.companyPhone;if(input.companyAddress!==undefined)orgData.address=input.companyAddress;if(Object.keys(orgData).length){await tx.organization.update({where:{id:saved.organizationId},data:orgData});const licenseData:Prisma.LicenseUpdateManyMutationInput={};if(input.companyName!==undefined)licenseData.companyName=input.companyName;if(input.companyPhone!==undefined)licenseData.companyPhone=input.companyPhone;if(input.companyAddress!==undefined)licenseData.companyAddress=input.companyAddress;if(input.companyEmail!==undefined)licenseData.companyEmail=input.companyEmail||null;if(Object.keys(licenseData).length)await tx.license.updateMany({where:{organizationId:saved.organizationId},data:licenseData});}}return saved;});
-  await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "LICENSE_UPDATED", "License", updated.id, { status: updated.status, expiresAt: updated.expiresAt?.toISOString() || null });
-  return NextResponse.json({updated:true,license:{id:updated.id,status:updated.status,expiresAt:updated.expiresAt?.toISOString()||null,companyName:updated.companyName}},{headers:{"Cache-Control":"no-store"}});
+  await recordCreatorAudit(request, process.env.DTECH_CREATOR_EMAIL!.trim().toLowerCase(), "LICENSE_UPDATED", "License", updated.id, { status: updated.status, expiresAt: updated.expiresAt?.toISOString() || null, maxDevices: updated.maxDevices });
+  return NextResponse.json({updated:true,license:{id:updated.id,status:updated.status,expiresAt:updated.expiresAt?.toISOString()||null,companyName:updated.companyName,maxDevices:updated.maxDevices}},{headers:{"Cache-Control":"no-store"}});
  }catch(error){if(error instanceof z.ZodError)return NextResponse.json({error:"Informations de modification invalides."},{status:400});return NextResponse.json({error:"Modification impossible."},{status:503})}
 }
 export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:string}>}){
