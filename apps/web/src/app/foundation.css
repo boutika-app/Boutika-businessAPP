@@ -2247,3 +2247,164 @@ button,[role="button"],a.button,a[class*="button"]{box-shadow:0 3px 8px rgba(4,3
   .boutika-dashboard .dashboard-hero:after{width:360px!important;height:210px!important;top:-158px!important;right:-142px!important}
   .boutika-dashboard .dashboard-company-watermark{height:138px!important}
 }
+
+
+/* BOUTIKä dashboard — responsive portrait + landscape refinement (Dec 2026).
+   Keep the existing rounded hero, brand, company watermark, profile and actions.
+   Only compact and clarify the composition; no module or business logic changes. */
+.boutika-dashboard .dashboard-hero{
+  min-height:196px!important;
+  height:196px!important;
+  padding:27px 28px 12px!important;
+  margin-bottom:15px!important;
+  overflow:visible!important;
+  border-radius:0 0 32px 32px!important;
+  background:linear-gradient(118deg,#031c29 0%,#063b3d 52%,#062b39 100%)!important;
+  box-shadow:0 18px 38px rgba(0,20,29,.38),0 3px 10px rgba(4,74,73,.22)!important;
+}
+.boutika-dashboard .dashboard-hero-art{
+  border-radius:inherit!important;
+  opacity:.72!important;
+  background:
+    radial-gradient(circle at 84% 24%,transparent 0 48px,rgba(129,210,198,.13) 49px 50px,transparent 51px 82px,rgba(129,210,198,.08) 83px 84px,transparent 85px),
+    linear-gradient(110deg,rgba(1,24,32,.9),rgba(2,48,49,.74) 52%,rgba(3,26,39,.88)),
+    url('/assets/branding/bck_mobile.png') center/cover!important;
+}
+.boutika-dashboard .dashboard-hero:after{
+  left:-7%!important;right:-7%!important;bottom:-17px!important;top:auto!important;
+  width:auto!important;height:52px!important;
+  border-radius:0 0 48% 48% / 0 0 100% 100%!important;
+  background:linear-gradient(110deg,#062c36 0%,#064447 58%,#052632 100%)!important;
+  box-shadow:0 12px 22px rgba(0,25,32,.22)!important;
+}
+.boutika-dashboard .dashboard-hero-brand{
+  min-height:66px!important;width:58%!important;gap:10px!important;
+  transform:none!important;
+}
+.boutika-dashboard .dashboard-cart-mark{font-size:44px!important}
+.boutika-dashboard .dashboard-hero-brand strong{font-size:clamp(24px,5vw,31px)!important}
+.boutika-dashboard .dashboard-hero-brand small{margin-top:6px!important;font-size:10px!important;line-height:1.25!important}
+.boutika-dashboard .dashboard-company-watermark{
+  top:3px!important;right:20px!important;width:34%!important;height:126px!important;
+  opacity:.34!important;pointer-events:none!important;
+}
+.boutika-dashboard .dashboard-company-logo{
+  opacity:.66!important;object-fit:contain!important;padding:0!important;
+  mix-blend-mode:screen!important;
+}
+.boutika-dashboard .dashboard-company-logo-filter{
+  background:linear-gradient(90deg,rgba(2,34,39,.04),rgba(2,25,34,.12))!important;
+}
+.boutika-dashboard .dashboard-profile{
+  margin:2px -3px 0!important;padding:5px 7px!important;gap:9px!important;
+  transform:none!important;margin-bottom:0!important;
+  border:1px solid rgba(157,220,208,.20)!important;border-radius:17px!important;
+  background:linear-gradient(105deg,rgba(2,29,37,.94),rgba(5,58,58,.90))!important;
+  color:#f4fffd!important;
+  box-shadow:0 10px 25px rgba(0,16,24,.30),inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+.boutika-dashboard .dashboard-profile-avatar{
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
+  border-width:2px!important;font-size:16px!important;
+}
+.boutika-dashboard .dashboard-profile-copy strong{font-size:13px!important;color:#fff!important}
+.boutika-dashboard .dashboard-profile-copy small{margin-top:2px!important;color:#c4e2dc!important;font-size:9px!important;line-height:1.25!important}
+.boutika-dashboard .dashboard-profile-switch{color:#9ee4d8!important;font-size:20px!important}
+.boutika-dashboard .dashboard-profile-actions{gap:5px!important}
+.boutika-dashboard .dashboard-profile-actions button{
+  width:38px!important;height:38px!important;border-radius:12px!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:0 5px 12px rgba(0,13,20,.28)!important;
+}
+.boutika-dashboard .dashboard-profile-actions button:nth-child(2){
+  background:linear-gradient(145deg,#d9f3ed,#a8d8ce)!important;color:#073b3c!important;
+}
+.boutika-dashboard .dashboard-revenue{
+  margin-top:10px!important;margin-bottom:22px!important;gap:10px!important;
+}
+.boutika-dashboard .revenue-card{
+  border:1px solid rgba(7,111,100,.34)!important;
+  box-shadow:0 12px 25px rgba(3,53,55,.16),0 3px 8px rgba(3,53,55,.10)!important;
+}
+.boutika-dashboard .dashboard-module{
+  border:1px solid rgba(129,220,207,.48)!important;
+  box-shadow:0 13px 25px rgba(0,37,45,.23),0 4px 9px rgba(0,37,45,.14),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+.boutika-dashboard .dashboard-activity{
+  border:1px solid rgba(7,111,100,.28)!important;
+  box-shadow:0 12px 25px rgba(3,53,55,.14)!important;
+}
+/* Navigation réelle partagée : contour pétrole lumineux et ombre détachée. */
+.boutika-main-bottom-nav{
+  border:1px solid rgba(117,211,195,.48)!important;
+  background:linear-gradient(110deg,rgba(2,35,42,.98),rgba(3,67,68,.98) 54%,rgba(3,29,40,.99))!important;
+  box-shadow:0 -8px 26px rgba(0,22,29,.30),0 13px 32px rgba(0,18,26,.38),inset 0 1px 0 rgba(188,245,231,.16)!important;
+  outline:1px solid rgba(11,100,91,.20)!important;
+  outline-offset:2px!important;
+}
+@media(min-width:761px){
+  .boutika-dashboard{
+    width:min(100% - 64px,1320px)!important;max-width:1320px!important;
+    margin:0 auto!important;padding:0 34px 118px!important;
+  }
+  .boutika-dashboard .dashboard-hero{
+    height:226px!important;min-height:226px!important;
+    margin:0 -34px 24px!important;padding:28px 48px 18px!important;
+    border-radius:0 0 38px 38px!important;
+  }
+  .boutika-dashboard .dashboard-hero-brand{
+    width:42%!important;min-height:78px!important;
+  }
+  .boutika-dashboard .dashboard-cart-mark{font-size:52px!important}
+  .boutika-dashboard .dashboard-hero-brand strong{font-size:34px!important}
+  .boutika-dashboard .dashboard-hero-brand small{font-size:12px!important}
+  .boutika-dashboard .dashboard-company-watermark{
+    top:4px!important;right:27%!important;width:240px!important;height:190px!important;
+  }
+  .boutika-dashboard .dashboard-profile{
+    width:min(650px,62%)!important;margin:0 0 0 auto!important;
+    transform:translateY(-2px)!important;padding:8px 12px!important;
+  }
+  .boutika-dashboard .dashboard-profile-avatar{width:54px!important;height:54px!important;flex-basis:54px!important}
+  .boutika-dashboard .dashboard-profile-copy strong{font-size:15px!important}
+  .boutika-dashboard .dashboard-profile-copy small{font-size:10px!important}
+  .boutika-dashboard .dashboard-revenue{gap:18px!important;margin:20px 0 28px!important}
+  .boutika-dashboard .revenue-card{min-height:172px!important;padding:18px!important}
+  .boutika-dashboard .dashboard-module-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important;
+    margin:0 0 30px!important;
+  }
+  .boutika-dashboard .dashboard-module{min-height:142px!important}
+  .boutika-dashboard .dashboard-module>span svg{width:42px!important;height:42px!important}
+  .boutika-dashboard .dashboard-module strong{font-size:14px!important}
+  .boutika-dashboard .dashboard-activity{padding:20px!important}
+  .boutika-dashboard .dashboard-activity-row{padding:12px 5px!important}
+  .boutika-dashboard .dashboard-activity-row>div strong{font-size:13px!important}
+  .boutika-dashboard .dashboard-activity-row>div small{font-size:11px!important}
+  .boutika-main-bottom-nav{
+    left:50%!important;right:auto!important;bottom:18px!important;
+    width:min(760px,calc(100% - 80px))!important;min-height:70px!important;
+    transform:translateX(-50%)!important;border-radius:22px!important;
+  }
+  .boutika-dashboard{padding-bottom:130px!important}
+}
+@media(max-width:760px){
+  .boutika-dashboard .dashboard-hero{height:204px!important;min-height:204px!important;padding:22px 18px 10px!important}
+  .boutika-dashboard .dashboard-hero:after{height:46px!important;bottom:-14px!important}
+  .boutika-dashboard .dashboard-hero-brand{width:62%!important;min-height:62px!important}
+  .boutika-dashboard .dashboard-company-watermark{width:38%!important;height:120px!important;right:12px!important}
+  .boutika-dashboard .dashboard-profile{margin-top:3px!important}
+  .boutika-dashboard .dashboard-revenue{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:390px){
+  .boutika-dashboard .dashboard-hero{height:198px!important;min-height:198px!important;padding-left:14px!important;padding-right:14px!important}
+  .boutika-dashboard .dashboard-hero-brand{width:64%!important;gap:6px!important}
+  .boutika-dashboard .dashboard-cart-mark{font-size:38px!important}
+  .boutika-dashboard .dashboard-profile{gap:5px!important;padding:4px!important}
+  .boutika-dashboard .dashboard-profile-avatar{width:42px!important;height:42px!important;flex-basis:42px!important;font-size:14px!important}
+  .boutika-dashboard .dashboard-profile-copy strong{font-size:11px!important}
+  .boutika-dashboard .dashboard-profile-actions button{width:33px!important;height:34px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .boutika-dashboard .dashboard-hero,.boutika-dashboard .dashboard-module,.boutika-main-bottom-nav{transition:none!important}
+}
