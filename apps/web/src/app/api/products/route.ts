@@ -39,7 +39,12 @@ export async function GET() {
       prisma.product.findMany({
         where: { organizationId: session.company.id, status: "ACTIVE" },
         orderBy: { name: "asc" },
-        include: { categoryRecord: { select: { id: true, name: true, color: true } } },
+        select: {
+          id: true, sku: true, name: true, description: true, imageUrl: true, isDemo: true,
+          categoryId: true, category: true, unit: true, purchasePrice: true, sellingPrice: true,
+          stockQuantity: true, minimumStock: true,
+          categoryRecord: { select: { id: true, name: true, color: true } },
+        },
       }),
       prisma.category.findMany({ where: { organizationId: session.company.id }, orderBy: { name: "asc" } }),
     ]);
