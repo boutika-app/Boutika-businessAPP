@@ -2373,3 +2373,89 @@ button:active{transform:scale(.98)}
   padding-top:9px!important;
   padding-bottom:9px!important;
 }
+
+
+/* Creator login: preserve the dark technical backdrop and make every form control clearly light. */
+.creator-login-screen{
+  position:relative;
+  isolation:isolate;
+  min-height:100svh;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(32,196,181,.18) 0 1px,transparent 2px),
+    radial-gradient(circle at 82% 72%,rgba(32,196,181,.16) 0 1px,transparent 2px),
+    radial-gradient(ellipse at 12% 14%,rgba(0,145,132,.34),transparent 38%),
+    radial-gradient(ellipse at 92% 82%,rgba(0,105,98,.3),transparent 42%),
+    linear-gradient(135deg,#061b1b 0%,#092b2b 52%,#061817 100%);
+  color:#f4fffd;
+}
+.creator-login-screen:before,
+.creator-login-screen:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  border:1px solid rgba(104,226,214,.16);
+  border-radius:50%;
+}
+.creator-login-screen:before{
+  width:520px;height:520px;left:-260px;top:8%;
+  box-shadow:0 0 0 42px rgba(104,226,214,.035),0 0 0 88px rgba(104,226,214,.025);
+}
+.creator-login-screen:after{
+  width:420px;height:420px;right:-210px;bottom:2%;
+  box-shadow:0 0 0 38px rgba(104,226,214,.035),0 0 0 82px rgba(104,226,214,.022);
+}
+.creator-login-brand,.creator-login-footer{position:relative;z-index:1}
+.creator-login-brand{width:min(100%,440px);justify-content:center;margin:0 auto 24px}
+.creator-login-wordmark{display:flex;align-items:center;gap:9px;color:#f5fffe}
+.creator-login-wordmark svg{width:43px;height:43px}
+.creator-login-wordmark strong{font-size:29px;line-height:1;font-weight:950;letter-spacing:-1.2px}
+.creator-login-wordmark strong span{color:#ff9a24}
+.creator-login-tag{display:block;margin-left:8px;padding-left:13px;border-left:1px solid rgba(221,255,250,.32);font-size:9px;font-weight:850;letter-spacing:.15em;color:#b8d9d5}
+.creator-login-card{
+  width:min(100%,440px)!important;
+  max-width:440px!important;
+  margin:auto;
+  padding:clamp(25px,5vw,36px);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:22px;
+  background:linear-gradient(145deg,#fff 0%,#f4f8f8 100%);
+  color:#123b39;
+  box-shadow:0 28px 70px rgba(0,0,0,.58),0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 #fff;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.creator-login-card .onboarding-eyebrow{color:#14766d}
+.creator-login-card h1{color:#123b39}
+.creator-login-card .onboarding-subtitle{color:#59716e}
+.creator-login-card .onboarding-form{gap:10px}
+.creator-login-card .onboarding-label{margin-top:5px;color:#234744;font-size:12px}
+.creator-login-card .onboarding-input{
+  height:49px;
+  border:1px solid #d3dfdd;
+  border-radius:12px;
+  background:#fff;
+  color:#153c39;
+  box-shadow:0 5px 13px rgba(5,42,39,.13),inset 0 1px 2px rgba(10,40,37,.05);
+}
+.creator-login-card .onboarding-input:focus{
+  border-color:#168f83;
+  box-shadow:0 0 0 3px rgba(22,143,131,.13),0 6px 15px rgba(5,42,39,.16);
+}
+.creator-login-card .onboarding-primary{
+  margin-top:14px;
+  background:linear-gradient(110deg,#087f73,#07594f);
+  color:#fff;
+  box-shadow:0 9px 20px rgba(3,70,63,.28),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.creator-login-card .onboarding-error{color:#a92727}
+.creator-login-footer{color:#d4e9e6}
+@media(max-width:480px){
+  .creator-login-screen{padding-left:16px;padding-right:16px}
+  .creator-login-brand{gap:5px;margin-bottom:20px}
+  .creator-login-wordmark strong{font-size:25px}
+  .creator-login-wordmark svg{width:37px;height:37px}
+  .creator-login-tag{font-size:8px;letter-spacing:.1em}
+  .creator-login-card{padding:25px 20px}
+}
