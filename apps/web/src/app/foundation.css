@@ -2123,3 +2123,56 @@ body .dashboard-activity-row>div small{color:#748680!important}
  body .catalog-product-info{padding:7px!important}
  body .catalog-card-actions button,body .catalog-card-actions a{height:27px!important;min-height:27px!important}
 }
+
+
+
+/* Relief commun aux commandes et surfaces des modules métier. */
+body .creator-app button,body .creator-console button,body .onboarding-screen button,
+body .admin-console button,body .module-screen button,body .boutika-dashboard button,
+body .reports-page button,body .cash-page button,body .accounting-page button,
+body .supplier-debts-page button{
+ box-shadow:0 5px 14px rgba(18,62,56,.10)!important;
+}
+body .creator-app input,body .creator-app select,body .creator-app textarea,
+body .creator-console input,body .creator-console select,body .creator-console textarea,
+body .onboarding-screen input:not([type=checkbox]):not([type=file]),
+body .admin-console input,body .admin-console select,body .admin-console textarea,
+body .module-screen input,body .module-screen select,body .module-screen textarea{
+ background:#fff!important;color:#173b38!important;border-color:#d8e5e1!important;
+ box-shadow:0 4px 12px rgba(17,61,55,.065),inset 0 1px 2px rgba(20,60,55,.02)!important;
+}
+body .sales-products-panel,body .sales-cart-panel,body .sales-history-panel,body .sales-detail-panel,
+body .reports-kpis article,body .reports-panel,body .cash-balance-grid article,
+body .cash-form-panel,body .cash-panel,body .accounting-kpis article,
+body .accounting-panels article,body .accounting-table-panel,
+body .supplier-debts-kpis article,body .supplier-debts-panel,body .supplier-payment-panel{
+ background:#fff!important;color:#173b38!important;border:1px solid #e0ebe8!important;
+ box-shadow:0 9px 24px rgba(17,61,55,.085)!important;
+}
+body .sales-panel-heading h2,body .sales-cart-line>div strong,body .sales-cart-total,
+body .reports-panel h2,body .reports-kpis strong,body .cash-panel h2,
+body .cash-balance-grid strong,body .accounting-header h1,body .accounting-panels h2,
+body .accounting-table-panel h2,body .supplier-debts-panel h2,body .supplier-payment-panel h2{
+ color:#173b38!important;
+}
+body .sales-search,body .sales-history-filters>input,body .sales-history-filters label input,
+body .sales-cart-line input,body .reports-filter input,body .cash-form-panel input,
+body .cash-form-panel select,body .invoice-toolbar select,body .accounting-filters input,
+body .supplier-payment-panel input,body .supplier-payment-panel select{
+ background:#fff!important;color:#173b38!important;border:1px solid #d8e5e1!important;
+ box-shadow:0 4px 12px rgba(17,61,55,.06)!important;
+}
+body .sales-cart-line,body .sales-cart-total,body .reports-table-wrap th,body .reports-table-wrap td,
+body .cash-table-wrap th,body .cash-table-wrap td,body .accounting-table-wrap th,body .accounting-table-wrap td{
+ border-color:#e4eeeb!important;color:#34534d!important;
+}
+body .sales-cart-line>div small,body .sales-hint,body .reports-header p,
+body .reports-empty,body .reports-loading,body .cash-header span,body .cash-balance-grid span{
+ color:#6e817d!important;
+}
+body .reports-filter{background:#fff!important;border:1px solid #e0ebe8!important;box-shadow:0 8px 22px rgba(17,61,55,.07)!important}
+body .cash-header p,body .reports-eyebrow{color:#087e70!important}
+body .cash-tabs button{background:#f2f8f6!important;color:#176b60!important;border-color:#d8e5e1!important}
+body .cash-tabs button.active{background:linear-gradient(110deg,#0da987,#05635f)!important;color:#fff!important}
+body .sales-confirm-button,body .cash-submit{box-shadow:0 8px 18px rgba(5,112,94,.18)!important}
+body .dashboard-module,body .revenue-card{box-shadow:0 9px 20px rgba(17,61,55,.13)!important}
