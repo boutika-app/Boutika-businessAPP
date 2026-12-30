@@ -2408,3 +2408,17 @@ button,[role="button"],a.button,a[class*="button"]{box-shadow:0 3px 8px rgba(4,3
 @media(prefers-reduced-motion:reduce){
   .boutika-dashboard .dashboard-hero,.boutika-dashboard .dashboard-module,.boutika-main-bottom-nav{transition:none!important}
 }
+
+
+/* Dashboard — correction ciblée demandée : courbe bleu foncé pur et bloc profil légèrement abaissé. */
+.boutika-dashboard .dashboard-hero:after{
+  background:#002b5b!important;
+}
+.boutika-dashboard .dashboard-profile{
+  transform:translateY(5px)!important;
+}
+@media(min-width:761px){
+  .boutika-dashboard .dashboard-profile{
+    transform:translateY(5px)!important;
+  }
+}
