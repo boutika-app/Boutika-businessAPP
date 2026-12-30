@@ -2017,3 +2017,41 @@ button,[role="button"],a.button,a[class*="button"]{box-shadow:0 3px 8px rgba(4,3
 .creator-login-screen .creator-login-card .onboarding-input::placeholder{color:#788a85!important}
 .creator-login-screen .creator-login-footer,
 .creator-login-screen .creator-login-footer small{color:#687d77!important}
+
+
+
+/* Dashboard : uniquement l'en-tête demandé, sans modifier les cartes ni les textes des modules. */
+.boutika-dashboard .dashboard-hero{
+ min-height:270px!important;height:270px!important;
+ background:linear-gradient(125deg,#052f34 0%,#06464a 54%,#073c43 100%)!important;
+ box-shadow:0 12px 28px rgba(3,43,49,.20)!important;
+}
+.boutika-dashboard .dashboard-company-watermark{opacity:.2!important}
+.boutika-dashboard .dashboard-company-logo{opacity:.72!important}
+@media(max-width:420px){
+ .boutika-dashboard .dashboard-hero{min-height:252px!important;height:252px!important}
+}
+
+/* Catalogue produits : cartes plus denses et commandes compactes, sans remplacer les couleurs de l'application. */
+.products-reference-screen .catalog-product-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+}
+.products-reference-screen .catalog-product-card{
+ box-shadow:0 6px 16px rgba(17,61,55,.09)!important;
+}
+.products-reference-screen .catalog-product-visual{height:74px!important}
+.products-reference-screen .catalog-product-info{padding:8px!important}
+.products-reference-screen .catalog-product-info h3{
+ font-size:11px!important;line-height:1.25!important;
+}
+.products-reference-screen .catalog-product-price{font-size:14px!important}
+.products-reference-screen .catalog-card-actions{gap:5px!important;margin-top:7px!important}
+.products-reference-screen .catalog-card-actions button,
+.products-reference-screen .catalog-card-actions a{
+ min-height:28px!important;height:28px!important;padding:4px 7px!important;
+}
+.products-reference-screen .catalog-card-actions button svg,
+.products-reference-screen .catalog-card-actions a svg{width:15px!important;height:15px!important}
+@media(max-width:420px){
+ .products-reference-screen .catalog-product-visual{height:68px!important}
+}
