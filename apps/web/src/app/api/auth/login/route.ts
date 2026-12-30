@@ -55,19 +55,29 @@ export async function POST(request: NextRequest) {
           return { ok: false as const, reason: "Cet appareil est déjà associé à une autre entreprise." };
         }
 
-        const alreadyLinked = activeLicense.devices.some(device => device.deviceKey === input.deviceKey);
+        const alreadyLinked = Boolean(
+          knownDevice &&
+          knownDevice.licenseId === activeLicense.id &&
+          !knownDevice.revokedAt
+        );
         const isActivationDevice = activeLicense.activationDeviceId === input.deviceKey;
         const canReuseKnownDevice = Boolean(
           knownDevice &&
           knownDevice.organizationId === user.organizationId &&
+          !knownDevice.revokedAt &&
           (!knownDevice.licenseId ||
             knownDevice.licenseId === activeLicense.id ||
             !knownDevice.license ||
             knownDevice.license.status !== "ACTIVE" ||
             Boolean(knownDevice.license.expiresAt && knownDevice.license.expiresAt <= new Date()))
         );
+        // Count inside the serializable transaction so two simultaneous new-device
+        // logins cannot both consume the same final slot.
+        const currentDeviceCount = await tx.device.count({
+          where: { licenseId: activeLicense.id, revokedAt: null },
+        });
 
-        if (!alreadyLinked && !isActivationDevice && !canReuseKnownDevice && activeLicense.devices.length >= activeLicense.maxDevices) {
+        if (!alreadyLinked && !isActivationDevice && !canReuseKnownDevice && currentDeviceCount >= activeLicense.maxDevices) {
           return { ok: false as const, reason: "Le nombre maximal d’appareils autorisés par cette licence est atteint. Réutilisez un appareil déjà associé ou libérez une place depuis l’administration des licences." };
         }
 
