@@ -2055,3 +2055,89 @@ button,[role="button"],a.button,a[class*="button"]{box-shadow:0 3px 8px rgba(4,3
 @media(max-width:420px){
  .products-reference-screen .catalog-product-visual{height:68px!important}
 }
+
+
+/* ESPACE CRÉATEUR — correction stricte du contraste demandé.
+   Fond sombre texturé (cercles + lignes), panneau et champs de saisie clairs,
+   texte sombre dans les champs, sans toucher aux autres écrans. */
+.onboarding-screen.creator-console.creator-login-screen{
+  position:relative!important;
+  isolation:isolate!important;
+  min-height:100svh!important;
+  color:#f4fbfa!important;
+  background-color:#061b25!important;
+  background-image:
+    radial-gradient(circle at 12% 16%,transparent 0 54px,rgba(92,190,176,.20) 55px 56px,transparent 57px 92px,rgba(92,190,176,.10) 93px 94px,transparent 95px 132px),
+    radial-gradient(circle at 88% 78%,transparent 0 70px,rgba(92,190,176,.18) 71px 72px,transparent 73px 116px,rgba(92,190,176,.09) 117px 118px,transparent 119px 164px),
+    repeating-linear-gradient(132deg,transparent 0 37px,rgba(150,220,210,.045) 38px,transparent 39px 76px),
+    linear-gradient(145deg,#061b25 0%,#07343b 52%,#041923 100%)!important;
+}
+.onboarding-screen.creator-console.creator-login-screen:before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  z-index:-1!important;
+  inset:0!important;
+  pointer-events:none!important;
+  opacity:1!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(16,126,112,.22),transparent 55%),
+    linear-gradient(115deg,rgba(1,13,22,.22),transparent 52%,rgba(0,12,20,.28))!important;
+}
+.creator-login-screen .creator-login-brand,
+.creator-login-screen .creator-login-wordmark{color:#f5fffd!important}
+.creator-login-screen .creator-login-tag{color:#b5d2cd!important}
+.creator-login-screen .creator-login-card{
+  position:relative!important;
+  z-index:1!important;
+  background:#fff!important;
+  background-image:linear-gradient(145deg,#fff 0%,#fbfdfc 100%)!important;
+  color:#173b38!important;
+  border:1px solid #dce8e4!important;
+  box-shadow:0 18px 48px rgba(0,8,14,.34),0 3px 10px rgba(0,8,14,.16)!important;
+}
+.creator-login-screen .creator-login-card h1,
+.creator-login-screen .creator-login-card label,
+.creator-login-screen .creator-login-card .onboarding-eyebrow{color:#173b38!important}
+.creator-login-screen .creator-login-card .onboarding-subtitle{color:#5d716c!important}
+.creator-login-screen .creator-login-card input.onboarding-input{
+  box-sizing:border-box!important;
+  min-height:48px!important;
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#142f2b!important;
+  -webkit-text-fill-color:#142f2b!important;
+  border:1px solid #cbdad5!important;
+  border-radius:11px!important;
+  box-shadow:inset 0 1px 2px rgba(17,55,47,.04),0 3px 9px rgba(17,55,47,.07)!important;
+  caret-color:#087e70!important;
+}
+.creator-login-screen .creator-login-card input.onboarding-input:focus{
+  background:#fff!important;
+  border-color:#168d7b!important;
+  outline:0!important;
+  box-shadow:0 0 0 3px rgba(22,141,123,.13),0 3px 9px rgba(17,55,47,.07)!important;
+}
+.creator-login-screen .creator-login-card input.onboarding-input::placeholder{color:#788a85!important;opacity:1!important}
+.creator-login-screen .creator-login-card input.onboarding-input:-webkit-autofill,
+.creator-login-screen .creator-login-card input.onboarding-input:-webkit-autofill:hover,
+.creator-login-screen .creator-login-card input.onboarding-input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#142f2b!important;
+  box-shadow:0 0 0 1000px #fff inset,0 3px 9px rgba(17,55,47,.07)!important;
+}
+.creator-login-screen .creator-login-card .onboarding-primary{
+  min-height:48px!important;
+  background:linear-gradient(145deg,#fff 0%,#edf5f2 100%)!important;
+  color:#07584f!important;
+  border:1px solid #cbded8!important;
+  box-shadow:0 5px 13px rgba(15,55,49,.12),inset 0 1px 0 #fff!important;
+}
+.creator-login-screen .creator-login-card .onboarding-primary:hover:not(:disabled){
+  background:#f3faf7!important;
+  border-color:#8bbdb0!important;
+  color:#06483f!important;
+}
+.creator-login-screen .creator-login-card .onboarding-primary:disabled{opacity:.58!important}
+.creator-login-screen .creator-login-card .onboarding-error{color:#a52b35!important}
+.creator-login-screen .creator-login-footer,
+.creator-login-screen .creator-login-footer small{color:#b8d0cb!important}
