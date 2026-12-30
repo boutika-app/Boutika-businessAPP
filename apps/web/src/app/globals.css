@@ -2355,3 +2355,13 @@ button:active{transform:scale(.98)}
   object-fit:cover!important;object-position:center!important;
   border-radius:50%!important;
 }
+
+.creator-device-limit{
+  display:flex;align-items:end;gap:10px;flex-wrap:wrap;
+  margin:14px 0;padding:12px;border:1px solid rgba(15,85,80,.14);
+  border-radius:14px;background:rgba(238,248,246,.72);
+}
+.creator-device-limit label{display:grid;gap:6px;min-width:180px;flex:1;color:#17433f;font-size:12px;font-weight:750}
+.creator-device-limit input{min-height:40px;border:1px solid #b8d5ce;border-radius:10px;padding:8px 11px;background:#fff;color:#123b37}
+.creator-device-limit button{min-height:40px;padding:8px 14px}
+.creator-license-meta span:last-child{font-weight:800;color:#126b5c}
