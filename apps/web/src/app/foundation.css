@@ -1972,3 +1972,154 @@ a[class*="button"]:active{
    animation:none!important;
  }
 }
+
+
+
+/* Dernière couche d'interface — priorité sur les anciennes règles de palette. */
+:root{color-scheme:light!important}
+body{background-color:#f5f9f8!important;color:#173b38!important}
+body .creator-app,body .creator-console,body .admin-console,body .module-screen{
+ background:transparent!important;color:#173b38!important;
+}
+body .creator-app:before,body .creator-console:before,body .admin-console:before,body .module-screen:before{
+ content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 91% 14%,transparent 0 72px,#087e700c 73px 74px,transparent 75px 112px,#087e7007 113px 114px,transparent 115px);
+}
+body .creator-console.creator-login-screen{
+ min-height:100svh!important;background:#f8fbfa!important;color:#173b38!important;
+ background-image:radial-gradient(circle at 12% 10%,transparent 0 64px,#0b8c7b12 65px 66px,transparent 67px 104px,#0b8c7b08 105px 106px,transparent 107px),radial-gradient(circle at 92% 78%,transparent 0 88px,#0b8c7b0d 89px 90px,transparent 91px 132px,#0b8c7b07 133px 134px,transparent 135px),linear-gradient(145deg,#fff,#f1f7f5)!important;
+}
+body .creator-console.creator-login-screen:before,body .creator-console.creator-login-screen .onboarding-violet-wash{display:none!important}
+body .creator-console.creator-login-screen .creator-login-brand{color:#173b38!important}
+body .creator-console.creator-login-screen .creator-login-wordmark{color:#07564f!important}
+body .creator-console.creator-login-screen .creator-login-tag{color:#66817c!important}
+body .creator-console.creator-login-screen .onboarding-card.creator-login-card{
+ width:min(100%,460px)!important;max-width:460px!important;padding:clamp(25px,5vw,38px)!important;
+ border-radius:24px!important;background:#fff!important;color:#173b38!important;
+ border:1px solid #e3ece9!important;box-shadow:0 20px 55px rgba(20,64,58,.13),0 4px 12px rgba(20,64,58,.06)!important;
+}
+body .creator-console.creator-login-screen .creator-login-card .onboarding-eyebrow{color:#078675!important}
+body .creator-console.creator-login-screen .creator-login-card .onboarding-subtitle{color:#6c817e!important}
+body .creator-console.creator-login-screen .creator-login-card .onboarding-label{color:#315b55!important}
+body .creator-console.creator-login-screen .creator-login-card .onboarding-input{
+ background:#fff!important;color:#173b38!important;border:1px solid #d7e5e1!important;
+ box-shadow:0 4px 12px rgba(14,72,63,.07),inset 0 1px 2px rgba(20,60,55,.025)!important;
+}
+body .creator-console.creator-login-screen .creator-login-card .onboarding-primary{min-height:46px!important;box-shadow:0 8px 18px rgba(5,112,94,.2)!important}
+body .creator-console.creator-login-screen .creator-login-footer,
+body .creator-console.creator-login-screen .creator-login-footer .creator-trigger,
+body .creator-console.creator-login-screen .creator-login-footer small{color:#71827f!important}
+body .onboarding-screen.onboarding-reference-screen{
+ color:#173b38!important;
+ background:radial-gradient(circle at 8% 10%,transparent 0 62px,#087e7010 63px 64px,transparent 65px 100px,#087e7008 101px 102px,transparent 103px),radial-gradient(circle at 94% 82%,transparent 0 84px,#087e700c 85px 86px,transparent 87px 128px,#087e7007 129px 130px,transparent 131px),linear-gradient(145deg,#fff,#f1f7f5 65%,#f9fbfa)!important;
+}
+body .onboarding-screen.onboarding-reference-screen:before,
+body .onboarding-screen.onboarding-reference-screen .onboarding-violet-wash{display:none!important}
+body .onboarding-screen.onboarding-reference-screen .onboarding-card.onboarding-reference-card{
+ background:rgba(255,255,255,.98)!important;color:#173b38!important;border:1px solid #e0ebe7!important;
+ box-shadow:0 18px 48px rgba(20,64,58,.12),0 3px 10px rgba(20,64,58,.045)!important;
+}
+body .onboarding-screen.onboarding-reference-screen .onboarding-card h1{color:#173b38!important}
+body .onboarding-screen.onboarding-reference-screen .onboarding-subtitle,
+body .onboarding-screen.onboarding-reference-screen .onboarding-progress>div{color:#6b817d!important}
+body .onboarding-screen.onboarding-reference-screen .onboarding-label{color:#315b55!important}
+body .onboarding-screen.onboarding-reference-screen .onboarding-input,
+body .onboarding-screen.onboarding-reference-screen .onboarding-form input:not([type=file]){
+ background:#fff!important;color:#173b38!important;border:1px solid #d8e5e1!important;
+ box-shadow:0 4px 12px rgba(14,72,63,.06),inset 0 1px 2px rgba(20,60,55,.02)!important;
+}
+body .onboarding-screen.onboarding-reference-screen .onboarding-choice.onboarding-reference-choice{
+ min-height:78px!important;height:78px!important;padding:10px 12px!important;
+ background:#fff!important;color:#244b45!important;border:1px solid #dbe8e4!important;
+ box-shadow:0 6px 16px rgba(17,61,55,.075)!important;
+}
+body .onboarding-screen.onboarding-reference-screen .onboarding-choice.onboarding-reference-choice.selected{
+ background:linear-gradient(145deg,#f4fbf9,#fff)!important;border-color:#078b79!important;
+ box-shadow:0 7px 18px rgba(7,115,97,.13),inset 0 0 0 1px #078b79!important;
+}
+body .onboarding-screen.onboarding-reference-screen .onboarding-choice strong{font-size:11px!important;line-height:1.25!important}
+body .onboarding-screen.onboarding-reference-screen .onboarding-footer,
+body .onboarding-screen.onboarding-reference-screen .onboarding-footer .creator-trigger{color:#6c817e!important}
+body .creator-app.creator-app .creator-panel,body .creator-app.creator-app .creator-license-card,
+body .creator-app.creator-app .creator-stat-grid article,body .creator-app.creator-app .creator-module-card,
+body .creator-app.creator-app .creator-company-card,body .creator-app.creator-app .creator-security-panel,
+body .creator-app.creator-app .creator-audit-row{
+ background:#fff!important;color:#173b38!important;border-color:#e0ebe8!important;
+ box-shadow:0 9px 25px rgba(17,61,55,.085),0 2px 6px rgba(17,61,55,.035)!important;
+}
+body .creator-app.creator-app .creator-welcome h1,body .creator-app.creator-app .creator-panel h2,
+body .creator-app.creator-app .creator-section-title h2{color:#173b38!important}
+body .creator-app.creator-app .creator-form-grid input,body .creator-app.creator-app .creator-form-grid select,
+body .creator-app.creator-app .creator-form-grid textarea,body .creator-app.creator-app .creator-filters input,
+body .creator-app.creator-app .creator-filters select{
+ background:#fff!important;color:#173b38!important;border:1px solid #d7e5e1!important;
+ box-shadow:0 3px 10px rgba(14,72,63,.055)!important;
+}
+body .creator-app.creator-app .creator-license-detail{background:#f7fbfa!important;color:#173b38!important}
+body .creator-app.creator-app .creator-secondary,body .creator-app.creator-app .creator-row-actions button,
+body .creator-app.creator-app .creator-detail-actions button{
+ background:#f2f8f6!important;color:#176b60!important;border:1px solid #d5e6e1!important;
+ box-shadow:0 3px 9px rgba(14,72,63,.06)!important;
+}
+body .creator-topbar{background:linear-gradient(105deg,#073b3b,#07564f)!important;box-shadow:0 8px 24px rgba(9,54,49,.16)!important}
+body .admin-console.admin-console .admin-overview article,body .admin-console.admin-console .infrastructure-card,
+body .admin-console.admin-console .admin-section-card,body .admin-console.admin-console .admin-placeholder{
+ background:#fff!important;color:#173b38!important;border-color:#e0ebe8!important;
+ box-shadow:0 9px 25px rgba(17,61,55,.085)!important;
+}
+body .admin-console.admin-console .admin-topbar{background:#fff!important;color:#173b38!important;border-color:#e0ebe8!important}
+body .admin-console.admin-console input,body .admin-console.admin-console select,body .admin-console.admin-console textarea{
+ background:#fff!important;color:#173b38!important;border:1px solid #d8e5e1!important;box-shadow:0 4px 12px rgba(17,61,55,.055)!important;
+}
+body .catalog-modal-panel,body .catalog-filter-panel{
+ background:#fff!important;color:#173b38!important;border:1px solid #e0ebe8!important;box-shadow:0 12px 30px rgba(17,61,55,.10)!important;
+}
+body .catalog-modal-panel .catalog-form>label:not(.catalog-image-upload){color:#45645e!important}
+body .catalog-modal-panel .catalog-form input,body .catalog-modal-panel .catalog-form select,
+body .catalog-modal-panel .catalog-form textarea,body .category-create input{
+ background:#fff!important;color:#173b38!important;border-color:#d8e5e1!important;box-shadow:0 3px 10px rgba(14,72,63,.055)!important;
+}
+body .catalog-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+body .catalog-product-card{background:#fff!important;border:1px solid #e1ebe8!important;box-shadow:0 7px 18px rgba(17,61,55,.09)!important;border-radius:14px!important}
+body .catalog-product-visual{height:76px!important;background:linear-gradient(145deg,#edf5f2,#e4efeb)!important}
+body .catalog-product-info{padding:8px!important}
+body .catalog-product-category{font-size:8px!important;color:#66827b!important}
+body .catalog-product-info h3{min-height:27px!important;margin:3px 0 5px!important;color:#173b38!important;font-size:11px!important;line-height:1.22!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body .catalog-product-price{font-size:14px!important;color:#087e70!important;line-height:1.15!important}
+body .catalog-product-stock{margin-top:6px!important;padding-top:6px!important;color:#71827e!important;font-size:8px!important;border-color:#e7efec!important}
+body .catalog-product-stock strong{font-size:10px!important;color:#244b45!important}
+body .catalog-card-actions{align-items:center;gap:5px!important;margin-top:7px!important}
+body .catalog-card-actions button,body .catalog-card-actions a{
+ min-width:0!important;height:29px!important;min-height:29px!important;padding:4px 7px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+ border-radius:8px!important;background:#f0f7f4!important;color:#176b60!important;border:1px solid #d7e7e1!important;
+ box-shadow:0 3px 8px rgba(14,72,63,.06)!important;
+}
+body .catalog-card-actions button svg,body .catalog-card-actions a svg{width:15px!important;height:15px!important;flex:0 0 15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
+body .catalog-card-actions a:after{content:"Vendre";font-size:9px;font-weight:850;white-space:nowrap}
+body .catalog-card-actions .catalog-card-archive{color:#a44d42!important;background:#fff6f4!important;border-color:#f0ded9!important}
+body .catalog-stock-pill,body .catalog-demo-pill{font-size:7px!important;padding:4px 6px!important;top:5px!important;left:5px!important}
+body .catalog-demo-pill{left:auto!important;right:5px!important}
+body .boutika-dashboard{
+ background:radial-gradient(circle at 7% 8%,transparent 0 65px,#0b8c7b0b 66px 67px,transparent 68px 108px,#0b8c7b07 109px 110px,transparent 111px),radial-gradient(circle at 94% 68%,transparent 0 86px,#0b8c7b0a 87px 88px,transparent 89px 132px,#0b8c7b06 133px 134px,transparent 135px),linear-gradient(145deg,#fbfdfc,#edf6f3 60%,#f8fbfa)!important;
+}
+body .dashboard-hero{
+ min-height:292px!important;height:292px!important;padding-top:60px!important;
+ background:linear-gradient(125deg,#052f34 0%,#06464a 54%,#073c43 100%)!important;
+ box-shadow:0 14px 30px rgba(3,43,49,.22)!important;
+}
+body .dashboard-hero-art{opacity:.62!important;background:linear-gradient(110deg,rgba(2,25,31,.94) 0%,rgba(3,47,51,.88) 52%,rgba(4,58,58,.72) 100%),url('/assets/branding/bck_mobile.png') center/cover!important}
+body .dashboard-hero:before{background:linear-gradient(145deg,#073b40 0%,#07545a 65%,rgba(4,39,45,.35) 100%)!important;box-shadow:12px 16px 42px rgba(0,12,18,.24)!important}
+body .dashboard-hero:after{background:linear-gradient(110deg,#f7fbfa 0%,#e9f3f0 60%,#fff 100%)!important}
+body .dashboard-company-watermark{opacity:.16!important;filter:grayscale(1) brightness(1.5)!important}
+body .dashboard-profile{margin-top:13px!important}
+body .dashboard-revenue .revenue-card,body .dashboard-activity{box-shadow:0 8px 22px rgba(17,61,55,.09)!important}
+body .dashboard-activity{background:#fff!important;color:#173b38!important}
+body .dashboard-activity-row>div strong{color:#244b45!important}
+body .dashboard-activity-row>div small{color:#748680!important}
+@media(max-width:420px){
+ body .dashboard-hero{min-height:270px!important;height:270px!important;padding-top:50px!important}
+ body .catalog-product-visual{height:70px!important}
+ body .catalog-product-info{padding:7px!important}
+ body .catalog-card-actions button,body .catalog-card-actions a{height:27px!important;min-height:27px!important}
+}
