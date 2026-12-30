@@ -233,7 +233,7 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
             {canWrite && <button type="button" aria-label={"Modifier "+product.name} title="Modifier" onClick={() => edit(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.8-.8 4 4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L4 16.8Z"/><path d="m14.8 6.4 2.8 2.8"/></svg></button>}
             {canWrite && !product.isDemo && <button type="button" className="catalog-card-archive" aria-label={"Archiver "+product.name} title="Archiver" disabled={busy} onClick={() => void archive(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v11h12V9M10 13h4"/></svg></button>}
           </div>
-        </article>)}</div>
+        </article>)}</div>}
       {selectedProduct && <div className="catalog-detail-backdrop" role="presentation" onMouseDown={event => { if(event.target===event.currentTarget) setSelectedProduct(null); }}>
         <section className="catalog-detail-modal" role="dialog" aria-modal="true" aria-labelledby="catalog-detail-title">
           <button type="button" className="catalog-detail-close" onClick={() => setSelectedProduct(null)} aria-label="Fermer">×</button>
