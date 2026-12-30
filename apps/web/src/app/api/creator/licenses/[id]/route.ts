@@ -29,6 +29,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   const {id}=await params,input=schema.parse(await request.json());
   const current=await prisma.license.findUnique({where:{id}});
   if(!current)return NextResponse.json({error:"Licence introuvable."},{status:404});
+  if(input.maxDevices!==undefined){const linkedDevices=await prisma.device.count({where:{licenseId:id,revokedAt:null}});if(input.maxDevices<linkedDevices)return NextResponse.json({error:"Cette licence possède déjà "+linkedDevices+" appareil(s) associé(s). Révoquez d’abord un appareil avant de réduire cette limite."},{status:409});}
   if(current.status==="REVOKED")return NextResponse.json({error:"Une licence révoquée ne peut pas être réactivée."},{status:409});
   if(input.status==="ACTIVE"&&current.status!=="SUSPENDED"&&current.status!=="ACTIVE")return NextResponse.json({error:"Seule une licence suspendue peut être réactivée."},{status:409});
   const data:Prisma.LicenseUpdateInput={};
