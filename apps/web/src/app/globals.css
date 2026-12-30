@@ -2445,9 +2445,10 @@ button:active{transform:scale(.98)}
 }
 .creator-login-card .onboarding-primary{
   margin-top:14px;
-  background:linear-gradient(110deg,#087f73,#07594f);
-  color:#fff;
-  box-shadow:0 9px 20px rgba(3,70,63,.28),inset 0 1px 0 rgba(255,255,255,.2);
+  border:1px solid #d2e2df;
+  background:linear-gradient(145deg,#fff,#eaf2f1);
+  color:#124d47;
+  box-shadow:0 9px 22px rgba(2,31,29,.24),inset 0 1px 0 #fff;
 }
 .creator-login-card .onboarding-error{color:#a92727}
 .creator-login-footer{color:#d4e9e6}
