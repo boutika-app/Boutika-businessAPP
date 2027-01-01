@@ -27,10 +27,10 @@ export async function GET() {
     const products = await prisma.product.findMany({
       where: { organizationId: session.company.id, status: "ACTIVE" },
       orderBy: { name: "asc" },
-      select: { id: true, sku: true, name: true, unit: true, stockQuantity: true, minimumStock: true, isDemo: true },
+      select: { id: true, sku: true, name: true, unit: true, stockQuantity: true, minimumStock: true, isDemo: true, imageUrl: true, sellingPrice: true },
     });
     const response = NextResponse.json({
-      products: products.map(p => ({ ...p, stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock) })),
+      products: products.map(p => ({ ...p, stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock), sellingPrice: Number(p.sellingPrice) })),
       movements: movements.map(m => ({ id: m.id, type: m.type, quantity: Number(m.quantity), note: m.note, createdAt: m.createdAt.toISOString(), product: m.product })),
     });
     response.headers.set("Cache-Control", "no-store");
