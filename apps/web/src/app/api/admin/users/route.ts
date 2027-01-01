@@ -44,14 +44,14 @@ export async function GET() {
       where: { organizationId: auth.session.company.id },
       orderBy: { createdAt: "asc" },
       select: {
-        id: true, fullName: true, username: true, status: true, createdAt: true,
+        id: true, fullName: true, username: true, status: true, createdAt: true, avatarUrl: true,
         roles: { select: { role: { select: { name: true } } } },
       },
     });
     const response = NextResponse.json({
       users: users.map(user => ({
         id: user.id, fullName: user.fullName, username: user.username, status: user.status,
-        createdAt: user.createdAt.toISOString(), roles: user.roles.map(item => item.role.name),
+        createdAt: user.createdAt.toISOString(), avatarUrl: user.avatarUrl, roles: user.roles.map(item => item.role.name),
       })),
     });
     response.headers.set("Cache-Control", "no-store");
