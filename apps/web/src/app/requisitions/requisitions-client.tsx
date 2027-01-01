@@ -16,6 +16,7 @@ export default function RequisitionsClient({ canWrite, canApprove, currency }: {
   const [quantity,setQuantity]=useState("1");
   const [cart,setCart]=useState<{product:Product;quantity:number}[]>([]);
   const [filter,setFilter]=useState("ALL");
+  const [search,setSearch]=useState("");
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -28,7 +29,11 @@ export default function RequisitionsClient({ canWrite, canApprove, currency }: {
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void load();},[load]);
-  const visible=useMemo(()=>items.filter(i=>filter==="ALL"||i.status===filter),[items,filter]);
+  const visible=useMemo(()=>items.filter(i=>(filter==="ALL"||i.status===filter)&&(!search.trim()||i.reference.toLowerCase().includes(search.toLowerCase())||i.reason.toLowerCase().includes(search.toLowerCase())||i.requestedBy.fullName.toLowerCase().includes(search.toLowerCase()))),[items,filter,search]);
+  const totalAmount=items.reduce((sum,item)=>sum+item.items.reduce((subtotal,line)=>subtotal+line.requestedQuantity*line.unitCostEstimate,0),0);
+  const approvedCount=items.filter(i=>["APPROVED","PARTIALLY_RECEIVED","RECEIVED"].includes(i.status)).length;
+  const pendingCount=items.filter(i=>i.status==="SUBMITTED").length;
+  const rejectedCount=items.filter(i=>i.status==="REJECTED").length;
   function addItem(){
     const product=products.find(p=>p.id===productId),amount=Number(quantity);
     if(!product||!Number.isFinite(amount)||amount<=0){setError("Choisissez un produit et une quantité valide.");return;}
@@ -54,10 +59,12 @@ export default function RequisitionsClient({ canWrite, canApprove, currency }: {
     }catch(e){setError(e instanceof Error?e.message:"Action impossible.");}
     finally{setBusy(false);}
   }
-  return <section className="purchases-workspace">
+  return <section className="purchases-workspace requisitions-reference-workspace">
     {error&&<p className="catalog-feedback catalog-error" role="alert">{error}</p>}
     {notice&&<p className="catalog-feedback" role="status">{notice}</p>}
-    {canWrite&&<section className="sales-cart-panel" style={{marginBottom:20}}>
+    <div className="requisition-reference-search"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher une réquisition…"/><button type="button" onClick={()=>void load()}>↻</button></div>
+    <div className="requisition-reference-kpis"><article><span>▤</span><small>Total réquisitions</small><strong>{items.length}</strong></article><article className="is-approved"><span>✓</span><small>Approuvées</small><strong>{approvedCount}</strong></article><article className="is-pending"><span>◷</span><small>En attente</small><strong>{pendingCount}</strong></article><article className="is-rejected"><span>×</span><small>Refusées</small><strong>{rejectedCount}</strong></article></div>
+    {canWrite&&<section className="sales-cart-panel requisition-create-panel">
       <div className="sales-panel-heading"><div><span>NOUVELLE DEMANDE</span><h2>Créer une réquisition</h2></div><strong>{cart.length} article(s)</strong></div>
       <label className="purchase-supplier-field">Motif de la demande<input value={reason} onChange={e=>setReason(e.target.value)} maxLength={180} placeholder="Ex. Réapprovisionnement du rayon plomberie"/></label>
       <div className="purchase-cart-line">
@@ -72,10 +79,10 @@ export default function RequisitionsClient({ canWrite, canApprove, currency }: {
     </section>}
     <section className="sales-history-panel">
       <div className="sales-panel-heading"><div><span>TRAÇABILITÉ DES DEMANDES</span><h2>Suivi des réquisitions</h2></div><button type="button" onClick={()=>void load()}>Actualiser</button></div>
-      <div className="sales-view-tabs">{[["ALL","Toutes"],["SUBMITTED","À approuver"],["APPROVED","Approuvées"],["RECEIVED","Réceptionnées"],["REJECTED","Refusées"]].map(([key,label])=><button key={key} type="button" className={filter===key?"is-active":""} onClick={()=>setFilter(key)}>{label}</button>)}</div>
-      {loading?<p className="catalog-empty">Chargement…</p>:visible.length===0?<p className="catalog-empty">Aucune réquisition pour ce filtre.</p>:visible.map(item=><article key={item.id} className="sales-history-panel" style={{marginTop:12}}>
-        <div className="sales-panel-heading"><div><span>{item.reference} · {new Date(item.createdAt).toLocaleString("fr-FR")}</span><h3>{item.reason}</h3><small>Demandée par {item.requestedBy.fullName}{item.approvedBy?" · Validée par "+item.approvedBy.fullName:""}</small></div><strong>{statusLabel[item.status]||item.status}</strong></div>
-        <div className="catalog-table-wrap"><table><thead><tr><th>Article</th><th>Stock</th><th>Demandé</th><th>Approuvé</th><th>Reçu</th></tr></thead><tbody>{item.items.map(i=><tr key={i.productId}><td><strong>{i.name}</strong><small>{i.sku}</small></td><td>{i.stockQuantity} {i.unit}</td><td>{i.requestedQuantity} {i.unit}</td><td>{i.approvedQuantity} {i.unit}</td><td>{i.receivedQuantity} {i.unit}</td></tr>)}</tbody></table></div>
+      <div className="sales-view-tabs requisition-filter-tabs">{[["ALL","Toutes"],["SUBMITTED","En attente"],["APPROVED","Approuvées"],["RECEIVED","Réceptionnées"],["REJECTED","Refusées"]].map(([key,label])=><button key={key} type="button" className={filter===key?"is-active":""} onClick={()=>setFilter(key)}>{label}</button>)}</div>
+      {loading?<p className="catalog-empty">Chargement…</p>:visible.length===0?<p className="catalog-empty">Aucune réquisition pour ce filtre.</p>:visible.map(item=><article key={item.id} className="sales-history-panel requisition-reference-card">
+        <div className="requisition-card-heading"><span className="requisition-document-icon">▤</span><div><strong>Réquisition N° {item.reference}</strong><small>Demandée le : {new Date(item.createdAt).toLocaleDateString("fr-FR")} · Par : {item.requestedBy.fullName}</small><b>{item.reason}</b></div><span className={"requisition-status status-"+item.status.toLowerCase()}>{statusLabel[item.status]||item.status}</span></div>
+        <div className="requisition-items-strip">{item.items.map(i=><div key={i.productId}><strong>{i.name}</strong><small>Demandé : {i.requestedQuantity} {i.unit}</small><small>Reçu : {i.receivedQuantity} {i.unit}</small></div>)}<b>{item.items.length} article(s)</b><strong className="requisition-card-total">{money(item.items.reduce((sum,i)=>sum+i.requestedQuantity*i.unitCostEstimate,0))}</strong></div>
         {item.notes&&<p>{item.notes}</p>}
         <div className="sales-view-tabs">
           {canApprove&&item.status==="SUBMITTED"&&<><button type="button" disabled={busy} onClick={()=>void act(item,"approve")}>Approuver les quantités demandées</button><button type="button" disabled={busy} onClick={()=>void act(item,"reject")}>Refuser</button></>}
