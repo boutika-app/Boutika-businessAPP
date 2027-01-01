@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { prisma } from "../infrastructure/prisma";
+import { prisma, withDatabaseRetry } from "../infrastructure/prisma";
 import { hashSessionToken } from "./password";
 
 export async function getAuthenticatedSession() {
@@ -7,7 +7,7 @@ export async function getAuthenticatedSession() {
   if (!token) return null;
 
   const now = new Date();
-  const session = await prisma.session.findUnique({
+  const session = await withDatabaseRetry(() => prisma.session.findUnique({
     where: { tokenHash: hashSessionToken(token) },
     include: {
       user: {
@@ -30,7 +30,7 @@ export async function getAuthenticatedSession() {
         },
       },
     },
-  });
+  }));
 
   if (!session || session.expiresAt <= now || session.user.status !== "ACTIVE") return null;
   if (session.user.organization.licenses.length === 0) return null;

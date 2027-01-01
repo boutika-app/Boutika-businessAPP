@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "../../../server/infrastructure/prisma";
+import { prisma, withDatabaseRetry } from "../../../server/infrastructure/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const timestamp = new Date().toISOString();
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await withDatabaseRetry(() => prisma.$queryRaw`SELECT 1`);
     return NextResponse.json({
       status: "ok",
       application: "BOUTIKä",
