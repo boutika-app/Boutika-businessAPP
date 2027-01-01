@@ -141,7 +141,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
         <div className="dashboard-profile-copy"><strong>{user.fullName}</strong><small>Bienvenue sur votre espace<br />{company.name}</small></div>
         <button type="button" className="dashboard-profile-switch" onClick={() => setMoreOpen((v) => !v)} aria-label="Afficher les options">⌄</button>
         <div className="dashboard-profile-actions">
-          <button type="button" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Notifications"><Icon name="bell" size={25} /></button>
+          <button type="button" onClick={() => router.push("/notifications")} aria-label="Notifications"><Icon name="bell" size={25} /></button>
           <button type="button" onClick={() => router.push("/administration")} aria-label="Paramètres"><Icon name="settings" size={27} /></button>
         </div>
       </div>
