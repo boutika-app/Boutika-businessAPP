@@ -2699,3 +2699,9 @@ button:active{transform:scale(.98)}
  .sales-reference-screen .sales-reference-actions{grid-template-columns:1fr 1fr 1.2fr;gap:6px}
  .sales-reference-screen .sales-reference-actions button{min-height:39px;padding:6px 4px;font-size:9px}
 }
+
+/* Courbe inférieure de l'en-tête, reprise de la forme ondulée de la référence. */
+.sales-reference-screen .sales-reference-header{isolation:isolate}
+.sales-reference-screen .sales-reference-header::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:-12px;height:25px;background:#e7f1ee;border-radius:50% 50% 0 0 / 100% 100% 0 0;transform:rotate(-1.2deg);box-shadow:0 -2px 0 rgba(255,255,255,.55)}
+.sales-reference-screen .sales-reference-title{box-shadow:0 10px 20px rgba(0,37,44,.18),inset 0 1px 0 #ffffff28}
+@media(max-width:520px){.sales-reference-screen .sales-reference-header::after{bottom:-10px;height:20px}}
