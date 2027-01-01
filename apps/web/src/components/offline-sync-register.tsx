@@ -117,9 +117,10 @@ export function OfflineSyncRegister() {
             }),
           });
           if (!response.ok) {
-            if (response.status >= 400 && response.status < 500) { await markOfflineOperationBlocked(operation.operationId); conflictCount++; }
-            else break;
-            continue;
+            if ([401, 403, 408, 425, 429].includes(response.status) || response.status >= 500) break;
+            await markOfflineOperationBlocked(operation.operationId);
+            conflictCount++;
+            break;
           }
           const result = await response.json() as { results?: SyncOutcome[] };
           const outcome = result.results?.[0];
@@ -141,10 +142,11 @@ export function OfflineSyncRegister() {
             const payload = operation.payload as { items?: { productId?: string }[] };
             for (const item of payload.items || []) if (item.productId) touchedProducts.add(item.productId);
           }
-        } else if (response.status === 409 || (response.status >= 400 && response.status < 500)) {
+        } else if ([401, 403, 408, 425, 429].includes(response.status) || response.status >= 500) {
+          break;
+        } else {
           await markOfflineOperationBlocked(operation.operationId);
           conflictCount++;
-        } else {
           break;
         }
       }
