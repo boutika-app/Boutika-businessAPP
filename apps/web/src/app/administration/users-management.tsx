@@ -152,7 +152,7 @@ export default function UsersManagement() {
           const roleNames = user.roles.length ? user.roles : ["Sans rôle"];
           const statusLabel = user.status === "ACTIVE" ? "Actif" : user.status === "SUSPENDED" ? "Suspendu" : "Invitation";
           return <article className="users-reference-row" key={user.id}>
-            <div className="users-avatar" aria-hidden="true">{user.fullName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</div>
+            <div className="users-avatar" aria-hidden="true">{user.avatarUrl ? <img src={user.avatarUrl} alt="" loading="lazy" /> : user.fullName.trim().split(/\\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</div>
             <div className="users-identity"><strong>{user.fullName}</strong><small>@{user.username}</small><small className="users-created">Créé le {new Date(user.createdAt).toLocaleDateString("fr-FR")}</small></div>
             <div className="users-role-stack">{roleNames.map(role => <span className={"users-role users-role--" + roleTone(role)} key={role}>{role}</span>)}<small>{statusLabel}</small></div>
             <button type="button" className={"users-toggle " + (user.status === "ACTIVE" ? "is-on" : "")} aria-label={user.status === "ACTIVE" ? "Suspendre "+user.fullName : "Activer "+user.fullName} aria-pressed={user.status === "ACTIVE"} disabled={busy || user.status === "INVITED"} onClick={() => void changeStatus(user)}><span/></button>
