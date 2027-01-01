@@ -1,4 +1,4 @@
-ALTER TABLE "User" ADD COLUMN "avatarUrl" TEXT;
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "avatarUrl" TEXT;
 
 CREATE TABLE "ProForma" (
   "id" TEXT NOT NULL,
