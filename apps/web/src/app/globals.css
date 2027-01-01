@@ -2498,3 +2498,15 @@ button:active{transform:scale(.98)}
     transform:translateY(7px)!important;
   }
 }
+
+/* Action de déconnexion dans le panneau Plus */
+.boutika-more-grid .boutika-more-logout{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;min-height:76px;padding:12px 8px;border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;background:rgba(8,35,43,.72);color:#fff;
+  font:inherit;font-size:12px;font-weight:650;text-align:center;cursor:pointer;
+}
+.boutika-more-grid .boutika-more-logout span{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
+  background:rgba(255,255,255,.10);font-size:20px;
+}
