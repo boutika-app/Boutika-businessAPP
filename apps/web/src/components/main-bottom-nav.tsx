@@ -24,7 +24,7 @@ const moreItems: MenuItem[] = [
   { label: "Comptes et utilisateurs", href: "/administration", permission: "users.manage" },
 ];
 
-function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more" | "qr" }) {
+function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more" | "qr" | "profile" }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}>
     {name === "home" && <><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></>}
@@ -32,6 +32,7 @@ function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more
     {name === "plus" && <><path d="M12 5v14M5 12h14"/></>}
     {name === "boxes" && <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/></>}
     {name === "more" && <><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></>}
+    {name === "profile" && <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>}
     {name === "qr" && <><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M8 8h3v3H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h3v3h-3z"/></>}
   </svg>;
 }
@@ -56,9 +57,10 @@ export function MainBottomNav() {
   const canSell = permissions?.includes("sales.write") ?? false;
   const links = [
     { key: "home", label: "Accueil", href: "/accueil", icon: "home" as const, active: pathname === "/accueil" },
-    { key: "sales", label: "Ventes", href: "/ventes", icon: "receipt" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/") },
-    { key: "create", label: "Vendre", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes/nouvelle", disabled: !canSell },
-    { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/"), hidden: false },
+    { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/") },
+    { key: "create", label: "Ajouter une vente", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes/nouvelle", disabled: !canSell },
+    { key: "sales", label: "Vente", href: "/ventes", icon: "receipt" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/") },
+    { key: "profile", label: "Profil", href: "/compte", icon: "profile" as const, active: pathname === "/compte" || pathname.startsWith("/compte/") },
   ];
   const availableMore = moreItems.filter(item => !item.permission || permissions?.includes(item.permission));
   const moreActive = moreItems.some(item => pathname === item.href || pathname.startsWith(item.href + "/"));
@@ -69,9 +71,10 @@ export function MainBottomNav() {
     </section></>}
     <nav className="boutika-main-bottom-nav" aria-label="Navigation principale">
       <Link href={links[0].href} className={links[0].active ? "is-active" : ""} aria-current={links[0].active ? "page" : undefined}><NavIcon name="home"/><small>Accueil</small></Link>
-      <Link href={links[1].href} className={links[1].active ? "is-active" : ""} aria-current={links[1].active ? "page" : undefined}><NavIcon name="receipt"/><small>Ventes</small></Link>
-      <Link href={links[2].href} className="boutika-nav-create" aria-label="Procéder à une vente" aria-disabled={!canSell} tabIndex={canSell ? 0 : -1}><span><NavIcon name="plus"/></span><small>Vendre</small></Link>
-      {!links[3].hidden && <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="boxes"/><small>Produits</small></Link>}
+      <Link href={links[1].href} className={links[1].active ? "is-active" : ""} aria-current={links[1].active ? "page" : undefined}><NavIcon name="boxes"/><small>Produits</small></Link>
+      <Link href={links[2].href} className="boutika-nav-create" aria-label="Ajouter une vente" aria-disabled={!canSell} tabIndex={canSell ? 0 : -1}><span><NavIcon name="plus"/></span></Link>
+      <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="receipt"/><small>Vente</small></Link>
+      <Link href={links[4].href} className={links[4].active ? "is-active" : ""} aria-current={links[4].active ? "page" : undefined}><NavIcon name="profile"/><small>Profil</small></Link>
       <button type="button" className={moreActive || moreOpen ? "is-active" : ""} aria-expanded={moreOpen} onClick={() => setMoreOpen(value => !value)}><NavIcon name="more"/><small>Plus</small></button>
     </nav>
   </>;
