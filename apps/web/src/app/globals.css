@@ -2622,7 +2622,7 @@ button:active{transform:scale(.98)}
 .sales-reference-actions .sales-confirm-button{border:0;background:linear-gradient(110deg,#f7a12b,#e56a0a);color:#fff;font-size:13px;box-shadow:0 7px 15px rgba(173,83,0,.25)}
 .sales-reference-screen .sales-last-sale{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px;border-radius:12px;background:#e6f3ef;color:#124a42}
 @media(max-width:520px){
- .sales-reference-screen .sales-product-grid-reference{grid-auto-columns:calc((100% - 15px)/3.3)}
+ .sales-reference-screen .sales-product-grid-reference{grid-auto-columns:calc((100% - 27px)/4);grid-template-rows:repeat(2,minmax(0,1fr));}
  .sales-reference-screen .sales-product-tile{min-height:130px;padding:6px;border-radius:13px!important}
  .sales-reference-screen .sales-product-image{height:60px}
  .sales-reference-screen .sales-product-tile strong{font-size:10px}
