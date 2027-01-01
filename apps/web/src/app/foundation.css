@@ -2531,3 +2531,27 @@ body{background:linear-gradient(180deg,#e8f0ed 0%,#f7faf8 42%,#e8f0ed 100%)!impo
   .boutika-main-bottom-nav>a,.boutika-main-bottom-nav>button{font-size:16px!important}
   .boutika-main-bottom-nav>a>small,.boutika-main-bottom-nav>button>small{font-size:8px!important}
 }
+
+
+/* Accueil : les anciens accents violets/orange deviennent cohérents avec le thème pétrole. */
+.dashboard-module-grid>a{
+  background:linear-gradient(145deg,#087f70 0%,#075b58 55%,#092f46 100%)!important;
+  box-shadow:0 8px 17px rgba(5,48,56,.2)!important;
+}
+.dashboard-module-grid>a:nth-child(3n+2){
+  background:linear-gradient(145deg,#0a766b 0%,#07515a 58%,#092f46 100%)!important;
+}
+.dashboard-module-grid>a:nth-child(3n){
+  background:linear-gradient(145deg,#0b675f 0%,#073e50 100%)!important;
+}
+.revenue-purple>span{background:linear-gradient(145deg,#087f70,#07515a)!important}
+.revenue-orange>span{background:linear-gradient(145deg,#0a766b,#092f46)!important}
+.revenue-green>span{background:linear-gradient(145deg,#18885a,#075b58)!important}
+.revenue-purple b,.revenue-orange b,.revenue-green b{color:#087568!important}
+.revenue-purple,.revenue-orange,.revenue-green{
+  border-color:#d6e6e1!important;
+  box-shadow:0 7px 18px rgba(5,48,56,.11)!important;
+}
+.dashboard-activity-row{border-color:#dce9e5!important}
+.dashboard-activity>header>div span{background:#e1efeb!important;color:#075b58!important}
+.dashboard-activity-all{color:#075b58!important}
