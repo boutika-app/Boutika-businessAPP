@@ -139,7 +139,7 @@ export default function SalesClient({ canWrite, currency, initialView = "history
           <button type="button" className={showMoreCategories?"is-active":""} onClick={()=>setShowMoreCategories(value=>!value)}><span>•••</span>Plus</button>
         </nav>
         {loading?<p className="catalog-empty">Chargement des produits…</p>:visibleProducts.length===0?<p className="catalog-empty">Aucun produit disponible en stock.</p>:<div className="sales-product-grid sales-product-grid-reference" aria-label="Catalogue produits défilant horizontalement">{visibleProducts.map(product=><button type="button" className="sales-product-tile" key={product.id} onClick={()=>add(product)} disabled={!canWrite}>
-          <span className="sales-product-image">{product.imageUrl?<img src={product.imageUrl} alt=""/>:<b>▧</b>}</span><strong>{product.name}</strong><b className="sales-product-price">{money(product.sellingPrice)}</b><span className="sales-product-add" aria-hidden="true">＋</span>
+          <span className="sales-product-image">{product.imageUrl?<img src={product.imageUrl} alt=""/>:<b>▧</b>}</span><strong>{product.name}</strong><span className="sales-product-price-row"><b className="sales-product-price">{money(product.sellingPrice)}</b><span className="sales-product-add" aria-hidden="true">＋</span></span>
         </button>)}</div>}
       </section>
       <aside className="sales-cart-panel sales-cart-reference-panel">
