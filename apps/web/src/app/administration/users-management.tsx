@@ -8,6 +8,7 @@ type ManagedUser = {
   username: string;
   status: "ACTIVE" | "SUSPENDED" | "INVITED";
   createdAt: string;
+  avatarUrl?: string | null;
   roles: string[];
 };
 type ManagedRole = { id: string; name: string; description: string | null; permissions: string[]; usersCount: number; system: boolean };
