@@ -527,3 +527,28 @@
     height:82px!important;min-height:82px!important;
   }
 }
+
+
+/* Produits — une seule profondeur visuelle, sans grand contour. */
+.products-reference-screen .catalog-product-card{
+  border:0!important;
+  box-shadow:0 7px 17px rgba(4,47,54,.18)!important;
+  background:#fff!important;
+  overflow:hidden!important;
+}
+.products-reference-screen .catalog-product-open{
+  border:0!important;outline:0!important;
+  box-shadow:none!important;background:transparent!important;
+}
+.products-reference-screen .catalog-product-visual{
+  height:90px!important;min-height:90px!important;
+}
+.products-reference-screen .catalog-product-info{
+  padding:11px 5px 2px!important;
+  box-shadow:none!important;border:0!important;
+}
+.products-reference-screen .catalog-product-info h3{margin-top:3px!important}
+@media(max-width:380px){
+  .products-reference-screen .catalog-product-visual{height:88px!important;min-height:88px!important}
+  .products-reference-screen .catalog-product-info{padding-top:10px!important}
+}
