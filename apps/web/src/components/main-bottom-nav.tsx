@@ -57,8 +57,7 @@ export function MainBottomNav() {
   const links = [
     { key: "home", label: "Accueil", href: "/accueil", icon: "home" as const, active: pathname === "/accueil" },
     { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/") },
-    { key: "create", label: "Ajouter une vente", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes/nouvelle", disabled: !canSell },
-    { key: "sales", label: "Vente", href: "/ventes", icon: "receipt" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/") },
+    { key: "sales", label: "Vente", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/"), disabled: !canSell },
     { key: "profile", label: "Profil", href: "/compte", icon: "profile" as const, active: pathname === "/compte" || pathname.startsWith("/compte/") },
   ];
   const availableMore = moreItems.filter(item => !item.permission || permissions?.includes(item.permission));
@@ -71,9 +70,8 @@ export function MainBottomNav() {
     <nav className="boutika-main-bottom-nav" aria-label="Navigation principale">
       <Link href={links[0].href} className={links[0].active ? "is-active" : ""} aria-current={links[0].active ? "page" : undefined}><NavIcon name="home"/><small>Accueil</small></Link>
       <Link href={links[1].href} className={links[1].active ? "is-active" : ""} aria-current={links[1].active ? "page" : undefined}><NavIcon name="boxes"/><small>Produits</small></Link>
-      <Link href={links[2].href} className="boutika-nav-create" aria-label="Ajouter une vente" aria-disabled={!canSell} tabIndex={canSell ? 0 : -1}><span><NavIcon name="plus"/></span></Link>
-      <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="receipt"/><small>Vente</small></Link>
-      <Link href={links[4].href} className={links[4].active ? "is-active" : ""} aria-current={links[4].active ? "page" : undefined}><NavIcon name="profile"/><small>Profil</small></Link>
+      <Link href={links[2].href} className="boutika-nav-create" aria-label="Vente" aria-disabled={!canSell} tabIndex={canSell ? 0 : -1}><span><NavIcon name="plus"/></span><small>Vente</small></Link>
+      <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="profile"/><small>Profil</small></Link>
       <button type="button" className={moreActive || moreOpen ? "is-active" : ""} aria-expanded={moreOpen} onClick={() => setMoreOpen(value => !value)}><NavIcon name="more"/><small>Plus</small></button>
     </nav>
   </>;
