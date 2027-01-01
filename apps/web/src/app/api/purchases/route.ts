@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
 import { postJournalEntry } from "../../../server/accounting/ledger";
+import { weightedAverageUnitCost } from "../../../server/domain/inventory-cost";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,10 +71,32 @@ export async function POST(request: NextRequest) {
         data: { organizationId: session.company.id, reference, isDemo: demoMode, idempotencyKey: input.idempotencyKey, supplierId: input.supplierId || null, supplierName: supplierName || null, items: { create: items.map(i => ({ productId: i.productId, quantity: i.quantity, unitCost: i.unitCost })) } },
         select: { id: true, reference: true, createdAt: true },
       });
+      const receiptByProduct = new Map<string, { quantity: number; totalCost: number }>();
       for (const item of items) {
-        const product = products.find(p => p.id === item.productId)!;
-        await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: item.quantity }, purchasePrice: item.unitCost } });
-        await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", isDemo: demoMode, quantity: item.quantity, unitCost: item.unitCost, note: "Achat " + reference } });
+        const current = receiptByProduct.get(item.productId) ?? { quantity: 0, totalCost: 0 };
+        current.quantity += item.quantity;
+        current.totalCost += item.quantity * item.unitCost;
+        receiptByProduct.set(item.productId, current);
+      }
+      for (const [productId, receipt] of receiptByProduct) {
+        const product = products.find(p => p.id === productId)!;
+        const weightedUnitCost = weightedAverageUnitCost(
+          product.stockQuantity,
+          product.purchasePrice,
+          receipt.quantity,
+          receipt.totalCost / receipt.quantity,
+        );
+        await tx.product.update({
+          where: { id: product.id },
+          data: { stockQuantity: { increment: receipt.quantity }, purchasePrice: weightedUnitCost },
+        });
+        await tx.stockMovement.create({
+          data: {
+            organizationId: session.company.id, productId: product.id, type: "PURCHASE",
+            isDemo: demoMode, quantity: receipt.quantity, unitCost: receipt.totalCost / receipt.quantity,
+            note: "Achat " + reference,
+          },
+        });
       }
       const purchaseTotal = items.reduce((sum, item) => sum + item.quantity * item.unitCost, 0);
       if (!demoMode && purchaseTotal > 0) await postJournalEntry(tx, {

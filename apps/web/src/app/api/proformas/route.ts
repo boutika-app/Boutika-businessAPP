@@ -20,8 +20,11 @@ export async function POST(request:NextRequest){
  let input:z.infer<typeof schema>;try{input=schema.parse(await request.json())}catch{return NextResponse.json({error:"Données du devis invalides."},{status:400})}
  const reference="PRO-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+randomUUID().slice(0,6).toUpperCase();
  try{
-  const doc=await prisma.$transaction(async tx=>tx.proForma.create({data:{organizationId:session.company.id,reference,customerName:input.customerName,customerPhone:input.customerPhone||null,notes:input.notes||null,validUntil:input.validUntil?new Date(input.validUntil):null,createdById:session.user.id,items:{create:input.items.map(i=>({description:i.description,quantity:i.quantity,unitPrice:i.unitPrice}))}},include:{items:true}}));
-  await prisma.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"PROFORMA_CREATED",resource:"ProForma",resourceId:doc.id,metadata:{reference}}});
+  const doc=await prisma.$transaction(async tx=>{
+   const created=await tx.proForma.create({data:{organizationId:session.company.id,reference,customerName:input.customerName,customerPhone:input.customerPhone||null,notes:input.notes||null,validUntil:input.validUntil?new Date(input.validUntil):null,createdById:session.user.id,items:{create:input.items.map(i=>({description:i.description,quantity:i.quantity,unitPrice:i.unitPrice}))}},include:{items:true}});
+   await tx.auditLog.create({data:{organizationId:session.company.id,actorUserId:session.user.id,action:"PROFORMA_CREATED",resource:"ProForma",resourceId:created.id,metadata:{reference}}});
+   return created;
+  });
   return NextResponse.json({created:true,proforma:doc},{status:201,headers:{"Cache-Control":"no-store"}});
  }catch{return NextResponse.json({error:"Création du devis impossible."},{status:503})}
 }

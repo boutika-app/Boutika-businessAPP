@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const organizationId = session.company.id;
   const period = { gte: from, lte: to };
   try {
-    const [sales, payments, purchases, cashTransactions, inventory, supplierPurchases, supplierPayments, cashTotals] = await Promise.all([
+    const [sales, payments, purchases, cashTransactions, inventory, supplierPurchases, supplierPayments, cashTotals, receivableSales] = await Promise.all([
       prisma.sale.findMany({
         where: { organizationId, isDemo: false, createdAt: period },
         include: { items: true, payments: { select: { amount: true } } },
@@ -64,6 +64,13 @@ export async function GET(request: NextRequest) {
         where: { organizationId, createdAt: period, method: "CASH" },
         _sum: { amount: true },
       }),
+      prisma.sale.findMany({
+        where: { organizationId, isDemo: false, createdAt: { lte: to } },
+        include: {
+          items: { select: { quantity: true, unitPrice: true } },
+          payments: { where: { createdAt: { lte: to } }, select: { amount: true } },
+        },
+      }),
     ]);
     const saleRows = sales.map(sale => {
       const total = sale.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unitPrice), 0);
@@ -88,7 +95,7 @@ export async function GET(request: NextRequest) {
         estimatedCostOfSales: saleRows.reduce((sum, sale) => sum + sale.cost, 0),
         estimatedGrossMargin: saleRows.reduce((sum, sale) => sum + sale.margin, 0),
         collected: paymentTotal,
-        receivables: saleRows.reduce((sum, sale) => sum + sale.due, 0),
+        receivables: receivableSales.reduce((sum, sale) => {\n          const total = sale.items.reduce((sub, item) => sub + Number(item.quantity) * Number(item.unitPrice), 0);\n          const paid = sale.payments.reduce((sub, payment) => sub + Number(payment.amount), 0);\n          return sum + Math.max(0, total - paid);\n        }, 0),
         purchases: purchaseTotal,
         supplierPayments: supplierPaymentsTotal,
         supplierPayables,
