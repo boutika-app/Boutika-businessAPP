@@ -2460,3 +2460,41 @@ button:active{transform:scale(.98)}
   .creator-login-tag{font-size:8px;letter-spacing:.1em}
   .creator-login-card{padding:25px 20px}
 }
+
+
+/* BOUTIKä — profondeur de l’en-tête et espacement du bloc profil (correction ciblée). */
+.boutika-dashboard .dashboard-hero{
+  background:linear-gradient(112deg,
+    rgba(0,43,43,.94) 0%,
+    rgba(3,39,48,.92) 54%,
+    rgba(4,27,43,.94) 100%)!important;
+  box-shadow:
+    0 18px 34px rgba(0,12,20,.34),
+    0 5px 12px rgba(0,22,28,.22),
+    inset 0 1px 0 rgba(157,220,211,.13),
+    inset 0 -12px 24px rgba(0,8,18,.24)!important;
+}
+.boutika-dashboard .dashboard-hero-art{
+  opacity:.38!important;
+}
+.boutika-dashboard .dashboard-company-watermark{
+  background:linear-gradient(90deg,rgba(0,36,39,.05),rgba(0,24,38,.08))!important;
+}
+.boutika-dashboard .dashboard-company-logo{
+  opacity:.72!important;
+  filter:saturate(.92) brightness(1.16) contrast(1.05)
+    drop-shadow(0 9px 20px rgba(0,8,20,.30))!important;
+}
+.boutika-dashboard .dashboard-company-logo-filter{
+  background:linear-gradient(90deg,rgba(0,38,39,.08),rgba(2,25,40,.13)),
+    radial-gradient(ellipse at 75% 48%,transparent 20%,rgba(1,18,30,.08) 100%)!important;
+  box-shadow:inset 0 0 30px rgba(0,12,22,.10)!important;
+}
+.boutika-dashboard .dashboard-profile{
+  transform:translateY(7px)!important;
+}
+@media(max-width:420px){
+  .boutika-dashboard .dashboard-profile{
+    transform:translateY(7px)!important;
+  }
+}
