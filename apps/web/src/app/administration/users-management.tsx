@@ -90,6 +90,22 @@ export default function UsersManagement() {
     finally { setBusy(false); }
   }
 
+  async function deleteUser(user: ManagedUser) {
+    if (!window.confirm("Supprimer définitivement le compte de " + user.fullName + " ? Les opérations historiques empêchent la suppression lorsqu’elles doivent être conservées.")) return;
+    setBusy(true); setError(""); setNotice(""); setMenuUserId(null);
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Suppression impossible.");
+      setNotice("Compte utilisateur supprimé.");
+      await loadUsers();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Suppression impossible."); }
+    finally { setBusy(false); }
+  }
+
   async function resetUserPassword(event: FormEvent<HTMLFormElement>, userId: string) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
@@ -157,7 +173,7 @@ export default function UsersManagement() {
             <div className="users-role-stack">{roleNames.map(role => <span className={"users-role users-role--" + roleTone(role)} key={role}>{role}</span>)}<small>{statusLabel}</small></div>
             <button type="button" className={"users-toggle " + (user.status === "ACTIVE" ? "is-on" : "")} aria-label={user.status === "ACTIVE" ? "Suspendre "+user.fullName : "Activer "+user.fullName} aria-pressed={user.status === "ACTIVE"} disabled={busy || user.status === "INVITED"} onClick={() => void changeStatus(user)}><span/></button>
             <div className="users-more-wrap"><button type="button" className="users-more" aria-label={"Actions pour "+user.fullName} aria-expanded={menuUserId===user.id} onClick={() => setMenuUserId(menuUserId===user.id?null:user.id)}>⋮</button>
-              {menuUserId===user.id && <div className="users-action-menu"><button type="button" onClick={() => {setResetUserId(resetUserId===user.id?null:user.id);setNewPassword("");setMenuUserId(null);}}>Réinitialiser le mot de passe</button><button type="button" onClick={() => void changeStatus(user)} disabled={busy || user.status==="INVITED"}>{user.status==="ACTIVE"?"Suspendre le compte":"Réactiver le compte"}</button><a href="/administration#roles">Gérer les rôles et droits</a></div>}
+              {menuUserId===user.id && <div className="users-action-menu"><button type="button" onClick={() => {setResetUserId(resetUserId===user.id?null:user.id);setNewPassword("");setMenuUserId(null);}}>Réinitialiser le mot de passe</button><button type="button" className="users-delete-action" onClick={() => void deleteUser(user)} disabled={busy}>Supprimer le compte</button><button type="button" onClick={() => void changeStatus(user)} disabled={busy || user.status==="INVITED"}>{user.status==="ACTIVE"?"Suspendre le compte":"Réactiver le compte"}</button><a href="/parametres">Gérer les comptes et les rôles</a></div>}
             </div>
             {resetUserId===user.id && <form className="users-reset-form users-reset-form--row" onSubmit={event => void resetUserPassword(event,user.id)}><label>Nouveau mot de passe<input type="password" value={newPassword} onChange={event=>setNewPassword(event.target.value)} minLength={6} maxLength={200} autoComplete="new-password" required/></label><button type="submit" disabled={busy}>Confirmer</button></form>}
           </article>;

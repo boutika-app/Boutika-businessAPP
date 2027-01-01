@@ -159,3 +159,52 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Modification du compte impossible." }, { status: 503 });
   }
 }
+
+const deleteSchema = z.object({ userId: z.string().min(1) }).strict();
+
+export async function DELETE(request: NextRequest) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
+  const auth = await administrator();
+  if (!auth.session) return auth.response!;
+  let input: z.infer<typeof deleteSchema>;
+  try { input = deleteSchema.parse(await request.json()); }
+  catch { return NextResponse.json({ error: "Compte à supprimer invalide." }, { status: 400 }); }
+
+  try {
+    await prisma.$transaction(async tx => {
+      const target = await tx.user.findFirst({
+        where: { id: input.userId, organizationId: auth.session!.company.id },
+        include: { roles: { include: { role: true } } },
+      });
+      if (!target) throw new Error("USER_NOT_FOUND");
+      if (target.id === auth.session!.user.id) throw new Error("CANNOT_DELETE_SELF");
+      if (target.roles.some(item => item.role.name === "Administrateur")) {
+        const activeAdmins = await tx.user.count({
+          where: { organizationId: auth.session!.company.id, status: "ACTIVE", roles: { some: { role: { name: "Administrateur" } } } },
+        });
+        if (activeAdmins <= 1) throw new Error("LAST_ADMIN");
+      }
+      const [cashSessions, requisitions, proformas, purchaseOrders] = await Promise.all([
+        tx.cashSession.count({ where: { openedById: target.id } }),
+        tx.requisition.count({ where: { requestedById: target.id } }),
+        tx.proForma.count({ where: { createdById: target.id } }),
+        tx.purchaseOrder.count({ where: { createdById: target.id } }),
+      ]);
+      if (cashSessions + requisitions + proformas + purchaseOrders > 0) throw new Error("USER_HAS_HISTORY");
+      await tx.user.delete({ where: { id: target.id } });
+      await tx.auditLog.create({
+        data: { organizationId: auth.session!.company.id, actorUserId: auth.session!.user.id, action: "USER_DELETED", resource: "User", resourceId: target.id, metadata: { username: target.username } },
+      });
+    }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 15_000 });
+    return NextResponse.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "";
+    if (code === "USER_NOT_FOUND") return NextResponse.json({ error: "Compte introuvable dans cette entreprise." }, { status: 404 });
+    if (code === "CANNOT_DELETE_SELF") return NextResponse.json({ error: "Vous ne pouvez pas supprimer votre propre compte." }, { status: 409 });
+    if (code === "LAST_ADMIN") return NextResponse.json({ error: "Impossible de supprimer le dernier administrateur actif." }, { status: 409 });
+    if (code === "USER_HAS_HISTORY") return NextResponse.json({ error: "Ce compte est lié à des opérations historiques. Suspendez-le plutôt afin de conserver la traçabilité commerciale et financière." }, { status: 409 });
+    return NextResponse.json({ error: "Suppression du compte impossible." }, { status: 503 });
+  }
+}

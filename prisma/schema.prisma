@@ -96,6 +96,7 @@ model Organization {
   taxNumber String?
   address   String?
   logoUrl   String?
+  stampUrl  String?
   currency  String   @default("CDF")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
