@@ -79,7 +79,6 @@ export default function DashboardClient({ company, user, permissions }: { compan
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [showAllActivities, setShowAllActivities] = useState(false);
   const allowed = modules.map((m) => ({
     ...m,
@@ -146,7 +145,6 @@ export default function DashboardClient({ company, user, permissions }: { compan
         </div>
       </div>
       {moreOpen && <div className="dashboard-popover dashboard-more-menu"><strong>Accès rapides</strong>{permissions.includes("sales.read") && <button onClick={() => router.push("/clients")}>Clients</button>}{permissions.includes("purchases.read") && <button onClick={() => router.push("/fournisseurs")}>Fournisseurs</button>}{permissions.includes("purchases.write") && <button onClick={() => router.push("/achats")}>Bon d’entrée / Achats</button>}{permissions.includes("stock.write") && <button onClick={() => router.push("/stocks")}>Bon de sortie / Stock</button>}{permissions.includes("users.manage") && <button onClick={() => router.push("/administration")}>Paramètres</button>}<button onClick={() => void logout()} disabled={loggingOut}>{loggingOut?"Déconnexion…":"Déconnexion"}</button></div>}
-      {notificationsOpen && <div className="dashboard-popover dashboard-notice"><strong>Notifications</strong><span>Aucune nouvelle notification système.</span><button onClick={() => setNotificationsOpen(false)}>Fermer</button></div>}
     </section>
 
     <section className="dashboard-revenue" aria-label="Chiffre d'affaires">
