@@ -6,8 +6,7 @@ describe("receiveStock", () => {
     const tx = {
       product: {
         findFirst: vi.fn().mockResolvedValue({
-          id: "product-1", stockQuantity: { toString: () => "10" },
-          purchasePrice: { toString: () => "100" }, isDemo: false,
+          id: "product-1", stockQuantity: "10", purchasePrice: "100", isDemo: false,
         }),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
@@ -18,9 +17,9 @@ describe("receiveStock", () => {
       unitCost: 150, isDemo: false, note: "Achat ACH-001",
     });
     expect(result).toEqual({ id: "movement-1" });
-    expect(tx.product.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      data: { stockQuantity: { increment: 10 }, purchasePrice: expect.objectContaining({}) },
-    }));
+    const update = tx.product.updateMany.mock.calls[0][0];
+    expect(update.data.stockQuantity).toEqual({ increment: 10 });
+    expect(update.data.purchasePrice.toString()).toBe("125");
     expect(tx.stockMovement.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ organizationId: "org-1", productId: "product-1", quantity: 10, type: "PURCHASE" }),
     }));
