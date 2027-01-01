@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { shouldPauseOfflineSync } from "../server/offline/sync-policy";
 import {
   clearOfflineLease,
   markOfflineOperationBlocked,
@@ -117,7 +118,7 @@ export function OfflineSyncRegister() {
             }),
           });
           if (!response.ok) {
-            if ([401, 403, 408, 425, 429].includes(response.status) || response.status >= 500) break;
+            if (shouldPauseOfflineSync(response.status)) break;
             await markOfflineOperationBlocked(operation.operationId);
             conflictCount++;
             break;
@@ -130,7 +131,11 @@ export function OfflineSyncRegister() {
         }
 
         const endpoint = BUSINESS_ENDPOINTS[operation.aggregateType];
-        if (!endpoint) continue;
+        if (!endpoint) {
+          await markOfflineOperationBlocked(operation.operationId);
+          conflictCount++;
+          break;
+        }
         const response = await fetch(endpoint, {
           method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
           body: JSON.stringify(operation.payload),
