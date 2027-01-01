@@ -2469,3 +2469,65 @@ button,[role="button"],a.button,a[class*="button"]{box-shadow:0 3px 8px rgba(4,3
  .products-reference-screen .catalog-detail-image{min-height:210px!important;height:230px!important}
  .products-reference-screen .catalog-detail-copy{padding:18px!important}
 }
+
+
+/* BOUTIKä — harmonisation globale bleu marine / vert pétrole. */
+:root{
+  --ui-purple:#075b58;
+  --ui-purple-deep:#092f46;
+  --ui-purple-soft:#e1efeb;
+  --ui-orange:#f29a2e;
+  --ui-ink:#103747;
+  --ui-muted:#5b777b;
+  --ui-green:#168653;
+  --ui-red:#c94b50;
+  --ui-line:#d6e6e1;
+  --ui-surface:rgba(255,255,255,.96);
+  --ui-shadow:0 7px 20px rgba(5,48,56,.12);
+}
+html,body{background:#eaf2ef!important;color:#103747!important}
+body{background:linear-gradient(180deg,#e8f0ed 0%,#f7faf8 42%,#e8f0ed 100%)!important}
+.module-screen{background:linear-gradient(180deg,#e8f0ed 0%,#f7faf8 48%,#e8f0ed 100%)!important;color:#103747!important}
+.module-header{
+  background:linear-gradient(112deg,#075b58 0%,#064650 54%,#092f46 100%)!important;
+  box-shadow:0 8px 22px rgba(4,48,56,.2)!important;
+}
+.module-header:after{background:#eaf2ef!important}
+.module-kicker{color:#08796d!important}
+.module-content>h1,.catalog-panel h2,.sales-panel-heading,.reports-panel h2,.cash-panel h2{
+  color:#103747!important;
+}
+.catalog-form input,.catalog-form select,.catalog-form textarea,.category-create input,
+.catalog-list-heading>input,.role-assign select,.role-create input,.stock-entry input,
+.stock-entry select,.catalog-search input,.sales-search input,.catalog-filter-controls select,
+.business-directory-fields input,.business-directory-fields select,.cash-page input,.cash-page select{
+  border-color:#d6e6e1!important;background:#fff!important;color:#103747!important;
+}
+.boutika-main-bottom-nav{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  justify-content:stretch!important;gap:2px!important;
+}
+.boutika-main-bottom-nav>a,.boutika-main-bottom-nav>button{
+  min-width:0!important;width:100%!important;flex:initial!important;
+  font-size:18px!important;
+}
+.boutika-main-bottom-nav>a>svg,.boutika-main-bottom-nav>button>svg{
+  width:23px!important;height:23px!important;
+}
+.boutika-main-bottom-nav>.boutika-nav-create{height:58px!important;min-height:58px!important}
+.boutika-main-bottom-nav>.boutika-nav-create>span{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  background:linear-gradient(145deg,#ffb347 0%,#ed861e 100%)!important;
+  box-shadow:0 5px 13px rgba(8,37,38,.27),inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+.boutika-main-bottom-nav>.boutika-nav-create>small{display:none!important}
+.boutika-main-bottom-nav>a.is-active:not(.boutika-nav-create),
+.boutika-main-bottom-nav>button.is-active{color:#ffad3e!important}
+.boutika-more-sheet{border-color:#d6e6e1!important}
+.boutika-more-sheet>header{background:linear-gradient(110deg,#075b58,#092f46)!important}
+.boutika-more-grid a.is-active{background:#e4f1ed!important;color:#075b58!important}
+@media(max-width:380px){
+  .boutika-main-bottom-nav{left:7px!important;right:7px!important;gap:0!important;padding-left:3px!important;padding-right:3px!important}
+  .boutika-main-bottom-nav>a,.boutika-main-bottom-nav>button{font-size:16px!important}
+  .boutika-main-bottom-nav>a>small,.boutika-main-bottom-nav>button>small{font-size:8px!important}
+}
