@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
 import { postJournalEntry } from "../../../server/accounting/ledger";
-import { weightedAverageUnitCost } from "../../../server/domain/inventory-cost";
+import { receiveStock } from "../../../server/domain/inventory";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,23 +79,13 @@ export async function POST(request: NextRequest) {
         receiptByProduct.set(item.productId, current);
       }
       for (const [productId, receipt] of receiptByProduct) {
-        const product = products.find(p => p.id === productId)!;
-        const weightedUnitCost = weightedAverageUnitCost(
-          product.stockQuantity,
-          product.purchasePrice,
-          receipt.quantity,
-          receipt.totalCost / receipt.quantity,
-        );
-        await tx.product.update({
-          where: { id: product.id },
-          data: { stockQuantity: { increment: receipt.quantity }, purchasePrice: weightedUnitCost },
-        });
-        await tx.stockMovement.create({
-          data: {
-            organizationId: session.company.id, productId: product.id, type: "PURCHASE",
-            isDemo: demoMode, quantity: receipt.quantity, unitCost: receipt.totalCost / receipt.quantity,
-            note: "Achat " + reference,
-          },
+        await receiveStock(tx, {
+          organizationId: session.company.id,
+          productId,
+          quantity: receipt.quantity,
+          unitCost: receipt.totalCost / receipt.quantity,
+          isDemo: demoMode,
+          note: "Achat " + reference,
         });
       }
       const purchaseTotal = items.reduce((sum, item) => sum + item.quantity * item.unitCost, 0);

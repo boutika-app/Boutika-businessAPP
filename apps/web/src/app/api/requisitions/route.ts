@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { weightedAverageUnitCost } from "../../../server/domain/inventory-cost";
+import { receiveStock } from "../../../server/domain/inventory";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
@@ -163,9 +163,14 @@ export async function PATCH(request: NextRequest) {
           if (received.quantity > 0) {
             const product = await tx.product.findFirst({ where: { id: item.productId, organizationId: session.company.id, status: "ACTIVE" } });
             if (!product) throw new Error("PRODUCT_NOT_FOUND");
-            const weightedUnitCost = weightedAverageUnitCost(product.stockQuantity, product.purchasePrice, received.quantity, item.unitCostEstimate);
-            await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: received.quantity }, purchasePrice: weightedUnitCost } });
-            await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", isDemo: false, quantity: received.quantity, unitCost: item.unitCostEstimate, note: "Réception " + requisition.reference } });
+            await receiveStock(tx, {
+              organizationId: session.company.id,
+              productId: product.id,
+              quantity: received.quantity,
+              unitCost: Number(item.unitCostEstimate),
+              isDemo: false,
+              note: "Réception " + requisition.reference,
+            });
           }
           await tx.requisitionItem.update({ where: { id: item.id }, data: { receivedQuantity: { increment: received.quantity } } });
         }
