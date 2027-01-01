@@ -28,7 +28,7 @@ export async function PATCH(request:NextRequest) {
   if(input.avatarDataUrl && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(input.avatarDataUrl)) return NextResponse.json({error:"Photo invalide. Formats acceptés : PNG, JPEG ou WebP."},{status:400});
   if(input.newPassword && input.newPassword.length<6) return NextResponse.json({error:"Le nouveau mot de passe doit contenir au moins 6 caractères."},{status:400});
   try{
-    const changed=[];
+    const changed: string[] = [];
     if(input.fullName!==current.fullName) changed.push("nom");
     if(input.username!==current.username) changed.push("identifiant");
     if(input.avatarDataUrl!==undefined && input.avatarDataUrl!==current.avatarUrl) changed.push("photo de profil");
