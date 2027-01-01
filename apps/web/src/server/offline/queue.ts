@@ -141,7 +141,7 @@ export async function cacheOfflineSnapshot<T>(key: string, value: T): Promise<vo
 }
 
 export async function readOfflineSnapshot<T>(key: string): Promise<T | null> {
-  const { organizationId } = currentDeviceContext();
+  const { organizationId, userId } = currentDeviceContext();
   const database = await openDatabase();
   const item = await new Promise<{ value: T } | undefined>((resolve, reject) => {
     const request = database.transaction(SNAPSHOT_STORE, "readonly").objectStore(SNAPSHOT_STORE).get(organizationId + ":" + userId + ":" + key);
