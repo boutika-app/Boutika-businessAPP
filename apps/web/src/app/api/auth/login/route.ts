@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma, withDatabaseRetry } from "../../../../server/infrastructure/prisma";
 import { hashSessionToken, verifyPassword } from "../../../../server/auth/password";
 import { clearLoginFailures, loginThrottleKey, loginThrottleStatus, registerFailedLogin } from "../../../../server/auth/login-throttle";
+import { offlineLeaseDeadline } from "../../../../server/licensing/offline-lease";
 
 export const runtime = "nodejs";
 const schema = z.object({ identifier: z.string().trim().min(1).max(80), password: z.string().min(1).max(200), deviceKey: z.string().uuid() }).strict();
@@ -50,42 +51,17 @@ export async function POST(request: NextRequest) {
 
     {
       const deviceResult = await withDatabaseRetry(() => prisma.$transaction(async tx => {
-        const knownDevice = await tx.device.findUnique({ where: { deviceKey: input.deviceKey! }, include: { license: { select: { status: true, expiresAt: true } } } });
-        if (knownDevice && knownDevice.organizationId !== user.organizationId) {
-          return { ok: false as const, reason: "Cet appareil est déjà associé à une autre entreprise." };
-        }
-
-        const alreadyLinked = Boolean(
-          knownDevice &&
-          knownDevice.licenseId === activeLicense.id &&
-          !knownDevice.revokedAt
-        );
-        const isActivationDevice = activeLicense.activationDeviceId === input.deviceKey;
-        const canReuseKnownDevice = Boolean(
-          knownDevice &&
-          knownDevice.organizationId === user.organizationId &&
-          !knownDevice.revokedAt &&
-          (!knownDevice.licenseId ||
-            knownDevice.licenseId === activeLicense.id ||
-            !knownDevice.license ||
-            knownDevice.license.status !== "ACTIVE" ||
-            Boolean(knownDevice.license.expiresAt && knownDevice.license.expiresAt <= new Date()))
-        );
-        // Count inside the serializable transaction so two simultaneous new-device
-        // logins cannot both consume the same final slot.
-        const currentDeviceCount = await tx.device.count({
-          where: { licenseId: activeLicense.id, revokedAt: null },
-        });
-
-        if (!alreadyLinked && !isActivationDevice && !canReuseKnownDevice && currentDeviceCount >= activeLicense.maxDevices) {
-          return { ok: false as const, reason: "Le nombre maximal d’appareils autorisés par cette licence est atteint. Réutilisez un appareil déjà associé ou libérez une place depuis l’administration des licences." };
-        }
-
-        await tx.device.upsert({
+        const knownDevice = await tx.device.findUnique({
           where: { deviceKey: input.deviceKey! },
-          create: { deviceKey: input.deviceKey!, organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, label: "Appareil lié", lastSeenAt: new Date() },
-          update: { organizationId: user.organizationId, licenseId: activeLicense.id, userId: user.id, lastSeenAt: new Date(), revokedAt: null },
+          include: { license: { select: { status: true, expiresAt: true } } },
         });
+        if (!knownDevice || knownDevice.organizationId !== user.organizationId ||
+            knownDevice.licenseId !== activeLicense.id || knownDevice.revokedAt ||
+            knownDevice.license?.status !== "ACTIVE" ||
+            (knownDevice.license.expiresAt && knownDevice.license.expiresAt <= new Date())) {
+          return { ok: false as const, reason: "Cet appareil doit d’abord être relié à la licence avec une connexion Internet depuis l’écran Licence." };
+        }
+        await tx.device.update({ where: { id: knownDevice.id }, data: { userId: user.id, lastSeenAt: new Date() } });
         return { ok: true as const };
       }, { isolationLevel: "Serializable" }));
 
@@ -101,6 +77,7 @@ export async function POST(request: NextRequest) {
       authenticated: true,
       user: { id: user.id, fullName: user.fullName, username: user.username },
       company: { id: user.organization.id, name: user.organization.name, logoUrl: user.organization.logoUrl },
+      license: { id: activeLicense.id, expiresAt: activeLicense.expiresAt?.toISOString() ?? null, validatedAt: new Date().toISOString(), offlineUntil: offlineLeaseDeadline(new Date(), activeLicense.expiresAt, Number(process.env.BOUTIKA_OFFLINE_GRACE_HOURS || 72)).toISOString() },
     });
     response.headers.set("Cache-Control", "no-store");
     response.cookies.set("boutika_session", token, {

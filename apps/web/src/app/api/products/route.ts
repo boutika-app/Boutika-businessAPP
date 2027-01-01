@@ -43,7 +43,7 @@ export async function GET() {
         select: {
           id: true, sku: true, name: true, description: true, imageUrl: true, isDemo: true,
           categoryId: true, category: true, unit: true, purchasePrice: true, sellingPrice: true,
-          stockQuantity: true, minimumStock: true,
+          stockQuantity: true, minimumStock: true, updatedAt: true,
           categoryRecord: { select: { id: true, name: true, color: true } },
         },
       }),
@@ -54,7 +54,7 @@ export async function GET() {
         id: p.id, sku: p.sku, name: p.name, description: p.description, imageUrl: p.imageUrl, isDemo: p.isDemo,
         categoryId: p.categoryId, category: p.categoryRecord?.name ?? p.category,
         unit: p.unit, purchasePrice: Number(p.purchasePrice), sellingPrice: Number(p.sellingPrice),
-        stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock),
+        stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock), updatedAt: p.updatedAt.toISOString(),
         lowStock: p.stockQuantity.lessThanOrEqualTo(p.minimumStock),
       })),
       categories,

@@ -52,8 +52,27 @@ export async function POST(request: NextRequest) {
       if (license.status !== "ACTIVE" || !organization || !setupCompleted) {
         return result({ error: "Cette licence n’a pas encore terminé sa configuration. Reprenez la création de l’entreprise et du compte administrateur.", valid: false }, 409);
       }
+      const linked = await prisma.$transaction(async tx => {
+        const currentLicense = await tx.license.findUnique({ where: { id: license.id }, select: { status: true, organizationId: true, expiresAt: true, maxDevices: true } });
+        if (!currentLicense || currentLicense.status !== "ACTIVE" || currentLicense.organizationId !== organization.id || (currentLicense.expiresAt && currentLicense.expiresAt <= new Date())) throw new Error("LICENSE_NOT_ACTIVE");
+        const current = await tx.device.findUnique({ where: { deviceKey: input.deviceKey } });
+        if (current && current.organizationId !== organization.id) throw new Error("DEVICE_OTHER_COMPANY");
+        if (current && current.licenseId === license.id && !current.revokedAt) {
+          await tx.device.update({ where: { id: current.id }, data: { lastSeenAt: now, revokedAt: null } });
+          return current.id;
+        }
+        const activeCount = await tx.device.count({ where: { licenseId: license.id, revokedAt: null } });
+        if (activeCount >= currentLicense.maxDevices) throw new Error("DEVICE_LIMIT");
+        const saved = await tx.device.upsert({
+          where: { deviceKey: input.deviceKey },
+          create: { deviceKey: input.deviceKey, organizationId: organization.id, licenseId: license.id, label: "Appareil lié", lastSeenAt: now },
+          update: { organizationId: organization.id, licenseId: license.id, label: "Appareil lié", lastSeenAt: now, revokedAt: null },
+        });
+        return saved.id;
+      }, { isolationLevel: "Serializable" });
       return result({
         activated: true, valid: true, existingLogin: true, mode: "existing",
+        licenseId: license.id, deviceId: linked,
         organizationId: organization.id, organizationName: organization.name,
         expiresAt: license.expiresAt?.toISOString() ?? null,
       });
@@ -87,6 +106,9 @@ export async function POST(request: NextRequest) {
     if (activated.count !== 1) return result({ error: "Cette licence vient d'être activée sur un autre appareil. Réessayez." }, 409);
     return result({ activated: true, resumed: false, valid: true, mode: "new", organizationBound: false, organizationId: null, setupStage: "COMPANY_PENDING", expiresAt: license.expiresAt?.toISOString() ?? null });
   } catch (error) {
+    if (error instanceof Error && error.message === "LICENSE_NOT_ACTIVE") return result({ error: "La licence a été modifiée ou désactivée. Vérifiez son état en ligne." }, 409);
+    if (error instanceof Error && error.message === "DEVICE_LIMIT") return result({ error: "Le nombre maximal d’appareils autorisés par cette licence est atteint." }, 409);
+    if (error instanceof Error && error.message === "DEVICE_OTHER_COMPANY") return result({ error: "Cet appareil est déjà associé à une autre entreprise." }, 409);
     console.error("[BOUTIKA_LICENSE_ACTIVATION]", error);
     return result({ error: "Le serveur de licences est indisponible. Aucune activation hors ligne n'est autorisée." }, 503);
   }

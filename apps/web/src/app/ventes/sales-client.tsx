@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
-import { enqueueOfflineBusinessOperation } from "../../server/offline/queue";
+import { cacheOfflineSnapshot, enqueueOfflineBusinessOperation, readOfflineSnapshot } from "../../server/offline/queue";
 
 type Product = { id: string; sku: string; name: string; category: string; unit: string; sellingPrice: number; stockQuantity: number; imageUrl: string | null; lowStock: boolean };
 type CartLine = { product: Product; quantity: number };
@@ -37,27 +37,48 @@ export default function SalesClient({ canWrite, currency, initialView = "history
 
   const money=useCallback((amount:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(amount)+" "+currency,[currency]);
   const loadProducts=useCallback(async()=>{
-    const response=await fetch("/api/products",{cache:"no-store"});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Impossible de charger les produits.");
-    setProducts(data.products);
+    try{
+      const response=await fetch("/api/products",{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Impossible de charger les produits.");
+      setProducts(data.products);
+      void cacheOfflineSnapshot("sales-products",data.products).catch(()=>{});
+    }catch(error){
+      const cached=await readOfflineSnapshot<Product[]>("sales-products").catch(()=>null);
+      if(cached){setProducts(cached);return;}
+      throw error;
+    }
   },[]);
   const loadCustomers=useCallback(async()=>{
-    const response=await fetch("/api/clients",{cache:"no-store"});
-    if(response.status===403){setCustomers([]);return;}
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Impossible de charger les clients.");
-    setCustomers(data.customers);
+    try{
+      const response=await fetch("/api/clients",{cache:"no-store"});
+      if(response.status===403){setCustomers([]);return;}
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Impossible de charger les clients.");
+      setCustomers(data.customers);
+      void cacheOfflineSnapshot("sales-customers",data.customers).catch(()=>{});
+    }catch(error){
+      const cached=await readOfflineSnapshot<Customer[]>("sales-customers").catch(()=>null);
+      if(cached){setCustomers(cached);return;}
+      throw error;
+    }
   },[]);
   const loadSales=useCallback(async()=>{
     const params=new URLSearchParams();
     if(historyQuery.trim())params.set("q",historyQuery.trim());
     if(from)params.set("from",new Date(from+"T00:00:00").toISOString());
     if(to)params.set("to",new Date(to+"T23:59:59.999").toISOString());
-    const response=await fetch("/api/sales?"+params.toString(),{cache:"no-store"});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Impossible de charger l’historique.");
-    setSales(data.sales);
+    try{
+      const response=await fetch("/api/sales?"+params.toString(),{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Impossible de charger l’historique.");
+      setSales(data.sales);
+      void cacheOfflineSnapshot("sales-history",data.sales).catch(()=>{});
+    }catch(error){
+      const cached=await readOfflineSnapshot<Sale[]>("sales-history").catch(()=>null);
+      if(cached){setSales(cached);return;}
+      throw error;
+    }
   },[historyQuery,from,to]);
   const load=useCallback(async()=>{
     setLoading(true);setError("");
@@ -65,7 +86,7 @@ export default function SalesClient({ canWrite, currency, initialView = "history
     catch(cause){setError(cause instanceof Error?cause.message:"Chargement impossible.");}
     finally{setLoading(false);}
   },[loadProducts,loadSales,loadCustomers]);
-  useEffect(()=>{void load()},[load]);
+  useEffect(()=>{const onSync=()=>{void load()};void load();window.addEventListener("boutika:offline-sync-complete",onSync);return()=>window.removeEventListener("boutika:offline-sync-complete",onSync)},[load]);
 
   const salesCategories=useMemo(()=>["Tous",...Array.from(new Set(products.map(p=>p.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"fr"))],[products]);
   const visibleProducts=useMemo(()=>products.filter(p=>(p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase()))&&p.stockQuantity>0&&(categoryFilter==="Tous"||p.category===categoryFilter)),[products,query,categoryFilter]);
@@ -87,10 +108,10 @@ export default function SalesClient({ canWrite, currency, initialView = "history
     try{
       const response=await fetch("/api/payments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Règlement impossible.");
-      const paid=(sale.paid??0)+amount;const updated={...sale,paid,due:Math.max(0,(sale.due??0)-amount)};setLastSale(updated);setBalanceAmount("");setNotice("Règlement enregistré pour "+sale.reference);await loadSales();
+      const paid=(sale.paid??0)+amount;const updated={...sale,paid,due:Math.max(0,(sale.due??0)-amount)};setLastSale(updated);setSales(current=>current.map(item=>item.id===sale.id?updated:item));setBalanceAmount("");setNotice("Règlement enregistré pour "+sale.reference);await loadSales();
     }catch(e){
       if(!navigator.onLine || e instanceof TypeError){
-        try{await enqueueOfflineBusinessOperation("PAYMENT",sale.id,payload);setBalanceAmount("");setNotice("Paiement conservé sur cet appareil. Il sera envoyé dès le retour de la connexion.");}
+        try{await enqueueOfflineBusinessOperation("PAYMENT",sale.id,payload);const updated={...sale,paid:(sale.paid??0)+amount,due:Math.max(0,(sale.due??0)-amount)};const updatedSales=sales.map(item=>item.id===sale.id?updated:item);setSales(updatedSales);void cacheOfflineSnapshot("sales-history",updatedSales).catch(()=>{});setLastSale(updated);setBalanceAmount("");setNotice("Paiement conservé sur cet appareil. Il sera envoyé dès le retour de la connexion.");}
         catch(queueError){setError(queueError instanceof Error?queueError.message:"Impossible de conserver le paiement hors connexion.");}
       }else setError(e instanceof Error?e.message:"Règlement impossible.");
     }finally{setBusy(false);}
@@ -108,7 +129,7 @@ export default function SalesClient({ canWrite, currency, initialView = "history
       await Promise.all([loadProducts(),loadSales()]);
     }catch(cause){
       if(!navigator.onLine || cause instanceof TypeError){
-        try{await enqueueOfflineBusinessOperation("SALE",payload.idempotencyKey,payload);setNotice("Vente conservée sur cet appareil. Elle sera synchronisée dès le retour de la connexion.");setCart([]);setPaymentAmount("");setCustomerId("");}
+        try{await enqueueOfflineBusinessOperation("SALE",payload.idempotencyKey,payload);const updatedProducts=products.map(product=>{const line=cart.find(item=>item.product.id===product.id);return line?{...product,stockQuantity:Math.max(0,product.stockQuantity-line.quantity)}:product});setProducts(updatedProducts);void cacheOfflineSnapshot("sales-products",updatedProducts).catch(()=>{});setNotice("Vente conservée sur cet appareil. Le stock local est réservé et la vente sera synchronisée au retour du réseau.");setCart([]);setPaymentAmount("");setCustomerId("");}
         catch(queueError){setError(queueError instanceof Error?queueError.message:"Impossible de conserver la vente hors connexion.");}
       }else setError(cause instanceof Error?cause.message:"Échec de la vente.");
     }finally{setBusy(false);}
