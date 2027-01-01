@@ -88,6 +88,20 @@ export async function readOfflineOutbox(): Promise<OfflineOperation[]> {
   return items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
+export async function updateOfflineOperationBaseVersion(operationId: string, baseUpdatedAt: string): Promise<void> {
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.get(operationId);
+    request.onsuccess = () => { if (request.result) store.put({ ...request.result, baseUpdatedAt }); };
+    request.onerror = () => reject(request.error ?? new Error("Mise à jour de version locale impossible."));
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error("Mise à jour de version locale impossible."));
+  });
+  database.close();
+}
+
 export async function markOfflineOperationBlocked(operationId: string): Promise<void> {
   const database = await openDatabase();
   await new Promise<void>((resolve, reject) => {

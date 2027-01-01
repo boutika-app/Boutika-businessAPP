@@ -70,6 +70,24 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  const protectedRoute = NEVER_CACHE.some(path => url.pathname === path || url.pathname.startsWith(path + "/"));
+  const isRscRequest = request.headers.get("RSC") === "1" || url.searchParams.has("_rsc");
+  if (isRscRequest && !protectedRoute) {
+    event.respondWith((async () => {
+      const cache = await caches.open(PAGE_CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return (await cache.match(request)) || new Response("Cette page n’a pas encore été mise en cache pour le mode hors connexion.", {
+          status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    })());
+    return;
+  }
+
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
