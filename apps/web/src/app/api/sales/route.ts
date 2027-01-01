@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 import { paymentAccountCode, postJournalEntry } from "../../../server/accounting/ledger";
 
 export const runtime = "nodejs";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   idempotencyKey: z.string().uuid(),
   customerId: z.string().min(1).nullable().optional(),
-  payment: z.object({ amount: z.number().finite().positive().max(1_000_000_000), method: z.enum(["CASH", "MOBILE_MONEY", "CARD", "BANK_TRANSFER", "OTHER"]), reference: z.string().trim().max(120).optional().default("") }).strict().optional(),
+  payment: z.object({ amount: z.number().finite().positive().max(1_000_000_000).refine(hasTwoDecimalPlaces), method: z.enum(["CASH", "MOBILE_MONEY", "CARD", "BANK_TRANSFER", "OTHER"]), reference: z.string().trim().max(120).optional().default("") }).strict().optional(),
   items: z.array(z.object({
     productId: z.string().min(1),
     quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces),

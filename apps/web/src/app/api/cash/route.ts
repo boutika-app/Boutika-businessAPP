@@ -3,14 +3,15 @@ import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
 import { postJournalEntry } from "../../../server/accounting/ledger";
+import { hasTwoDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("open"), openingFloat: z.number().finite().min(0).max(1_000_000_000), note: z.string().trim().max(500).optional().default("") }).strict(),
-  z.object({ action: z.literal("close"), closingCount: z.number().finite().min(0).max(1_000_000_000), note: z.string().trim().max(500).optional().default("") }).strict(),
-  z.object({ action: z.literal("entry"), type: z.enum(["EXPENSE","CASH_IN","CASH_OUT"]), amount: z.number().finite().positive().max(1_000_000_000), method: z.literal("CASH").default("CASH"), reference: z.string().trim().max(120).optional().default(""), description: z.string().trim().min(2).max(500), ledgerAccountCode: z.enum(["601","613","625","626","635","661"]).optional().default("625") }).strict(),
+  z.object({ action: z.literal("open"), openingFloat: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces), note: z.string().trim().max(500).optional().default("") }).strict(),
+  z.object({ action: z.literal("close"), closingCount: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces), note: z.string().trim().max(500).optional().default("") }).strict(),
+  z.object({ action: z.literal("entry"), type: z.enum(["EXPENSE","CASH_IN","CASH_OUT"]), amount: z.number().finite().positive().max(1_000_000_000).refine(hasTwoDecimalPlaces), method: z.literal("CASH").default("CASH"), reference: z.string().trim().max(120).optional().default(""), description: z.string().trim().min(2).max(500), ledgerAccountCode: z.enum(["601","613","625","626","635","661"]).optional().default("625") }).strict(),
 ]);
 
 function balance(opening: number, transactions: {type:string;amount:unknown}[]) {

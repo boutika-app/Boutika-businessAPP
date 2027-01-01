@@ -3,9 +3,10 @@ import {NextRequest,NextResponse} from "next/server";
 import {z} from "zod";
 import {prisma} from "../../../server/infrastructure/prisma";
 import {getAuthenticatedSession} from "../../../server/auth/session";
+import {hasThreeDecimalPlaces,hasTwoDecimalPlaces} from "../../../server/domain/money";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-const schema=z.object({customerName:z.string().trim().min(2).max(120),customerPhone:z.string().trim().max(40).optional().nullable(),notes:z.string().trim().max(1000).optional().nullable(),validUntil:z.string().datetime().optional().nullable(),items:z.array(z.object({description:z.string().trim().min(1).max(160),quantity:z.number().positive().max(1000000),unitPrice:z.number().min(0).max(1e12)}).strict()).min(1).max(100)}).strict();
+const schema=z.object({customerName:z.string().trim().min(2).max(120),customerPhone:z.string().trim().max(40).optional().nullable(),notes:z.string().trim().max(1000).optional().nullable(),validUntil:z.string().datetime().optional().nullable(),items:z.array(z.object({description:z.string().trim().min(1).max(160),quantity:z.number().positive().max(1000000).refine(hasThreeDecimalPlaces),unitPrice:z.number().min(0).max(1e12).refine(hasTwoDecimalPlaces)}).strict()).min(1).max(100)}).strict();
 export async function GET(request:NextRequest){
  const session=await getAuthenticatedSession();if(!session)return NextResponse.json({error:"Authentification requise."},{status:401});
  if(!session.permissions.includes("sales.read"))return NextResponse.json({error:"Permission insuffisante."},{status:403});

@@ -3,9 +3,10 @@ import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
 import { paymentAccountCode, postJournalEntry } from "../../../server/accounting/ledger";
+import { hasTwoDecimalPlaces } from "../../../server/domain/money";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const schema = z.object({ saleId: z.string().min(1), idempotencyKey: z.string().uuid(), amount: z.number().finite().positive().max(1_000_000_000), method: z.enum(["CASH","MOBILE_MONEY","CARD","BANK_TRANSFER","OTHER"]), reference: z.string().trim().max(120).optional().default(""), note: z.string().trim().max(500).optional().default("") }).strict();
+const schema = z.object({ saleId: z.string().min(1), idempotencyKey: z.string().uuid(), amount: z.number().finite().positive().max(1_000_000_000).refine(hasTwoDecimalPlaces), method: z.enum(["CASH","MOBILE_MONEY","CARD","BANK_TRANSFER","OTHER"]), reference: z.string().trim().max(120).optional().default(""), note: z.string().trim().max(500).optional().default("") }).strict();
 function sameOrigin(request:NextRequest){return request.headers.get("origin")===new URL(request.url).origin;}
 export async function GET(request:NextRequest){
  const session=await getAuthenticatedSession();if(!session)return NextResponse.json({error:"Authentification requise."},{status:401});

@@ -5,6 +5,7 @@ import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
 import { postJournalEntry } from "../../../server/accounting/ledger";
 import { receiveStock } from "../../../server/domain/inventory";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ const schema = z.object({
   idempotencyKey: z.string().uuid(),
   supplierId: z.string().min(1).nullable().optional(),
   supplierName: z.string().trim().max(160).optional().default(""),
-  items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces), unitCost: z.number().finite().min(0).max(1_000_000_000) }).strict()).min(1).max(200),
+  items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces), unitCost: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces) }).strict()).min(1).max(200),
 }).strict();
 function originAllowed(request: NextRequest) { return request.headers.get("origin") === new URL(request.url).origin; }
 

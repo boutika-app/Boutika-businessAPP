@@ -95,7 +95,11 @@ export async function GET(request: NextRequest) {
         estimatedCostOfSales: saleRows.reduce((sum, sale) => sum + sale.cost, 0),
         estimatedGrossMargin: saleRows.reduce((sum, sale) => sum + sale.margin, 0),
         collected: paymentTotal,
-        receivables: receivableSales.reduce((sum, sale) => {\n          const total = sale.items.reduce((sub, item) => sub + Number(item.quantity) * Number(item.unitPrice), 0);\n          const paid = sale.payments.reduce((sub, payment) => sub + Number(payment.amount), 0);\n          return sum + Math.max(0, total - paid);\n        }, 0),
+        receivables: receivableSales.reduce((sum, sale) => {
+          const total = sale.items.reduce((sub, item) => sub + Number(item.quantity) * Number(item.unitPrice), 0);
+          const paid = sale.payments.reduce((sub, payment) => sub + Number(payment.amount), 0);
+          return sum + Math.max(0, total - paid);
+        }, 0),
         purchases: purchaseTotal,
         supplierPayments: supplierPaymentsTotal,
         supplierPayables,
