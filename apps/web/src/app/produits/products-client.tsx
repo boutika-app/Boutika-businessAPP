@@ -37,7 +37,7 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
-  const [showSearch, setShowSearch] = useState(false);
+  const [showSearch, setShowSearch] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -168,12 +168,7 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
       {error && <p className="catalog-feedback catalog-error" role="alert">{error}</p>}
       {notice && <p className="catalog-feedback" role="status">{notice}</p>}
 
-      <div className="catalog-toolbar-actions">
-        {canWrite && <>
-          <button type="button" onClick={() => { setEditingId(null); setForm(blank); setShowProductForm(true); }}>＋ Ajouter un produit</button>
-          <button type="button" className="catalog-toolbar-secondary" onClick={() => setShowCategoryForm(true)}>＋ Ajouter une catégorie</button>
-        </>}
-      </div>
+
 
       {showProductForm && canWrite && <section className="catalog-modal-panel">
         <div className="catalog-modal-heading"><div><span>CATALOGUE</span><h2>{editingId ? "Modifier le produit" : "Nouveau produit"}</h2></div><button type="button" onClick={() => { setShowProductForm(false); setEditingId(null); setForm(blank); }} aria-label="Fermer">×</button></div>
@@ -199,41 +194,51 @@ export default function ProductsClient({ canWrite, canManageDemo, canSell, curre
         <form className="category-create" onSubmit={createCategory}><input value={categoryName} onChange={e=>setCategoryName(e.target.value)} placeholder="Ex. : Électricité" minLength={2} maxLength={80} required/><button type="submit" disabled={busy}>{busy ? "Ajout…" : "Créer la catégorie"}</button></form>
       </section>}
 
-      <nav className="catalog-category-chips" aria-label="Catégories du catalogue">
-        <button type="button" className={categoryFilter==="all"?"is-active":""} onClick={()=>setCategoryFilter("all")}>▦ <span>Tous</span></button>
-        {categories.map(category=><button type="button" key={category.id} className={categoryFilter===category.id?"is-active":""} onClick={()=>setCategoryFilter(category.id)}><span>{category.name}</span></button>)}
-      </nav>
+      <section className="products-title-band">
+        <span className="products-title-icon" aria-hidden="true">⬡</span>
+        <div><h1>Catalogue Produits</h1><p>Total produits : {products.length}</p></div>
+        <label className="products-title-filter"><span className="sr-only">Filtrer la catégorie</span><select value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="all">Tous</option>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+      </section>
 
-      <div className="catalog-quick-filters">
-        <button type="button" className="catalog-search-toggle" aria-label="Rechercher un produit" aria-expanded={showSearch} onClick={() => { setShowSearch(value => !value); if (showSearch) setQuery(""); }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-        </button>
-        {showSearch && <label className="catalog-search catalog-search--open"><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom du produit ou référence…"/><button type="button" aria-label="Fermer la recherche" onClick={() => {setQuery("");setShowSearch(false);}}>×</button></label>}
-        <label className="catalog-stock-filter"><span>Stock</span><select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}><option value="all">Tous</option><option value="available">En stock</option><option value="low">Stock bas</option></select></label>
-        <span className="catalog-result-count">{filtered.length} produit(s)</span>
+      <div className="products-search-row">
+        <label className="products-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un produit…"/></label>
+        <Link href="/scanner" className="products-scan-button" aria-label="Scanner un code QR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h3v3H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h3v3h-3z"/></svg></Link>
       </div>
 
+      <nav className="catalog-category-chips products-category-strip" aria-label="Catégories du catalogue">
+        <button type="button" className={categoryFilter==="all"?"is-active":""} onClick={()=>setCategoryFilter("all")}><span className="products-category-symbol">▦</span><span>Tous</span></button>
+        {categories.map((category,index)=><button type="button" key={category.id} className={categoryFilter===category.id?"is-active":""} onClick={()=>setCategoryFilter(category.id)}><span className="products-category-symbol">{["▣","⚒","⬡","◈"][index%4]}</span><span>{category.name}</span></button>)}
+        {canWrite && <button type="button" onClick={()=>setShowCategoryForm(true)}><span className="products-category-symbol">•••</span><span>Autres</span></button>}
+      </nav>
+      <div className="products-stock-filter"><label>État du stock <select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}><option value="all">Tous</option><option value="available">En stock</option><option value="low">Stock bas</option></select></label><span>{filtered.length} produit(s)</span></div>
+
       {loading ? <p className="catalog-empty">Chargement du catalogue…</p> : filtered.length === 0 ? <p className="catalog-empty">{products.length ? "Aucun produit ne correspond à ces filtres." : "Aucun produit enregistré pour le moment."}</p> :
-        <div className="catalog-product-grid">{filtered.map(product => <article className="catalog-product-card" key={product.id}>
+        <div className="catalog-product-grid products-reference-grid">{filtered.map(product => <article className="catalog-product-card products-reference-card" key={product.id}>
           <button type="button" className="catalog-product-open" onClick={() => setSelectedProduct(product)} aria-label={"Voir les détails de "+product.name}>
-            <div className="catalog-product-visual">
+            <div className="catalog-product-visual products-reference-visual">
               {(product.imageUrl || (product.isDemo ? demoProductImages[product.sku] : null)) ? <img src={product.imageUrl || demoProductImages[product.sku]} alt={product.name} loading="lazy" decoding="async" referrerPolicy="no-referrer"/> : <div className="catalog-product-placeholder"><span>▧</span><small>BOUTIKä</small></div>}
-              <span className={product.lowStock ? "catalog-stock-pill catalog-stock-pill--low" : "catalog-stock-pill"}>{product.lowStock ? "Stock bas" : "Disponible"}</span>
+              <span className={product.lowStock ? "catalog-stock-pill catalog-stock-pill--low" : "catalog-stock-pill"}>{product.lowStock ? "● Stock bas" : "● En stock"}</span>
               {product.isDemo && <span className="catalog-demo-pill">DÉMO</span>}
             </div>
-            <div className="catalog-product-info">
-              <span className="catalog-product-category">{product.category}</span><h3>{product.name}</h3>
+            <div className="catalog-product-info products-reference-info">
+              <h3>{product.name}</h3>
               <strong className="catalog-product-price">{money(product.sellingPrice)}</strong>
-              <div className="catalog-product-stock"><span>Stock disponible</span><strong>{product.stockQuantity.toLocaleString("fr-FR")} <small>{product.unit}</small></strong></div>
+              <div className="catalog-product-stock products-reference-stock"><strong>▥ Stock : {product.stockQuantity.toLocaleString("fr-FR")}</strong></div>
             </div>
           </button>
-          <div className="catalog-card-actions">
-            {canSell && product.stockQuantity > 0 && <Link className="catalog-sell-button" aria-label={"Vendre "+product.name} href={"/ventes/nouvelle?productId="+encodeURIComponent(product.id)}>Vendre</Link>}
-            <span className="catalog-card-spacer"/>
+          <div className="catalog-card-actions products-reference-actions">
             {canWrite && <button type="button" aria-label={"Modifier "+product.name} title="Modifier" onClick={() => edit(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.8-.8 4 4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L4 16.8Z"/><path d="m14.8 6.4 2.8 2.8"/></svg></button>}
             {canWrite && !product.isDemo && <button type="button" className="catalog-card-archive" aria-label={"Archiver "+product.name} title="Archiver" disabled={busy} onClick={() => void archive(product)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v11h12V9M10 13h4"/></svg></button>}
           </div>
-        </article>)}</div>}
+        </article>)}</div>
+      <section className="products-stock-summary">
+        <div className="products-summary-cube">⬡</div>
+        <div><span>Valeur du stock</span><strong>{money(products.reduce((sum,p)=>sum+p.stockQuantity*p.purchasePrice,0))}</strong></div>
+        <i aria-hidden="true"/>
+        <div className="products-summary-chart">▥</div>
+        <div><span>Produits actifs</span><strong>{products.length}</strong></div>
+        {canWrite && <button type="button" className="products-add-fab" onClick={()=>{setEditingId(null);setForm(blank);setShowProductForm(true);}} aria-label="Ajouter un produit"><b>＋</b><span>Ajouter</span></button>}
+      </section>
       {selectedProduct && <div className="catalog-detail-backdrop" role="presentation" onMouseDown={event => { if(event.target===event.currentTarget) setSelectedProduct(null); }}>
         <section className="catalog-detail-modal" role="dialog" aria-modal="true" aria-labelledby="catalog-detail-title">
           <button type="button" className="catalog-detail-close" onClick={() => setSelectedProduct(null)} aria-label="Fermer">×</button>
