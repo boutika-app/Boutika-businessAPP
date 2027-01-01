@@ -15,7 +15,7 @@ export function weightedAverageUnitCost(
   const oldCost = new Prisma.Decimal(currentUnitCost);
   const received = new Prisma.Decimal(incomingQuantity);
   const newCost = new Prisma.Decimal(incomingUnitCost);
-  if (stock.isNegative() || oldCost.isNegative() || !received.isPositive() || newCost.isNegative()) {
+  if (!stock.isFinite() || !oldCost.isFinite() || !received.isFinite() || !newCost.isFinite() || stock.isNegative() || oldCost.isNegative() || received.lte(0) || newCost.isNegative()) {
     throw new Error("INVALID_INVENTORY_COST_INPUT");
   }
   const totalQuantity = stock.plus(received);
