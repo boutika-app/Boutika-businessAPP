@@ -147,6 +147,7 @@ model User {
   avatarUrl       String?
   notifications   Notification[] @relation("NotificationRecipient")
   actedNotifications Notification[] @relation("NotificationActor")
+  createdProformas ProForma[]
   @@unique([organizationId, email])
   @@index([organizationId, status])
 }
