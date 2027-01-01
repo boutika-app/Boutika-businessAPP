@@ -552,3 +552,11 @@
   .products-reference-screen .catalog-product-visual{height:88px!important;min-height:88px!important}
   .products-reference-screen .catalog-product-info{padding-top:10px!important}
 }
+
+
+/* Lisibilité des cartes Produits : titre rapproché des informations et orange foncé. */
+.products-reference-screen .catalog-product-info{padding-top:5px!important}
+.products-reference-screen .catalog-product-info h3{
+  margin:0!important;color:#b94f0b!important;
+  font-weight:800!important;line-height:1.12!important;
+}
