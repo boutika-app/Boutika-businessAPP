@@ -3125,3 +3125,6 @@ button:active{transform:scale(.98)}
 }
 @media(max-width:380px){.accounting-reference-content{padding-left:8px;padding-right:8px}.accounting-reference-kpis{gap:5px}.accounting-reference-kpis strong{font-size:11px}.accounting-reference-kpis small{font-size:10px}.accounting-quick-actions{gap:5px}.accounting-quick-actions a{font-size:9px}.accounting-month-summary button{padding:0 8px}}
 @media print{.accounting-reference-hero,.accounting-company-tools,.accounting-quick-actions,.accounting-period,.accounting-month-summary button{display:none!important}.accounting-reference-content{padding:0!important;margin:0!important}.accounting-reference-page{background:#fff!important}}
+
+.accounting-brand-mark svg{width:100%;height:100%;overflow:visible}.accounting-company-tools a svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.accounting-brand-mark svg{width:100%;height:100%}.accounting-company-tools a svg{width:21px;height:21px}}
