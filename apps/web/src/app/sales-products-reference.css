@@ -430,3 +430,100 @@
   .products-reference-screen .products-title-icon{width:38px!important;height:38px!important;flex-basis:38px!important}
   .products-reference-screen .products-title-band h1{font-size:14px!important}
 }
+
+
+/* Ajustement fin Produits : image plus haute, une seule carte et en-tête horizontal. */
+.products-reference-screen .products-reference-header{
+  min-height:88px!important;height:88px!important;
+  padding:17px 13px 12px!important;
+}
+.products-reference-screen .products-reference-brand{
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;
+  gap:7px!important;text-align:left!important;
+}
+.products-reference-screen .products-brand-mark{
+  display:grid!important;place-items:center!important;
+  flex:0 0 39px!important;width:39px!important;height:39px!important;
+}
+.products-reference-screen .products-reference-brand>div{
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  gap:3px!important;min-width:0!important;
+}
+.products-reference-screen .products-reference-brand strong{
+  display:inline-flex!important;align-items:baseline!important;
+  color:#fff!important;font-size:clamp(23px,6vw,27px)!important;
+  line-height:1!important;letter-spacing:-.9px!important;
+}
+.products-reference-screen .products-reference-brand strong span{
+  display:inline!important;color:#e7bd63!important;
+  font-size:.78em!important;line-height:1!important;
+  vertical-align:baseline!important;margin-left:0!important;
+}
+.products-reference-screen .products-reference-brand small{
+  display:block!important;color:#e0efeb!important;
+  font-size:8px!important;line-height:1.15!important;
+  white-space:nowrap!important;
+}
+.products-reference-screen .catalog-product-card{
+  position:relative!important;isolation:isolate!important;
+  border:1.5px solid #0b655f!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  box-shadow:0 6px 15px rgba(4,47,54,.16),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  overflow:hidden!important;
+}
+.products-reference-screen .catalog-product-open{
+  display:flex!important;flex-direction:column!important;
+  min-height:0!important;height:100%!important;
+  background:transparent!important;
+}
+.products-reference-screen .catalog-product-visual{
+  flex:0 0 auto!important;
+  height:84px!important;min-height:84px!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:8px!important;
+  background:transparent!important;
+}
+.products-reference-screen .catalog-product-visual>img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;padding:0!important;
+}
+.products-reference-screen .catalog-product-info{
+  flex:1 1 auto!important;min-height:0!important;
+  gap:1px!important;padding:7px 5px 2px!important;
+  background:transparent!important;border:0!important;
+}
+.products-reference-screen .catalog-product-info h3{
+  margin:0!important;padding:0!important;
+  line-height:1.12!important;
+}
+.products-reference-screen .catalog-product-price{
+  margin:1px 0 0!important;line-height:1.1!important;
+}
+.products-reference-screen .catalog-product-stock{
+  margin:1px 0 0!important;line-height:1.1!important;
+  padding-right:55px!important;
+}
+.products-reference-screen .catalog-card-actions{
+  right:7px!important;bottom:8px!important;
+  display:flex!important;align-items:center!important;
+}
+.products-reference-screen .catalog-card-actions button{
+  width:25px!important;height:25px!important;
+  flex:0 0 25px!important;
+}
+@media(max-width:380px){
+  .products-reference-screen .products-reference-header{
+    min-height:82px!important;height:82px!important;padding:15px 9px 10px!important;
+  }
+  .products-reference-screen .products-brand-mark{
+    flex-basis:35px!important;width:35px!important;height:35px!important;
+  }
+  .products-reference-screen .products-reference-brand strong{font-size:22px!important}
+  .products-reference-screen .products-reference-brand small{font-size:7px!important}
+  .products-reference-screen .catalog-product-visual{
+    height:82px!important;min-height:82px!important;
+  }
+}
