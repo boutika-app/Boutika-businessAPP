@@ -13,7 +13,11 @@ const moreItems: MenuItem[] = [
   { label: "Comptabilité", href: "/comptabilite", permission: "reports.read" },
   { label: "Bons d’entrée et achats", href: "/achats", permission: "purchases.read" },
   { label: "Bons de sortie et réquisitions", href: "/requisitions", permission: "purchases.read" },
-  { label: "Facturation", href: "/factures", permission: "sales.read" },
+  { label: "Factures clients", href: "/factures", permission: "sales.read" },
+  { label: "Factures pro forma", href: "/proformas", permission: "sales.read" },
+  { label: "Bons de commande", href: "/bons-commande", permission: "purchases.read" },
+  { label: "Mon compte", href: "/compte" },
+  { label: "Notifications", href: "/notifications" },
   { label: "Clients", href: "/clients", permission: "sales.read" },
   { label: "Fournisseurs", href: "/fournisseurs", permission: "purchases.read" },
   { label: "Gestion de caisse", href: "/caisse", permission: "cash.read" },
@@ -47,7 +51,7 @@ export function MainBottomNav() {
     return () => { active = false; };
   }, []);
   useEffect(() => { setMoreOpen(false); }, [pathname]);
-  const appRoutes = ["/accueil", "/ventes", "/produits", "/stocks", "/rapports", "/comptabilite", "/achats", "/requisitions", "/factures", "/clients", "/fournisseurs", "/caisse", "/administration", "/scanner"];
+  const appRoutes = ["/accueil", "/ventes", "/produits", "/stocks", "/rapports", "/comptabilite", "/achats", "/requisitions", "/factures", "/clients", "/fournisseurs", "/caisse", "/administration", "/scanner", "/proformas", "/bons-commande", "/compte", "/notifications"];
   if (!appRoutes.some(route => pathname === route || pathname.startsWith(route + "/"))) return null;
   const canSell = permissions?.includes("sales.write") ?? false;
   const links = [
@@ -61,7 +65,7 @@ export function MainBottomNav() {
   return <>
     {moreOpen && <><button className="boutika-more-backdrop" aria-label="Fermer le menu Plus" onClick={() => setMoreOpen(false)} /><section className="boutika-more-sheet" aria-label="Autres rubriques">
       <header><strong>Plus de fonctionnalités</strong><button type="button" onClick={() => setMoreOpen(false)} aria-label="Fermer">×</button></header>
-      <div className="boutika-more-grid">{availableMore.map(item => <Link key={item.href} href={item.href} className={pathname === item.href || pathname.startsWith(item.href + "/") ? "is-active" : ""}><span>{item.href === "/scanner" ? <NavIcon name="qr"/> : item.label.slice(0,1)}</span>{item.label}</Link>)}<button type="button" className="boutika-more-logout" onClick={async()=>{try{const response=await fetch("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"}});if(!response.ok)throw new Error("Déconnexion impossible.");window.location.assign("/connexion");}catch{window.location.assign("/connexion?logout=error");}}}><span>↪</span>Déconnexion</button></div>
+      <div className="boutika-more-grid">{availableMore.map(item => <Link key={item.href} href={item.href} className={pathname === item.href || pathname.startsWith(item.href + "/") ? "is-active" : ""}><span>{item.href === "/scanner" ? <NavIcon name="qr"/> : item.href === "/compte" ? "👤" : item.href === "/notifications" ? "♢" : item.href === "/proformas" ? "PF" : item.label.slice(0,1)}</span>{item.label}</Link>)}<button type="button" className="boutika-more-logout" onClick={async()=>{try{const response=await fetch("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"}});if(!response.ok)throw new Error("Déconnexion impossible.");window.location.assign("/connexion");}catch{window.location.assign("/connexion?logout=error");}}}><span>↪</span>Déconnexion</button></div>
     </section></>}
     <nav className="boutika-main-bottom-nav" aria-label="Navigation principale">
       <Link href={links[0].href} className={links[0].active ? "is-active" : ""} aria-current={links[0].active ? "page" : undefined}><NavIcon name="home"/><small>Accueil</small></Link>
