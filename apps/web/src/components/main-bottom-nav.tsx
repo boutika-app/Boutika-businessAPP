@@ -11,13 +11,13 @@ const moreItems: MenuItem[] = [
   { label: "Stock", href: "/stocks", permission: "stock.read" },
   { label: "Rapports", href: "/rapports", permission: "reports.read" },
   { label: "Comptabilité", href: "/comptabilite", permission: "reports.read" },
-  { label: "Achats", href: "/achats", permission: "purchases.read" },
-  { label: "Réquisitions", href: "/requisitions", permission: "purchases.read" },
+  { label: "Bons d’entrée et achats", href: "/achats", permission: "purchases.read" },
+  { label: "Bons de sortie et réquisitions", href: "/requisitions", permission: "purchases.read" },
   { label: "Facturation", href: "/factures", permission: "sales.read" },
   { label: "Clients", href: "/clients", permission: "sales.read" },
   { label: "Fournisseurs", href: "/fournisseurs", permission: "purchases.read" },
   { label: "Gestion de caisse", href: "/caisse", permission: "cash.read" },
-  { label: "Administration", href: "/administration", permission: "users.manage" },
+  { label: "Comptes et utilisateurs", href: "/administration", permission: "users.manage" },
 ];
 
 function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more" | "qr" }) {
@@ -61,7 +61,7 @@ export function MainBottomNav() {
   return <>
     {moreOpen && <><button className="boutika-more-backdrop" aria-label="Fermer le menu Plus" onClick={() => setMoreOpen(false)} /><section className="boutika-more-sheet" aria-label="Autres rubriques">
       <header><strong>Plus de fonctionnalités</strong><button type="button" onClick={() => setMoreOpen(false)} aria-label="Fermer">×</button></header>
-      <div className="boutika-more-grid">{availableMore.map(item => <Link key={item.href} href={item.href} className={pathname === item.href || pathname.startsWith(item.href + "/") ? "is-active" : ""}><span>{item.href === "/scanner" ? <NavIcon name="qr"/> : item.label.slice(0,1)}</span>{item.label}</Link>)}</div>
+      <div className="boutika-more-grid">{availableMore.map(item => <Link key={item.href} href={item.href} className={pathname === item.href || pathname.startsWith(item.href + "/") ? "is-active" : ""}><span>{item.href === "/scanner" ? <NavIcon name="qr"/> : item.label.slice(0,1)}</span>{item.label}</Link>)}<button type="button" className="boutika-more-logout" onClick={async()=>{try{const response=await fetch("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"}});if(!response.ok)throw new Error("Déconnexion impossible.");window.location.assign("/connexion");}catch{window.location.assign("/connexion?logout=error");}}}><span>↪</span>Déconnexion</button></div>
     </section></>}
     <nav className="boutika-main-bottom-nav" aria-label="Navigation principale">
       <Link href={links[0].href} className={links[0].active ? "is-active" : ""} aria-current={links[0].active ? "page" : undefined}><NavIcon name="home"/><small>Accueil</small></Link>
