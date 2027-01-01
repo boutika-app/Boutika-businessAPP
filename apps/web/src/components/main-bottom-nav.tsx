@@ -7,29 +7,28 @@ import { useEffect, useState } from "react";
 type SessionInfo = { authenticated?: boolean; permissions?: string[] };
 type MenuItem = { label: string; href: string; permission?: string };
 const moreItems: MenuItem[] = [
-  { label: "Scanner QR code", href: "/scanner", permission: "sales.read" },
-  { label: "Stock", href: "/stocks", permission: "stock.read" },
-  { label: "Rapports", href: "/rapports", permission: "reports.read" },
-  { label: "Comptabilité", href: "/comptabilite", permission: "reports.read" },
-  { label: "Grand livre", href: "/comptabilite/grand-livre", permission: "reports.read" },
-  { label: "Bon d’entrée · Achats", href: "/achats", permission: "purchases.read" },
-  { label: "Bon de sortie · Réquisitions", href: "/requisitions", permission: "requisitions.read" },
+  { label: "Bon d’entrée", href: "/achats", permission: "purchases.read" },
+  { label: "Bon de sortie", href: "/requisitions", permission: "requisitions.read" },
+  { label: "Facture pro forma", href: "/proformas", permission: "sales.read" },
+  { label: "Factures clients", href: "/factures", permission: "sales.read" },
+  { label: "Liste des clients", href: "/clients", permission: "sales.read" },
+  { label: "Liste des fournisseurs", href: "/fournisseurs", permission: "purchases.read" },
   { label: "Bons de commande", href: "/bons-commande", permission: "purchases.read" },
   { label: "Comptes fournisseurs", href: "/achats/fournisseurs", permission: "purchases.read" },
-  { label: "Factures clients", href: "/factures", permission: "sales.read" },
-  { label: "Factures pro forma", href: "/proformas", permission: "sales.read" },
-  { label: "Notifications", href: "/notifications" },
+  { label: "Stock", href: "/stocks", permission: "stock.read" },
   { label: "Journal des ventes", href: "/ventes", permission: "sales.read" },
-  { label: "Comptes et paramètres", href: "/parametres" },
+  { label: "Comptabilité", href: "/comptabilite", permission: "reports.read" },
+  { label: "Grand livre", href: "/comptabilite/grand-livre", permission: "reports.read" },
+  { label: "Gestion de caisse", href: "/caisse", permission: "cash.read" },
+  { label: "Scanner QR code", href: "/scanner", permission: "sales.read" },
+  { label: "Notifications", href: "/notifications" },
   { label: "Mon compte", href: "/compte" },
+  { label: "Comptes et paramètres", href: "/parametres" },
   { label: "Aide", href: "/aide" },
   { label: "Conditions d’utilisation", href: "/conditions" },
-  { label: "Clients", href: "/clients", permission: "sales.read" },
-  { label: "Fournisseurs", href: "/fournisseurs", permission: "purchases.read" },
-  { label: "Gestion de caisse", href: "/caisse", permission: "cash.read" },
 ];
 
-function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more" | "qr" | "profile" }) {
+function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more" | "qr" | "chart" }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}>
     {name === "home" && <><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></>}
@@ -37,7 +36,7 @@ function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more
     {name === "plus" && <><path d="M12 5v14M5 12h14"/></>}
     {name === "boxes" && <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/></>}
     {name === "more" && <><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></>}
-    {name === "profile" && <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>}
+    {name === "chart" && <><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M17 6h3v3"/></>}
     {name === "qr" && <><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M8 8h3v3H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h3v3h-3z"/></>}
   </svg>;
 }
@@ -60,12 +59,11 @@ export function MainBottomNav() {
   useEffect(() => { setMoreOpen(false); }, [pathname]);
   const appRoutes = ["/accueil", "/ventes", "/produits", "/stocks", "/rapports", "/comptabilite", "/achats", "/requisitions", "/factures", "/clients", "/fournisseurs", "/caisse", "/scanner", "/proformas", "/bons-commande", "/compte", "/notifications", "/parametres", "/aide", "/conditions"];
   if (!appRoutes.some(route => pathname === route || pathname.startsWith(route + "/"))) return null;
-  const canSell = permissions?.includes("sales.write") ?? false;
   const links = [
     { key: "home", label: "Accueil", href: "/accueil", icon: "home" as const, active: pathname === "/accueil" },
     { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/") },
-    { key: "sales", label: "Vente", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/"), disabled: !canSell },
-    { key: "profile", label: "Profil", href: "/compte", icon: "profile" as const, active: pathname === "/compte" || pathname.startsWith("/compte/") },
+    { key: "sales", label: "Vente", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/") },
+    { key: "reports", label: "Rapports", href: "/rapports", icon: "chart" as const, active: pathname === "/rapports" || pathname.startsWith("/rapports/") },
   ];
   const availableMore = moreItems.filter(item => !item.permission || permissions.includes(item.permission));
   const moreActive = moreItems.some(item => pathname === item.href || pathname.startsWith(item.href + "/"));
@@ -77,8 +75,8 @@ export function MainBottomNav() {
     <nav className="boutika-main-bottom-nav" aria-label="Navigation principale">
       <Link href={links[0].href} className={links[0].active ? "is-active" : ""} aria-current={links[0].active ? "page" : undefined}><NavIcon name="home"/><small>Accueil</small></Link>
       <Link href={links[1].href} className={links[1].active ? "is-active" : ""} aria-current={links[1].active ? "page" : undefined}><NavIcon name="boxes"/><small>Produits</small></Link>
-      <Link href={links[2].href} className="boutika-nav-create" aria-label="Vente" aria-disabled={!canSell && permissionsLoaded} tabIndex={canSell || !permissionsLoaded ? 0 : -1}><span><NavIcon name="plus"/></span><small>Vente</small></Link>
-      <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="profile"/><small>Profil</small></Link>
+      <Link href={links[2].href} className="boutika-nav-create" aria-label="Ouvrir la page Vente"><span><NavIcon name="plus"/></span><small>Vente</small></Link>
+      <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="chart"/><small>Rapports</small></Link>
       <button type="button" className={moreActive || moreOpen ? "is-active" : ""} aria-expanded={moreOpen} onClick={() => setMoreOpen(value => !value)}><NavIcon name="more"/><small>Plus</small></button>
     </nav>
   </>;

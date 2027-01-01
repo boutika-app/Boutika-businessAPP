@@ -2894,3 +2894,58 @@ body{background:linear-gradient(180deg,#e8f0ed 0%,#f7faf8 42%,#e8f0ed 100%)!impo
   .products-reference-info .catalog-product-price{font-size:16px!important;line-height:1.15!important;margin:0!important}
   .products-reference-actions{right:7px!important;bottom:3px!important;gap:5px!important}
 }
+
+
+/* Ajustement demandé : image produit dominante, nom abaissé au contact du prix. */
+.products-reference-card{
+  display:flex!important;flex-direction:column!important;position:relative!important;
+  height:286px!important;min-height:286px!important;overflow:hidden!important;
+}
+.products-reference-card>.catalog-product-open{
+  display:flex!important;flex:1 1 auto!important;min-height:0!important;
+  flex-direction:column!important;justify-content:flex-start!important;
+}
+.products-reference-card .products-reference-visual{
+  flex:1 1 auto!important;height:auto!important;min-height:178px!important;
+  max-height:190px!important;
+}
+.products-reference-card .products-reference-info{
+  flex:0 0 auto!important;display:flex!important;flex-direction:column!important;
+  justify-content:flex-end!important;gap:0!important;
+  padding:2px 7px 23px!important;margin-top:auto!important;
+}
+.products-reference-card .products-reference-info h3{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;overflow:hidden!important;
+  min-height:0!important;margin:0 0 1px!important;padding:0!important;
+  font-size:12px!important;line-height:1.15!important;
+}
+.products-reference-card .products-reference-info .catalog-product-price{
+  display:block!important;margin:0!important;padding:0!important;
+  font-size:16px!important;line-height:1.15!important;
+}
+.products-reference-card .products-reference-stock{margin-top:2px!important;line-height:1.1!important}
+.products-reference-card .products-reference-actions{
+  position:absolute!important;right:7px!important;bottom:5px!important;
+  z-index:4!important;display:flex!important;align-items:center!important;gap:5px!important;
+  padding:0!important;margin:0!important;
+}
+.products-reference-card .products-reference-actions button.catalog-card-archive{
+  display:grid!important;place-items:center!important;
+  width:28px!important;height:28px!important;min-width:28px!important;
+  padding:5px!important;border:1px solid #a9252d!important;border-radius:8px!important;
+  background:linear-gradient(145deg,#e44c55,#b8202b)!important;
+  color:#fff!important;box-shadow:0 3px 8px rgba(115,13,22,.28)!important;
+}
+.products-reference-card .products-reference-actions button.catalog-card-archive svg{
+  width:17px!important;height:17px!important;stroke:#fff!important;color:#fff!important;
+}
+@media(max-width:600px){
+  .products-reference-card{height:286px!important;min-height:286px!important}
+  .products-reference-card .products-reference-visual{
+    min-height:178px!important;max-height:188px!important;
+  }
+  .products-reference-card .products-reference-info{padding:2px 5px 24px!important}
+  .products-reference-card .products-reference-info h3{font-size:12px!important;line-height:1.15!important;margin:0 0 1px!important}
+  .products-reference-card .products-reference-info .catalog-product-price{font-size:16px!important;line-height:1.15!important}
+}
