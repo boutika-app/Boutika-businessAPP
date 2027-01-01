@@ -22,6 +22,7 @@ export default function SalesClient({ canWrite, currency, initialView = "history
   const [sales,setSales]=useState<Sale[]>([]);
   const [query,setQuery]=useState("");
   const [categoryFilter,setCategoryFilter]=useState("Tous");
+  const [showMoreCategories,setShowMoreCategories]=useState(false);
   const [historyQuery,setHistoryQuery]=useState("");
   const [from,setFrom]=useState("");
   const [to,setTo]=useState("");
@@ -127,27 +128,28 @@ export default function SalesClient({ canWrite, currency, initialView = "history
     {error&&<p className="catalog-feedback catalog-error" role="alert">{error}</p>}
     {notice&&<p className="catalog-feedback" role="status">{notice}</p>}
     <div className="sales-view-tabs"><button className={view==="pos"?"is-active":""} onClick={()=>setView("pos")} type="button">＋ Nouvelle vente</button><button className={view==="history"?"is-active":""} onClick={()=>setView("history")} type="button">Historique des ventes</button></div>
-    {view==="pos"&&<div className="sales-pos-layout">
-      <section className="sales-products-panel">
-        <div className="sales-panel-heading"><div><span>POINT DE VENTE</span><h2>Choisir des produits</h2></div><strong>{visibleProducts.length} article(s)</strong></div>
+    {view==="pos"&&<div className="sales-pos-layout sales-pos-reference-layout">
+      <section className="sales-products-panel sales-products-reference-panel">
         <div className="sales-search-row"><label className="sales-search-wrap"><span aria-hidden="true">⌕</span><input className="sales-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un produit…"/></label><Link className="sales-scan-shortcut" href="/scanner" aria-label="Scanner un produit">▣</Link></div>
-        <nav className="sales-category-chips" aria-label="Catégories de produits">{salesCategories.map(category=><button key={category} type="button" className={categoryFilter===category?"is-active":""} onClick={()=>setCategoryFilter(category)}>{category==="Tous"?"▦": "•"} <span>{category}</span></button>)}</nav>
-        {loading?<p className="catalog-empty">Chargement des produits…</p>:visibleProducts.length===0?<p className="catalog-empty">Aucun produit disponible en stock.</p>:<div className="sales-product-grid">{visibleProducts.map(product=><button type="button" className="sales-product-tile" key={product.id} onClick={()=>add(product)} disabled={!canWrite}>
-          <span className="sales-product-image">{product.imageUrl?<img src={product.imageUrl} alt=""/>:<b>▧</b>}</span><strong>{product.name}</strong><small>{product.category}</small><b className="sales-product-price">{money(product.sellingPrice)}</b><em>{product.stockQuantity} {product.unit} disponible(s)</em>
+        <nav className="sales-category-chips" aria-label="Catégories de produits">
+          {(showMoreCategories?salesCategories:salesCategories.slice(0,4)).map(category=><button key={category} type="button" className={categoryFilter===category?"is-active":""} onClick={()=>setCategoryFilter(category)}><span>{category==="Tous"?"▦":"•"}</span>{category}</button>)}
+          {salesCategories.length>4&&<button type="button" className={showMoreCategories?"is-active":""} onClick={()=>setShowMoreCategories(value=>!value)}><span>•••</span>Plus</button>}
+        </nav>
+        {loading?<p className="catalog-empty">Chargement des produits…</p>:visibleProducts.length===0?<p className="catalog-empty">Aucun produit disponible en stock.</p>:<div className="sales-product-grid sales-product-grid-reference" aria-label="Catalogue produits défilant horizontalement">{visibleProducts.map(product=><button type="button" className="sales-product-tile" key={product.id} onClick={()=>add(product)} disabled={!canWrite}>
+          <span className="sales-product-image">{product.imageUrl?<img src={product.imageUrl} alt=""/>:<b>▧</b>}</span><strong>{product.name}</strong><b className="sales-product-price">{money(product.sellingPrice)}</b><span className="sales-product-add" aria-hidden="true">＋</span>
         </button>)}</div>}
       </section>
-      <aside className="sales-cart-panel">
-        <div className="sales-panel-heading"><div><span>COMMANDE EN COURS</span><h2>Panier</h2></div><strong>{cart.length} ligne(s)</strong></div>
-        <div className="sales-checkout-fields"><label>Client<select value={customerId} onChange={e=>setCustomerId(e.target.value)}><option value="">Client de passage</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.name}{customer.phone?" · "+customer.phone:""}</option>)}</select></label><label>Montant encaissé<input type="number" min="0" max={total} step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} placeholder="0 = paiement ultérieur"/></label><label>Mode de paiement<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option value="CASH">Espèces</option><option value="MOBILE_MONEY">Mobile money</option><option value="CARD">Carte</option><option value="BANK_TRANSFER">Virement</option><option value="OTHER">Autre</option></select></label></div>
-        <div className="sales-cart-lines">{cart.length===0?<p className="catalog-empty">Sélectionnez les produits à vendre.</p>:cart.map(line=><div className="sales-cart-line" key={line.product.id}>
-          <div><strong>{line.product.name}</strong><small>{money(line.product.sellingPrice)} / {line.product.unit}</small></div>
-          <input aria-label={"Quantité "+line.product.name} type="number" min="1" max={line.product.stockQuantity} step="1" value={line.quantity} onChange={e=>setQuantity(line.product.id,Number(e.target.value))}/>
+      <aside className="sales-cart-panel sales-cart-reference-panel">
+        <div className="sales-cart-heading"><strong>🛒 Articles en vente ({cart.length})</strong><button type="button" onClick={()=>setCart([])} disabled={!cart.length}>Vider</button></div>
+        <div className="sales-cart-lines">{cart.length===0?<p className="catalog-empty">Ajoutez des produits au panier.</p>:cart.map(line=><div className="sales-cart-line" key={line.product.id}>
+          <span className="sales-cart-thumb">{line.product.imageUrl?<img src={line.product.imageUrl} alt=""/>:"▧"}</span>
+          <div><strong>{line.product.name}</strong><small>{money(line.product.sellingPrice)} × {line.quantity}</small></div>
           <b>{money(line.quantity*line.product.sellingPrice)}</b><button type="button" aria-label={"Retirer "+line.product.name} onClick={()=>remove(line.product.id)}>×</button>
         </div>)}</div>
-        <div className="sales-cart-total"><span>Total à payer</span><strong>{money(total)}</strong></div>
-        {canWrite?<button className="sales-confirm-button" type="button" onClick={()=>void validateSale()} disabled={busy||cart.length===0}>{busy?"Validation…":"Valider la vente"}</button>:<p className="catalog-readonly">Consultation uniquement : permission de vente manquante.</p>}
-        {lastSale&&<div className="sales-last-sale"><strong>Vente confirmée</strong><span>{lastSale.reference}</span>{canWrite&&<button type="button" onClick={()=>void generateInvoice(lastSale)}>Générer la facture</button>}<button type="button" onClick={()=>printSale(lastSale,"invoice")}>Imprimer la facture / PDF</button><button type="button" onClick={()=>printSale(lastSale,"ticket")}>Imprimer le ticket</button><button type="button" onClick={()=>{setView("history");setHistoryQuery(lastSale.reference)}}>Voir dans l’historique</button></div>}
-        <small className="sales-hint">La vente et le paiement initial éventuel sont enregistrés ensemble. Le solde restant est conservé comme montant dû.</small>
+        <div className="sales-checkout-fields sales-checkout-reference-fields"><label>Client<select value={customerId} onChange={e=>setCustomerId(e.target.value)}><option value="">Client de passage</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.name}{customer.phone?" · "+customer.phone:""}</option>)}</select></label><label>Montant encaissé<input type="number" min="0" max={total} step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} placeholder="Montant reçu"/></label><label>Mode de paiement<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option value="CASH">Espèces</option><option value="MOBILE_MONEY">Mobile money</option><option value="CARD">Carte</option><option value="BANK_TRANSFER">Virement</option><option value="OTHER">Autre</option></select></label></div>
+        <div className="sales-reference-totals"><div><span>Total HT</span><strong>{money(total/1.16)}</strong></div><div><span>TVA (16%)</span><strong>{money(total-total/1.16)}</strong></div><div className="sales-reference-ttc"><span>Total TTC</span><strong>{money(total)}</strong></div></div>
+        <div className="sales-reference-actions"><button type="button" onClick={()=>lastSale?printSale(lastSale,"ticket"):setNotice("Validez la vente pour imprimer le ticket.")}>▣ Imprimer</button><button type="button" onClick={()=>lastSale?void generateInvoice(lastSale):setNotice("Encaissez d’abord la vente pour générer sa facture.")}>▤ Facturer</button>{canWrite?<button className="sales-confirm-button" type="button" onClick={()=>void validateSale()} disabled={busy||cart.length===0}>{busy?"Encaissement…":"✓ Encaisser ›"}</button>:<p className="catalog-readonly">Consultation uniquement.</p>}</div>
+        {lastSale&&<div className="sales-last-sale"><strong>Vente confirmée · {lastSale.reference}</strong><button type="button" onClick={()=>printSale(lastSale,"invoice")}>Imprimer la facture</button></div>}
       </aside>
     </div>}
     {view==="history"&&<section className="sales-history-panel">
