@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { hasThreeDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ const operationSchema = z.object({
   aggregateType: z.literal("STOCK"),
   aggregateId: z.string().min(1),
   operationType: z.literal("ADJUSTMENT"),
-  payload: z.object({ quantity: z.number().finite().refine(v => v !== 0 && Math.abs(v) <= 1_000_000), note: z.string().trim().max(500).optional().default("") }).strict(),
+  payload: z.object({ quantity: z.number().finite().refine(v => v !== 0 && Math.abs(v) <= 1_000_000).refine(hasThreeDecimalPlaces), note: z.string().trim().max(500).optional().default("") }).strict(),
   createdAt: z.string().datetime(),
 }).strict();
 const bodySchema = z.object({ deviceKey: z.string().uuid(), operations: z.array(operationSchema).min(1).max(50) }).strict();

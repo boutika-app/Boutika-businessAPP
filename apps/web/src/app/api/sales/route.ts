@@ -14,7 +14,7 @@ const schema = z.object({
   payment: z.object({ amount: z.number().finite().positive().max(1_000_000_000), method: z.enum(["CASH", "MOBILE_MONEY", "CARD", "BANK_TRANSFER", "OTHER"]), reference: z.string().trim().max(120).optional().default("") }).strict().optional(),
   items: z.array(z.object({
     productId: z.string().min(1),
-    quantity: z.number().finite().positive().max(1_000_000),
+    quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces),
   }).strict()).min(1).max(200),
 }).strict();
 

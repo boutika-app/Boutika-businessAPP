@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { receiveStock } from "../../../server/domain/inventory";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
@@ -13,15 +14,15 @@ const createSchema = z.object({
   notes: z.string().trim().max(1000).optional().default(""),
   items: z.array(z.object({
     productId: z.string().min(1),
-    quantity: z.number().finite().positive().max(1_000_000),
-    unitCostEstimate: z.number().finite().min(0).max(1_000_000_000).optional().default(0),
+    quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces),
+    unitCostEstimate: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces).optional().default(0),
   }).strict()).min(1).max(100),
 }).strict();
 
 const actionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("approve"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000) }).strict()).min(1).max(100).optional() }).strict(),
+  z.object({ action: z.literal("approve"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces) }).strict()).min(1).max(100).optional() }).strict(),
   z.object({ action: z.literal("reject"), reason: z.string().trim().min(2).max(500) }).strict(),
-  z.object({ action: z.literal("receive"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().min(0).max(1_000_000) }).strict()).min(1).max(100) }).strict(),
+  z.object({ action: z.literal("receive"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().min(0).max(1_000_000).refine(hasThreeDecimalPlaces) }).strict()).min(1).max(100) }).strict(),
   z.object({ action: z.literal("cancel") }).strict(),
 ]);
 

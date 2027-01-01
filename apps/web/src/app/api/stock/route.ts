@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const movementSchema = z.object({
   productId: z.string().min(1),
   type: z.enum(["ADJUSTMENT", "RETURN"]),
-  quantity: z.number().finite().refine(value => value !== 0 && Math.abs(value) <= 1_000_000_000),
-  unitCost: z.number().finite().min(0).max(1_000_000_000).optional(),
+  quantity: z.number().finite().refine(value => value !== 0 && Math.abs(value) <= 1_000_000_000).refine(hasThreeDecimalPlaces),
+  unitCost: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces).optional(),
   note: z.string().trim().max(500).optional().default(""),
 }).strict();
 

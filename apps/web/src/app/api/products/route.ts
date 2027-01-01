@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,10 +17,10 @@ const createSchema = z.object({
   categoryId: z.string().min(1).optional().nullable(),
   category: z.string().trim().min(1).max(80).optional().default("Général"),
   unit: z.string().trim().min(1).max(24).default("pièce"),
-  purchasePrice: z.number().finite().min(0).max(1_000_000_000),
-  sellingPrice: z.number().finite().min(0).max(1_000_000_000),
-  minimumStock: z.number().finite().min(0).max(1_000_000_000).default(0),
-  initialStock: z.number().finite().min(0).max(1_000_000_000).default(0),
+  purchasePrice: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces),
+  sellingPrice: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces),
+  minimumStock: z.number().finite().min(0).max(1_000_000_000).refine(hasThreeDecimalPlaces).default(0),
+  initialStock: z.number().finite().min(0).max(1_000_000_000).refine(hasThreeDecimalPlaces).default(0),
 }).strict();
 const updateSchema = createSchema.omit({ initialStock: true }).partial().extend({
   productId: z.string().min(1),
