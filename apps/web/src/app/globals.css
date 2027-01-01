@@ -2510,3 +2510,48 @@ button:active{transform:scale(.98)}
   display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
   background:rgba(255,255,255,.10);font-size:20px;
 }
+
+
+/* Plus menu: grouped, responsive destinations and account actions. */
+.account-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:18px;align-items:start}
+.account-card,.account-info,.proforma-form,.proforma-history{background:linear-gradient(145deg,#fffffffa,#e8f7f4f2);color:#104b47;border:1px solid #b9e4dc;border-radius:22px;padding:20px;box-shadow:0 14px 35px #003a3433}
+.account-card{display:flex;flex-direction:column;gap:13px}
+.account-card label,.proforma-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#245b55}
+.account-card input,.proforma-form input,.proforma-form textarea,.proforma-toolbar input{width:100%;min-width:0;border:1px solid #b9dcd5;border-radius:11px;padding:12px;background:#fff;color:#124b45;outline-color:#0b9e8c}
+.account-card input:disabled{background:#edf5f3;color:#65817c}
+.account-avatar{width:94px;height:94px;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin:0 auto;background:linear-gradient(140deg,#10b9a6,#003e3a);border:4px solid #fff;box-shadow:0 8px 24px #003c3544;color:white;font-size:28px;font-weight:900}
+.account-avatar img{width:100%;height:100%;object-fit:cover}
+.account-upload{align-self:center!important;color:#078c7c!important;cursor:pointer}.account-upload input{display:none}
+.account-section-title{font-weight:900;font-size:15px;border-top:1px solid #c7e4de;padding-top:15px;margin-top:4px}
+.account-save,.proforma-toolbar button,.proforma-row>button,.notification-read-all{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(110deg,#0c9f8d,#07574f);color:white;font-weight:800;cursor:pointer}
+.account-save:disabled{opacity:.55;cursor:wait}
+.account-info{background:linear-gradient(145deg,#064f49,#062c39);color:#effffb;line-height:1.55}
+.account-info p{font-size:12px;color:#d0e9e4}
+.account-error{color:#a62d2d;background:#fff0f0;border-radius:10px;padding:10px;font-size:12px}
+.account-notice{color:#086c51;background:#e7fff4;border-radius:10px;padding:10px;font-size:12px}
+.proforma-area{display:grid;gap:16px}
+.proforma-toolbar{display:flex;gap:10px;align-items:center}
+.proforma-toolbar input{flex:1}
+.proforma-form{display:grid;gap:12px}
+.proforma-form h2,.proforma-form h3,.proforma-history h2{margin:0;color:#07574f}
+.proforma-form textarea{min-height:76px;resize:vertical}
+.proforma-item{display:grid;grid-template-columns:minmax(0,1fr) 85px 120px 38px;gap:7px}
+.proforma-item button{border:0;border-radius:9px;background:#ffe8e4;color:#a33;font-size:20px}
+.proforma-add{justify-self:start;border:1px solid #0c9f8d;border-radius:10px;padding:9px 12px;background:#effffb;color:#087d70;font-weight:800}
+.proforma-total{font-size:18px;color:#064f49;text-align:right}
+.proforma-history{display:grid;gap:12px}
+.proforma-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #d5e9e4;padding:12px 0;color:#154f49}
+.proforma-row>div{display:grid;gap:4px;min-width:0}
+.proforma-row span{font-size:12px;color:#567873}
+.proforma-row b{font-size:14px}
+.notification-list{display:grid;gap:12px}
+.notification-read-all{justify-self:end}
+.notification-row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;color:#154f49;border:1px solid #c5e5de;border-radius:14px;padding:15px}
+.notification-row.is-unread{border-left:4px solid #ef8b21;background:#f3fffc}
+.notification-row p{margin:6px 0;font-size:13px}
+.notification-row small{font-size:11px;color:#62837d}
+.notification-row button{border:1px solid #0b8f80;border-radius:9px;padding:8px;background:#fff;color:#087d70}
+.dashboard-profile-avatar{position:relative;flex:0 0 54px;width:54px;height:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#effffb;color:#07574f;text-decoration:none}
+.dashboard-profile-avatar img{object-fit:cover}
+.dashboard-profile-avatar i{z-index:2}
+@media(max-width:650px){.account-layout{grid-template-columns:1fr}.account-info{order:2}.proforma-toolbar{flex-wrap:wrap}.proforma-toolbar input{flex-basis:100%}.proforma-item{grid-template-columns:minmax(0,1fr) 65px 90px 32px;gap:5px}.proforma-item input{padding:9px 6px;font-size:11px}.proforma-row{align-items:flex-start}.notification-row{align-items:flex-start;flex-direction:column}}
