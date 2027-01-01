@@ -70,8 +70,6 @@ export default function SalesClient({ canWrite, currency, initialView = "history
   const salesCategories=useMemo(()=>["Tous",...Array.from(new Set(products.map(p=>p.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"fr"))],[products]);
   const visibleProducts=useMemo(()=>products.filter(p=>(p.name.toLowerCase().includes(query.toLowerCase())||p.sku.toLowerCase().includes(query.toLowerCase()))&&p.stockQuantity>0&&(categoryFilter==="Tous"||p.category===categoryFilter)),[products,query,categoryFilter]);
   const total=cart.reduce((sum,line)=>sum+line.quantity*line.product.sellingPrice,0);
-  const paidSales=sales.filter(s=>(s.due??Math.max(0,s.total-(s.paid??0)))<=0);
-  const pendingSales=sales.filter(s=>(s.due??Math.max(0,s.total-(s.paid??0)))>0);
   const visibleSales=sales.filter(s=>historyStatus==="ALL"||(historyStatus==="PAID"&&(s.due??Math.max(0,s.total-(s.paid??0)))<=0)||(historyStatus==="PENDING"&&(s.due??Math.max(0,s.total-(s.paid??0)))>0));
   const journalTotal=sales.reduce((sum,s)=>sum+s.total,0);
   function add(product:Product){setCart(current=>{const existing=current.find(line=>line.product.id===product.id);if(existing)return current.map(line=>line.product.id===product.id?{...line,quantity:Math.min(line.quantity+1,product.stockQuantity)}:line);return [...current,{product,quantity:1}]})}
