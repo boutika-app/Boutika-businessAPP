@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { prisma } from "../infrastructure/prisma";
+import { prisma, withDatabaseRetry } from "../infrastructure/prisma";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 8;
@@ -12,7 +12,7 @@ export function loginThrottleKey(request: Request, scope: string, identifier: st
 }
 
 export async function loginThrottleStatus(id: string): Promise<{ blocked: boolean; retryAfterSeconds: number }> {
-  const record = await prisma.loginThrottle.findUnique({ where: { id }, select: { lockedUntil: true } });
+  const record = await withDatabaseRetry(() => prisma.loginThrottle.findUnique({ where: { id }, select: { lockedUntil: true } }));
   if (!record?.lockedUntil || record.lockedUntil <= new Date()) return { blocked: false, retryAfterSeconds: 0 };
   return {
     blocked: true,
@@ -22,21 +22,21 @@ export async function loginThrottleStatus(id: string): Promise<{ blocked: boolea
 
 export async function registerFailedLogin(id: string): Promise<void> {
   const now = new Date();
-  const current = await prisma.loginThrottle.findUnique({ where: { id } });
+  const current = await withDatabaseRetry(() => prisma.loginThrottle.findUnique({ where: { id } }));
   if (!current || current.windowStartedAt.getTime() <= now.getTime() - WINDOW_MS) {
-    await prisma.loginThrottle.upsert({
+    await withDatabaseRetry(() => prisma.loginThrottle.upsert({
       where: { id },
       create: { id, attempts: 1, windowStartedAt: now },
       update: { attempts: 1, windowStartedAt: now, lockedUntil: null },
-    });
+    }));
     return;
   }
-  const updated = await prisma.loginThrottle.update({ where: { id }, data: { attempts: { increment: 1 } } });
+  const updated = await withDatabaseRetry(() => prisma.loginThrottle.update({ where: { id }, data: { attempts: { increment: 1 } } }));
   if (updated.attempts >= MAX_FAILURES) {
-    await prisma.loginThrottle.update({ where: { id }, data: { lockedUntil: new Date(now.getTime() + LOCK_MS) } });
+    await withDatabaseRetry(() => prisma.loginThrottle.update({ where: { id }, data: { lockedUntil: new Date(now.getTime() + LOCK_MS) } }));
   }
 }
 
 export async function clearLoginFailures(id: string): Promise<void> {
-  await prisma.loginThrottle.deleteMany({ where: { id } });
+  await withDatabaseRetry(() => prisma.loginThrottle.deleteMany({ where: { id } }));
 }

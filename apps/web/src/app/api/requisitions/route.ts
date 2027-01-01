@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { receiveStock } from "../../../server/domain/inventory";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
@@ -12,15 +14,15 @@ const createSchema = z.object({
   notes: z.string().trim().max(1000).optional().default(""),
   items: z.array(z.object({
     productId: z.string().min(1),
-    quantity: z.number().finite().positive().max(1_000_000),
-    unitCostEstimate: z.number().finite().min(0).max(1_000_000_000).optional().default(0),
+    quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces),
+    unitCostEstimate: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces).optional().default(0),
   }).strict()).min(1).max(100),
 }).strict();
 
 const actionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("approve"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000) }).strict()).min(1).max(100).optional() }).strict(),
+  z.object({ action: z.literal("approve"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces) }).strict()).min(1).max(100).optional() }).strict(),
   z.object({ action: z.literal("reject"), reason: z.string().trim().min(2).max(500) }).strict(),
-  z.object({ action: z.literal("receive"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().min(0).max(1_000_000) }).strict()).min(1).max(100) }).strict(),
+  z.object({ action: z.literal("receive"), items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().min(0).max(1_000_000).refine(hasThreeDecimalPlaces) }).strict()).min(1).max(100) }).strict(),
   z.object({ action: z.literal("cancel") }).strict(),
 ]);
 
@@ -162,8 +164,14 @@ export async function PATCH(request: NextRequest) {
           if (received.quantity > 0) {
             const product = await tx.product.findFirst({ where: { id: item.productId, organizationId: session.company.id, status: "ACTIVE" } });
             if (!product) throw new Error("PRODUCT_NOT_FOUND");
-            await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: received.quantity }, purchasePrice: item.unitCostEstimate } });
-            await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", isDemo: false, quantity: received.quantity, unitCost: item.unitCostEstimate, note: "Réception " + requisition.reference } });
+            await receiveStock(tx, {
+              organizationId: session.company.id,
+              productId: product.id,
+              quantity: received.quantity,
+              unitCost: Number(item.unitCostEstimate),
+              isDemo: false,
+              note: "Réception " + requisition.reference,
+            });
           }
           await tx.requisitionItem.update({ where: { id: item.id }, data: { receivedQuantity: { increment: received.quantity } } });
         }

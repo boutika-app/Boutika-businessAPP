@@ -2,9 +2,9 @@ name: BOUTIKä CI
 
 on:
   push:
-    branches: [main, feat/boutika-foundation-v1]
+    branches: [main, feat/boutika-foundation-v1, feat/plus-proforma-account-notifications]
   pull_request:
-    branches: [main]
+    branches: [main, feat/license-device-capacity-login-logo-fill]
 
 concurrency:
   group: boutika-ci-${{ github.workflow }}-${{ github.ref }}

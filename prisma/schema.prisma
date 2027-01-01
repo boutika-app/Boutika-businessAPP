@@ -96,6 +96,7 @@ model Organization {
   taxNumber String?
   address   String?
   logoUrl   String?
+  stampUrl  String?
   currency  String   @default("CDF")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -121,6 +122,9 @@ model Organization {
   ledgerAccounts LedgerAccount[]
   journalEntries JournalEntry[]
   requisitions Requisition[]
+  proformas ProForma[]
+  purchaseOrders PurchaseOrder[]
+  notifications Notification[]
 }
 
 model User {
@@ -142,6 +146,11 @@ model User {
   cashTransactions CashTransaction[]
   requestedRequisitions Requisition[] @relation("RequisitionRequester")
   approvedRequisitions Requisition[] @relation("RequisitionApprover")
+  avatarUrl       String?
+  notifications   Notification[] @relation("NotificationRecipient")
+  actedNotifications Notification[] @relation("NotificationActor")
+  createdProformas ProForma[]
+  createdPurchaseOrders PurchaseOrder[]
   @@unique([organizationId, email])
   @@index([organizationId, status])
 }
@@ -266,6 +275,7 @@ model SyncOperation {
   aggregateId    String
   operationType  String
   payload        Json
+  baseUpdatedAt  DateTime?
   status         SyncOperationStatus @default(PENDING)
   createdAt      DateTime @default(now())
   appliedAt      DateTime?
@@ -370,7 +380,7 @@ model StockMovement {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   productId      String
-  product        Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product        Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
   type           StockMovementType
   quantity       Decimal           @db.Decimal(18, 3)
   unitCost       Decimal?          @db.Decimal(18, 2)
@@ -405,7 +415,7 @@ model SaleItem {
   saleId    String
   sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
   productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   quantity  Decimal @db.Decimal(18, 3)
   unitPrice Decimal @db.Decimal(18, 2)
   unitCost  Decimal @default(0) @db.Decimal(18, 2)
@@ -436,7 +446,7 @@ model PurchaseItem {
   purchaseId  String
   purchase    Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
   productId   String
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
   quantity    Decimal  @db.Decimal(18, 3)
   unitCost    Decimal  @db.Decimal(18, 2)
   @@index([productId])
@@ -462,7 +472,7 @@ model InvoiceItem {
   invoiceId String
   invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   quantity  Decimal @db.Decimal(18, 3)
   unitPrice Decimal @db.Decimal(18, 2)
   @@index([productId])
@@ -722,4 +732,79 @@ model JournalLine {
   createdAt DateTime     @default(now())
   @@index([entryId])
   @@index([accountId, createdAt])
+}
+
+
+model ProForma {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  customerName   String
+  customerPhone  String?
+  notes          String?
+  validUntil     DateTime?
+  status         String   @default("DRAFT")
+  createdById    String
+  createdBy      User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          ProFormaItem[]
+  @@unique([organizationId, reference])
+  @@index([organizationId, createdAt])
+}
+
+model ProFormaItem {
+  id          String @id @default(cuid())
+  proFormaId  String
+  proForma    ProForma @relation(fields: [proFormaId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @db.Decimal(18, 3)
+  unitPrice   Decimal @db.Decimal(18, 2)
+  @@index([proFormaId])
+}
+
+model Notification {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipientId    String
+  recipient      User @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actorId        String?
+  actor          User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type           String
+  title          String
+  message        String
+  readAt         DateTime?
+  createdAt      DateTime @default(now())
+  @@index([recipientId, readAt, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+
+model PurchaseOrder {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  supplierName   String
+  supplierPhone  String?
+  notes          String?
+  status         String @default("DRAFT")
+  createdById    String
+  createdBy      User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          PurchaseOrderItem[]
+  @@unique([organizationId, reference])
+  @@index([organizationId, createdAt])
+}
+model PurchaseOrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  order       PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @db.Decimal(18,3)
+  unitPrice   Decimal @db.Decimal(18,2)
+  @@index([orderId])
 }

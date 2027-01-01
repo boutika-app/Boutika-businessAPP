@@ -29,6 +29,29 @@ describe("postJournalEntry", () => {
     expect(tx.journalEntry.create).not.toHaveBeenCalled();
   });
 
+  it("balances decimal amounts using integer minor units", async () => {
+    await expect(postJournalEntry(tx, {
+      organizationId: "org-1", sourceType: "MANUAL", sourceId: "decimal-source",
+      reference: "MAN-DEC", description: "Montants décimaux",
+      lines: [
+        { accountCode: "571", debit: 0.1, credit: 0 },
+        { accountCode: "571", debit: 0.2, credit: 0 },
+        { accountCode: "471", debit: 0, credit: 0.3 },
+      ],
+    })).resolves.toEqual({ id: "entry-1", reference: "MAN-001" });
+  });
+
+  it("rejects journal values with fractions smaller than one cent", async () => {
+    await expect(postJournalEntry(tx, {
+      organizationId: "org-1", sourceType: "MANUAL", sourceId: "fraction-source",
+      reference: "MAN-FRA", description: "Précision invalide",
+      lines: [
+        { accountCode: "571", debit: 10.001, credit: 0 },
+        { accountCode: "471", debit: 0, credit: 10.001 },
+      ],
+    })).rejects.toThrow("UNBALANCED_JOURNAL_ENTRY");
+  });
+
   it("is idempotent for an already posted source", async () => {
     tx.journalEntry.findFirst.mockResolvedValue({ id: "existing-entry", reference: "MAN-OLD" });
     const result = await postJournalEntry(tx, {

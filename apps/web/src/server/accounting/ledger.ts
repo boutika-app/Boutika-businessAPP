@@ -47,13 +47,22 @@ export async function postJournalEntry(tx: Prisma.TransactionClient, input: Jour
   });
   if (existing) return existing;
 
-  const debit = Math.round(input.lines.reduce((sum, line) => sum + line.debit, 0) * 100);
-  const credit = Math.round(input.lines.reduce((sum, line) => sum + line.credit, 0) * 100);
-  if (input.lines.length < 2 || debit <= 0 || debit !== credit || input.lines.some(line =>
+  const minorUnits = (amount: number) => Math.round(amount * 100);
+  const invalidAmount = input.lines.some(line =>
     !Number.isFinite(line.debit) || !Number.isFinite(line.credit) ||
-    line.debit < 0 || line.credit < 0 || (line.debit > 0 && line.credit > 0) ||
-    (line.debit === 0 && line.credit === 0)
-  )) throw new Error("UNBALANCED_JOURNAL_ENTRY");
+    line.debit < 0 || line.credit < 0 ||
+    Math.abs(line.debit * 100 - minorUnits(line.debit)) > 1e-7 ||
+    Math.abs(line.credit * 100 - minorUnits(line.credit)) > 1e-7 ||
+    (line.debit > 0 && line.credit > 0) ||
+    (line.debit === 0 && line.credit === 0) ||
+    !Number.isSafeInteger(minorUnits(line.debit)) ||
+    !Number.isSafeInteger(minorUnits(line.credit))
+  );
+  const debit = input.lines.reduce((sum, line) => sum + minorUnits(line.debit), 0);
+  const credit = input.lines.reduce((sum, line) => sum + minorUnits(line.credit), 0);
+  if (input.lines.length < 2 || invalidAmount || !Number.isSafeInteger(debit) || !Number.isSafeInteger(credit) || debit <= 0 || debit !== credit) {
+    throw new Error("UNBALANCED_JOURNAL_ENTRY");
+  }
 
   const codes = [...new Set(input.lines.map(line => line.accountCode))];
   const accounts = await tx.ledgerAccount.findMany({

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Company = { id: string; name: string; logoUrl: string | null; currency: string };
-type User = { id: string; fullName: string; username: string };
+type User = { id: string; fullName: string; username: string; avatarUrl?: string | null };
 type Summary = {
   period: string;
   metrics: {
@@ -79,7 +79,6 @@ export default function DashboardClient({ company, user, permissions }: { compan
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [showAllActivities, setShowAllActivities] = useState(false);
   const allowed = modules.map((m) => ({
     ...m,
@@ -137,16 +136,15 @@ export default function DashboardClient({ company, user, permissions }: { compan
         <span className="dashboard-company-logo-filter" />
       </div>
       <div className="dashboard-profile">
-        <div className="dashboard-profile-avatar"><span>{user.fullName.trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase()}</span><i /></div>
+        <Link href="/compte" className="dashboard-profile-avatar" aria-label="Mon compte">{user.avatarUrl ? <Image src={user.avatarUrl} alt="" fill unoptimized sizes="48px" /> : <span>{user.fullName.trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase()}</span>}<i /></Link>
         <div className="dashboard-profile-copy"><strong>{user.fullName}</strong><small>Bienvenue sur votre espace<br />{company.name}</small></div>
         <button type="button" className="dashboard-profile-switch" onClick={() => setMoreOpen((v) => !v)} aria-label="Afficher les options">⌄</button>
         <div className="dashboard-profile-actions">
-          <button type="button" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Notifications"><Icon name="bell" size={25} /></button>
+          <button type="button" onClick={() => router.push("/notifications")} aria-label="Notifications"><Icon name="bell" size={25} /></button>
           <button type="button" onClick={() => router.push("/administration")} aria-label="Paramètres"><Icon name="settings" size={27} /></button>
         </div>
       </div>
       {moreOpen && <div className="dashboard-popover dashboard-more-menu"><strong>Accès rapides</strong>{permissions.includes("sales.read") && <button onClick={() => router.push("/clients")}>Clients</button>}{permissions.includes("purchases.read") && <button onClick={() => router.push("/fournisseurs")}>Fournisseurs</button>}{permissions.includes("purchases.write") && <button onClick={() => router.push("/achats")}>Bon d’entrée / Achats</button>}{permissions.includes("stock.write") && <button onClick={() => router.push("/stocks")}>Bon de sortie / Stock</button>}{permissions.includes("users.manage") && <button onClick={() => router.push("/administration")}>Paramètres</button>}<button onClick={() => void logout()} disabled={loggingOut}>{loggingOut?"Déconnexion…":"Déconnexion"}</button></div>}
-      {notificationsOpen && <div className="dashboard-popover dashboard-notice"><strong>Notifications</strong><span>Aucune nouvelle notification système.</span><button onClick={() => setNotificationsOpen(false)}>Fermer</button></div>}
     </section>
 
     <section className="dashboard-revenue" aria-label="Chiffre d'affaires">

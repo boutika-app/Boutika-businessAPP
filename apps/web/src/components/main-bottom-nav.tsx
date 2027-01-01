@@ -5,22 +5,30 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type SessionInfo = { authenticated?: boolean; permissions?: string[] };
-type MenuItem = { label: string; href: string; permission?: string };
+type MenuItem = { label: string; href: string };
 const moreItems: MenuItem[] = [
-  { label: "Scanner QR code", href: "/scanner", permission: "sales.read" },
-  { label: "Stock", href: "/stocks", permission: "stock.read" },
-  { label: "Rapports", href: "/rapports", permission: "reports.read" },
-  { label: "Comptabilité", href: "/comptabilite", permission: "reports.read" },
-  { label: "Bons d’entrée et achats", href: "/achats", permission: "purchases.read" },
-  { label: "Bons de sortie et réquisitions", href: "/requisitions", permission: "purchases.read" },
-  { label: "Facturation", href: "/factures", permission: "sales.read" },
-  { label: "Clients", href: "/clients", permission: "sales.read" },
-  { label: "Fournisseurs", href: "/fournisseurs", permission: "purchases.read" },
-  { label: "Gestion de caisse", href: "/caisse", permission: "cash.read" },
-  { label: "Comptes et utilisateurs", href: "/administration", permission: "users.manage" },
+  { label: "Bon d’entrée", href: "/achats" },
+  { label: "Bon de sortie", href: "/requisitions" },
+  { label: "Facture pro forma", href: "/proformas" },
+  { label: "Factures clients", href: "/factures" },
+  { label: "Liste des clients", href: "/clients" },
+  { label: "Liste des fournisseurs", href: "/fournisseurs" },
+  { label: "Bons de commande", href: "/bons-commande" },
+  { label: "Comptes fournisseurs", href: "/achats/fournisseurs" },
+  { label: "Stock", href: "/stocks" },
+  { label: "Journal des ventes", href: "/ventes" },
+  { label: "Comptabilité", href: "/comptabilite" },
+  { label: "Grand livre", href: "/comptabilite/grand-livre" },
+  { label: "Gestion de caisse", href: "/caisse" },
+  { label: "Scanner QR code", href: "/scanner" },
+  { label: "Notifications", href: "/notifications" },
+  { label: "Mon compte", href: "/compte" },
+  { label: "Comptes et paramètres", href: "/parametres" },
+  { label: "Aide", href: "/aide" },
+  { label: "Conditions d’utilisation", href: "/conditions" },
 ];
 
-function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more" | "qr" }) {
+function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more" | "qr" | "chart" }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}>
     {name === "home" && <><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></>}
@@ -28,46 +36,34 @@ function NavIcon({ name }: { name: "home" | "receipt" | "plus" | "boxes" | "more
     {name === "plus" && <><path d="M12 5v14M5 12h14"/></>}
     {name === "boxes" && <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/></>}
     {name === "more" && <><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></>}
+    {name === "chart" && <><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M17 6h3v3"/></>}
     {name === "qr" && <><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M8 8h3v3H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h3v3h-3z"/></>}
   </svg>;
 }
 
 export function MainBottomNav() {
   const pathname = usePathname();
-  const [permissions, setPermissions] = useState<string[] | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/auth/me", { cache: "no-store" }).then(async response => {
-      if (!response.ok) return null;
-      return await response.json() as SessionInfo;
-    }).then(session => {
-      if (active && session?.authenticated) setPermissions(session.permissions || []);
-    }).catch(() => { if (active) setPermissions(null); });
-    return () => { active = false; };
-  }, []);
   useEffect(() => { setMoreOpen(false); }, [pathname]);
-  const appRoutes = ["/accueil", "/ventes", "/produits", "/stocks", "/rapports", "/comptabilite", "/achats", "/requisitions", "/factures", "/clients", "/fournisseurs", "/caisse", "/administration", "/scanner"];
+  const appRoutes = ["/accueil", "/ventes", "/produits", "/stocks", "/rapports", "/comptabilite", "/achats", "/requisitions", "/factures", "/clients", "/fournisseurs", "/caisse", "/scanner", "/proformas", "/bons-commande", "/compte", "/notifications", "/parametres", "/aide", "/conditions"];
   if (!appRoutes.some(route => pathname === route || pathname.startsWith(route + "/"))) return null;
-  const canSell = permissions?.includes("sales.write") ?? false;
   const links = [
     { key: "home", label: "Accueil", href: "/accueil", icon: "home" as const, active: pathname === "/accueil" },
-    { key: "sales", label: "Ventes", href: "/ventes", icon: "receipt" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/") },
-    { key: "create", label: "Vendre", href: "/ventes/nouvelle", icon: "plus" as const, active: pathname === "/ventes/nouvelle", disabled: !canSell },
-    { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/"), hidden: false },
+    { key: "products", label: "Produits", href: "/produits", icon: "boxes" as const, active: pathname === "/produits" || pathname.startsWith("/produits/") },
+    { key: "sales", label: "Vente", href: "/ventes", icon: "plus" as const, active: pathname === "/ventes" || pathname.startsWith("/ventes/") },
+    { key: "reports", label: "Rapports", href: "/rapports", icon: "chart" as const, active: pathname === "/rapports" || pathname.startsWith("/rapports/") },
   ];
-  const availableMore = moreItems.filter(item => !item.permission || permissions?.includes(item.permission));
   const moreActive = moreItems.some(item => pathname === item.href || pathname.startsWith(item.href + "/"));
   return <>
     {moreOpen && <><button className="boutika-more-backdrop" aria-label="Fermer le menu Plus" onClick={() => setMoreOpen(false)} /><section className="boutika-more-sheet" aria-label="Autres rubriques">
       <header><strong>Plus de fonctionnalités</strong><button type="button" onClick={() => setMoreOpen(false)} aria-label="Fermer">×</button></header>
-      <div className="boutika-more-grid">{availableMore.map(item => <Link key={item.href} href={item.href} className={pathname === item.href || pathname.startsWith(item.href + "/") ? "is-active" : ""}><span>{item.href === "/scanner" ? <NavIcon name="qr"/> : item.label.slice(0,1)}</span>{item.label}</Link>)}<button type="button" className="boutika-more-logout" onClick={async()=>{try{const response=await fetch("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"}});if(!response.ok)throw new Error("Déconnexion impossible.");window.location.assign("/connexion");}catch{window.location.assign("/connexion?logout=error");}}}><span>↪</span>Déconnexion</button></div>
+      <div className="boutika-more-grid">{moreItems.map(item => <Link key={item.href} href={item.href} className={pathname === item.href || pathname.startsWith(item.href + "/") ? "is-active" : ""}><span>{item.href === "/scanner" ? <NavIcon name="qr"/> : item.href === "/compte" ? "👤" : item.href === "/notifications" ? "♢" : item.href === "/proformas" ? "PF" : item.label.slice(0,1)}</span>{item.label}</Link>)}<button type="button" className="boutika-more-logout" onClick={async()=>{try{const response=await fetch("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"}});if(!response.ok)throw new Error("Déconnexion impossible.");navigator.serviceWorker?.controller?.postMessage({type:"BOUTIKA_CLEAR_PRIVATE_PAGES"});window.location.assign("/connexion");}catch{window.location.assign("/connexion?logout=error");}}}><span>↪</span>Déconnexion</button></div>
     </section></>}
     <nav className="boutika-main-bottom-nav" aria-label="Navigation principale">
       <Link href={links[0].href} className={links[0].active ? "is-active" : ""} aria-current={links[0].active ? "page" : undefined}><NavIcon name="home"/><small>Accueil</small></Link>
-      <Link href={links[1].href} className={links[1].active ? "is-active" : ""} aria-current={links[1].active ? "page" : undefined}><NavIcon name="receipt"/><small>Ventes</small></Link>
-      <Link href={links[2].href} className="boutika-nav-create" aria-label="Procéder à une vente" aria-disabled={!canSell} tabIndex={canSell ? 0 : -1}><span><NavIcon name="plus"/></span><small>Vendre</small></Link>
-      {!links[3].hidden && <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="boxes"/><small>Produits</small></Link>}
+      <Link href={links[1].href} className={links[1].active ? "is-active" : ""} aria-current={links[1].active ? "page" : undefined}><NavIcon name="boxes"/><small>Produits</small></Link>
+      <Link href={links[2].href} className="boutika-nav-create" aria-label="Ouvrir la page Vente"><span><NavIcon name="plus"/></span><small>Vente</small></Link>
+      <Link href={links[3].href} className={links[3].active ? "is-active" : ""} aria-current={links[3].active ? "page" : undefined}><NavIcon name="chart"/><small>Rapports</small></Link>
       <button type="button" className={moreActive || moreOpen ? "is-active" : ""} aria-expanded={moreOpen} onClick={() => setMoreOpen(value => !value)}><NavIcon name="more"/><small>Plus</small></button>
     </nav>
   </>;

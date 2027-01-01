@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../server/infrastructure/prisma", () => ({
   prisma: { $queryRaw: vi.fn() },
+  withDatabaseRetry: (operation: () => Promise<unknown>) => operation(),
 }));
 
 import { prisma } from "../../../server/infrastructure/prisma";

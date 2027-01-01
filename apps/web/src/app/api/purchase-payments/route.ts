@@ -3,12 +3,13 @@ import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
 import { paymentAccountCode, postJournalEntry } from "../../../server/accounting/ledger";
+import { hasTwoDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const schema=z.object({
   purchaseId:z.string().min(1),
-  amount:z.number().finite().positive().max(1_000_000_000),
+  amount:z.number().finite().positive().max(1_000_000_000).refine(hasTwoDecimalPlaces),
   method:z.enum(["CASH","MOBILE_MONEY","CARD","BANK_TRANSFER","OTHER"]),
   reference:z.string().trim().max(120).optional().default(""),
   note:z.string().trim().max(500).optional().default(""),

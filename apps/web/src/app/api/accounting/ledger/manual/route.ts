@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../../../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../../../server/auth/session";
 import { postJournalEntry } from "../../../../../server/accounting/ledger";
+import { hasTwoDecimalPlaces } from "../../../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,8 +14,8 @@ const schema = z.object({
   description: z.string().trim().min(3).max(240),
   lines: z.array(z.object({
     accountCode: z.string().trim().min(1).max(12),
-    debit: z.number().finite().min(0).max(1_000_000_000),
-    credit: z.number().finite().min(0).max(1_000_000_000),
+    debit: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces),
+    credit: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces),
     label: z.string().trim().max(180).optional(),
   }).strict()).min(2).max(40),
 }).strict();

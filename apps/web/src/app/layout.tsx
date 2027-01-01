@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./foundation.css";
+import "./sales-products-reference.css";
 import { ServiceWorkerRegister } from "../components/service-worker-register";
 import { OfflineSyncRegister } from "../components/offline-sync-register";
 import { MainBottomNav } from "../components/main-bottom-nav";

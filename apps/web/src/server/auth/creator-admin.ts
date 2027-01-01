@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../infrastructure/prisma";
 import { verifyCreatorSessionToken } from "./creator-session";
 
@@ -10,7 +11,8 @@ export async function getCreatorEmail(request: NextRequest): Promise<string | nu
   return account && verifyCreatorSessionToken(token, email, account.passwordHash, Date.now(), account.sessionVersion) ? email : null;
 }
 
-export async function recordCreatorAudit(
+export async function createCreatorAudit(
+  client: Pick<Prisma.TransactionClient, "creatorAuditLog">,
   request: NextRequest,
   actorEmail: string,
   action: string,
@@ -19,7 +21,7 @@ export async function recordCreatorAudit(
   metadata?: Record<string, string | number | boolean | null>
 ) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  await prisma.creatorAuditLog.create({
+  return client.creatorAuditLog.create({
     data: {
       actorEmail,
       action,
@@ -30,4 +32,15 @@ export async function recordCreatorAudit(
       userAgent: request.headers.get("user-agent")?.slice(0, 500) || null,
     },
   });
+}
+
+export async function recordCreatorAudit(
+  request: NextRequest,
+  actorEmail: string,
+  action: string,
+  resource: string,
+  resourceId?: string,
+  metadata?: Record<string, string | number | boolean | null>
+) {
+  return createCreatorAudit(prisma, request, actorEmail, action, resource, resourceId, metadata);
 }

@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const movementSchema = z.object({
   productId: z.string().min(1),
-  type: z.enum(["PURCHASE", "SALE", "ADJUSTMENT", "RETURN"]),
-  quantity: z.number().finite().refine(value => value !== 0 && Math.abs(value) <= 1_000_000_000),
-  unitCost: z.number().finite().min(0).max(1_000_000_000).optional(),
+  type: z.enum(["ADJUSTMENT", "RETURN"]),
+  quantity: z.number().finite().refine(value => value !== 0 && Math.abs(value) <= 1_000_000_000).refine(hasThreeDecimalPlaces),
+  unitCost: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces).optional(),
   note: z.string().trim().max(500).optional().default(""),
 }).strict();
 
@@ -27,10 +28,10 @@ export async function GET() {
     const products = await prisma.product.findMany({
       where: { organizationId: session.company.id, status: "ACTIVE" },
       orderBy: { name: "asc" },
-      select: { id: true, sku: true, name: true, unit: true, stockQuantity: true, minimumStock: true, isDemo: true },
+      select: { id: true, sku: true, name: true, unit: true, stockQuantity: true, minimumStock: true, isDemo: true, imageUrl: true, sellingPrice: true, updatedAt: true },
     });
     const response = NextResponse.json({
-      products: products.map(p => ({ ...p, stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock) })),
+      products: products.map(p => ({ ...p, stockQuantity: Number(p.stockQuantity), minimumStock: Number(p.minimumStock), sellingPrice: Number(p.sellingPrice), updatedAt: p.updatedAt.toISOString() })),
       movements: movements.map(m => ({ id: m.id, type: m.type, quantity: Number(m.quantity), note: m.note, createdAt: m.createdAt.toISOString(), product: m.product })),
     });
     response.headers.set("Cache-Control", "no-store");
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
   try { input = movementSchema.parse(await request.json()); }
   catch { return NextResponse.json({ error: "Mouvement de stock invalide." }, { status: 400 }); }
   if (input.type !== "ADJUSTMENT" && input.quantity < 0) return NextResponse.json({ error: "La quantité doit être positive pour ce mouvement." }, { status: 400 });
-  const delta = input.type === "SALE" ? -input.quantity : input.quantity;
+  const delta = input.quantity;
   try {
     await prisma.$transaction(async tx => {
       const product = await tx.product.findFirst({ where: { id: input.productId, organizationId: session.company.id, status: "ACTIVE" } });

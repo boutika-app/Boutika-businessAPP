@@ -4,6 +4,8 @@ import { z } from "zod";
 import { prisma } from "../../../server/infrastructure/prisma";
 import { getAuthenticatedSession } from "../../../server/auth/session";
 import { postJournalEntry } from "../../../server/accounting/ledger";
+import { receiveStock } from "../../../server/domain/inventory";
+import { hasThreeDecimalPlaces, hasTwoDecimalPlaces } from "../../../server/domain/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +13,7 @@ const schema = z.object({
   idempotencyKey: z.string().uuid(),
   supplierId: z.string().min(1).nullable().optional(),
   supplierName: z.string().trim().max(160).optional().default(""),
-  items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000), unitCost: z.number().finite().min(0).max(1_000_000_000) }).strict()).min(1).max(200),
+  items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().finite().positive().max(1_000_000).refine(hasThreeDecimalPlaces), unitCost: z.number().finite().min(0).max(1_000_000_000).refine(hasTwoDecimalPlaces) }).strict()).min(1).max(200),
 }).strict();
 function originAllowed(request: NextRequest) { return request.headers.get("origin") === new URL(request.url).origin; }
 
@@ -70,10 +72,22 @@ export async function POST(request: NextRequest) {
         data: { organizationId: session.company.id, reference, isDemo: demoMode, idempotencyKey: input.idempotencyKey, supplierId: input.supplierId || null, supplierName: supplierName || null, items: { create: items.map(i => ({ productId: i.productId, quantity: i.quantity, unitCost: i.unitCost })) } },
         select: { id: true, reference: true, createdAt: true },
       });
+      const receiptByProduct = new Map<string, { quantity: number; totalCost: number }>();
       for (const item of items) {
-        const product = products.find(p => p.id === item.productId)!;
-        await tx.product.update({ where: { id: product.id }, data: { stockQuantity: { increment: item.quantity }, purchasePrice: item.unitCost } });
-        await tx.stockMovement.create({ data: { organizationId: session.company.id, productId: product.id, type: "PURCHASE", isDemo: demoMode, quantity: item.quantity, unitCost: item.unitCost, note: "Achat " + reference } });
+        const current = receiptByProduct.get(item.productId) ?? { quantity: 0, totalCost: 0 };
+        current.quantity += item.quantity;
+        current.totalCost += item.quantity * item.unitCost;
+        receiptByProduct.set(item.productId, current);
+      }
+      for (const [productId, receipt] of receiptByProduct) {
+        await receiveStock(tx, {
+          organizationId: session.company.id,
+          productId,
+          quantity: receipt.quantity,
+          unitCost: receipt.totalCost / receipt.quantity,
+          isDemo: demoMode,
+          note: "Achat " + reference,
+        });
       }
       const purchaseTotal = items.reduce((sum, item) => sum + item.quantity * item.unitCost, 0);
       if (!demoMode && purchaseTotal > 0) await postJournalEntry(tx, {

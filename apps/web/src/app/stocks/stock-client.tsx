@@ -1,73 +1,31 @@
 "use client";
-
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import { enqueueOfflineOperation } from "../../server/offline/queue";
-type Product = { id: string; sku: string; name: string; unit: string; stockQuantity: number; minimumStock: number; isDemo: boolean };
-type Movement = { id: string; type: string; quantity: number; note: string | null; createdAt: string; product: { name: string; sku: string } };
-const labels: Record<string,string> = { PURCHASE:"Entrée / achat", SALE:"Sortie / vente", RETURN:"Retour", ADJUSTMENT:"Ajustement" };
-
-export default function StockClient({ canWrite }: { canWrite: boolean }) {
-  const [products,setProducts]=useState<Product[]>([]);
-  const [movements,setMovements]=useState<Movement[]>([]);
-  const [productId,setProductId]=useState("");
-  const [type,setType]=useState("PURCHASE");
-  const [quantity,setQuantity]=useState("1");
-  const [note,setNote]=useState("");
-  const [loading,setLoading]=useState(true);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState("");
-  const [notice,setNotice]=useState("");
-
-  const load=useCallback(async()=>{
-    setLoading(true);
-    try{
-      const response=await fetch("/api/stock",{cache:"no-store"});
-      const data=await response.json();
-      if(!response.ok) throw new Error(data.error||"Stocks indisponibles.");
-      setProducts(data.products);setMovements(data.movements);
-      if(!productId&&data.products[0])setProductId(data.products[0].id);
-    }catch(cause){setError(cause instanceof Error?cause.message:"Stocks indisponibles.");}
-    finally{setLoading(false);}
-  },[productId]);
-  useEffect(()=>{void load()},[load]);
-
-  async function submit(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();setBusy(true);setError("");setNotice("");
-    try{
-      const response=await fetch("/api/stock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId,type,quantity:Number(quantity),note})});
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||"Mouvement refusé.");
-      setNotice("Mouvement de stock enregistré.");setQuantity("1");setNote("");await load();
-    }catch(cause){
-      if(!navigator.onLine && type==="ADJUSTMENT"){
-        const organizationId=localStorage.getItem("boutika_organization_id"),deviceKey=localStorage.getItem("boutika_device_key");
-        if(organizationId&&deviceKey){
-          try{
-            await enqueueOfflineOperation({operationId:crypto.randomUUID(),organizationId,deviceId:deviceKey,aggregateType:"STOCK",aggregateId:productId,operationType:"ADJUSTMENT",payload:{quantity:Number(quantity),note},createdAt:new Date().toISOString()});
-            setNotice("Ajustement conservé sur cet appareil. Il sera synchronisé au retour de la connexion.");
-            setQuantity("1");setNote("");return;
-          }catch{setError("Impossible de conserver cet ajustement hors ligne sur cet appareil.");return;}
-        }
-      }
-      setError(cause instanceof Error?cause.message:"Mouvement refusé.");
-    }
-    finally{setBusy(false);}
-  }
-
-  return <div className="stock-page">
-    {error&&<p className="catalog-feedback catalog-error" role="alert">{error}</p>}
-    {notice&&<p className="catalog-feedback" role="status">{notice}</p>}
-    {canWrite&&<section className="catalog-panel stock-entry"><h2>Enregistrer un mouvement</h2><form onSubmit={submit}>
-      <label>Produit<select value={productId} onChange={e=>setProductId(e.target.value)} required><option value="">Choisir un produit</option>{products.map(p=><option key={p.id} value={p.id}>{p.name} · {p.sku}</option>)}</select></label>
-      <label>Type de mouvement<select value={type} onChange={e=>setType(e.target.value)}><option value="PURCHASE">Entrée / achat</option><option value="SALE">Sortie / vente</option><option value="RETURN">Retour</option><option value="ADJUSTMENT">Ajustement (+ ou −)</option></select></label>
-      <label>Quantité{type==="ADJUSTMENT"?" (négative pour diminuer)":""}<input type="number" step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)} required/></label>
-      <label>Note / motif<input value={note} onChange={e=>setNote(e.target.value)} maxLength={500} placeholder="Motif du mouvement"/></label>
-      <button type="submit" disabled={busy||!productId}>{busy?"Enregistrement…":"Valider le mouvement"}</button>
-    </form></section>}
-    {!canWrite&&<p className="catalog-readonly">Votre rôle permet la consultation des stocks, mais pas l’enregistrement des mouvements.</p>}
-    <section className="catalog-panel"><div className="catalog-list-heading"><div><h2>État des stocks</h2><p>Quantités calculées à partir des mouvements enregistrés.</p></div><button type="button" onClick={()=>void load()} disabled={loading}>Actualiser</button></div>
-      {loading?<p className="catalog-empty">Chargement…</p>:<div className="catalog-table-wrap"><table><thead><tr><th>Produit</th><th>Stock actuel</th><th>Seuil minimum</th><th>État</th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td><strong>{p.name}{p.isDemo&&<span className="catalog-demo-pill">DÉMO</span>}</strong><small>{p.sku}</small></td><td>{p.stockQuantity} {p.unit}</td><td>{p.minimumStock} {p.unit}</td><td><span className={p.stockQuantity<=p.minimumStock?"catalog-stock-low":"catalog-stock-ok"}>{p.stockQuantity<=p.minimumStock?"Stock faible":"Disponible"}</span></td></tr>)}</tbody></table></div>}
-    </section>
-    <section className="catalog-panel"><h2>Historique des mouvements</h2>{loading?<p className="catalog-empty">Chargement…</p>:movements.length===0?<p className="catalog-empty">Aucun mouvement enregistré.</p>:<div className="catalog-table-wrap"><table><thead><tr><th>Date</th><th>Produit</th><th>Opération</th><th>Quantité</th><th>Note</th></tr></thead><tbody>{movements.map(m=><tr key={m.id}><td>{new Date(m.createdAt).toLocaleString("fr-FR")}</td><td><strong>{m.product.name}</strong><small>{m.product.sku}</small></td><td>{labels[m.type]||m.type}</td><td className={m.quantity<0?"catalog-stock-low":"catalog-stock-ok"}>{m.quantity>0?"+":""}{m.quantity}</td><td>{m.note||"—"}</td></tr>)}</tbody></table></div>}</section>
-  </div>;
+import Link from "next/link";
+import {FormEvent,useCallback,useEffect,useMemo,useState} from "react";
+import { cacheOfflineSnapshot, enqueueOfflineStockAdjustment, readOfflineSnapshot } from "../../server/offline/queue";
+type Product={id:string;sku:string;name:string;unit:string;stockQuantity:number;minimumStock:number;isDemo:boolean;imageUrl:string|null;sellingPrice:number;updatedAt:string};
+type Movement={id:string;type:string;quantity:number;note:string|null;createdAt:string;product:{name:string;sku:string}};
+const labels:Record<string,string>={PURCHASE:"Entrée / achat",SALE:"Sortie / vente",RETURN:"Retour",ADJUSTMENT:"Ajustement"};
+export default function StockClient({canWrite,canManageProducts,currency}:{canWrite:boolean;canManageProducts:boolean;currency:string}){
+ const[products,setProducts]=useState<Product[]>([]),[movements,setMovements]=useState<Movement[]>([]),[productId,setProductId]=useState(""),[type,setType]=useState("ADJUSTMENT"),[quantity,setQuantity]=useState("1"),[note,setNote]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[showMovement,setShowMovement]=useState(false),[showHistory,setShowHistory]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const load=useCallback(async()=>{setLoading(true);try{const r=await fetch("/api/stock",{cache:"no-store"}),d=await r.json();if(!r.ok)throw new Error(d.error||"Stocks indisponibles.");setProducts(d.products);setMovements(d.movements);setProductId(v=>v&&d.products.some((p:Product)=>p.id===v)?v:(d.products[0]?.id||""));void cacheOfflineSnapshot("stock-overview",{products:d.products,movements:d.movements}).catch(()=>{});}catch(e){const cached=await readOfflineSnapshot<{products:Product[];movements:Movement[]}>("stock-overview").catch(()=>null);if(cached){setProducts(cached.products);setMovements(cached.movements);setProductId(v=>v&&cached.products.some(p=>p.id===v)?v:(cached.products[0]?.id||""));setNotice("Données locales affichées. Les ajustements seront synchronisés au retour du réseau.");}else setError(e instanceof Error?e.message:"Stocks indisponibles.");}finally{setLoading(false);}},[]);
+ useEffect(()=>{const onSync=()=>{void load()};void load();window.addEventListener("boutika:offline-sync-complete",onSync);return()=>window.removeEventListener("boutika:offline-sync-complete",onSync)},[load]);
+ const selected=products.find(p=>p.id===productId)||null,low=products.filter(p=>p.stockQuantity>0&&p.stockQuantity<=p.minimumStock).length,out=products.filter(p=>p.stockQuantity<=0).length,available=products.filter(p=>p.stockQuantity>0).length,value=products.reduce((s,p)=>s+p.stockQuantity*p.sellingPrice,0);
+ const money=(n:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(n)+" "+currency;
+ const filtered=useMemo(()=>products.filter(p=>[p.name,p.sku].some(v=>v.toLowerCase().includes(query.toLowerCase()))&&(filter==="all"||(filter==="available"&&p.stockQuantity>p.minimumStock)||(filter==="low"&&p.stockQuantity>0&&p.stockQuantity<=p.minimumStock)||(filter==="out"&&p.stockQuantity<=0))),[products,query,filter]);
+ async function post(body:Record<string,unknown>){setBusy(true);setError("");setNotice("");try{const r=await fetch("/api/stock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw new Error(d.error||"Mouvement refusé.");setNotice("Mouvement de stock enregistré.");await load();}catch(e){if((!navigator.onLine||e instanceof TypeError)&&body.type==="ADJUSTMENT"){const product=products.find(p=>p.id===body.productId);try{if(!product)throw new Error("Produit absent du cache local.");const delta=Number(body.quantity);await enqueueOfflineStockAdjustment(product.id,delta,String(body.note||""),product.updatedAt);const updatedProducts=products.map(p=>p.id===product.id?{...p,stockQuantity:p.stockQuantity+delta}:p);setProducts(updatedProducts);void cacheOfflineSnapshot("stock-overview",{products:updatedProducts,movements}).catch(()=>{});setNotice("Ajustement conservé sur cet appareil. Il sera synchronisé automatiquement dès le retour du réseau.");}catch(queueError){setError(queueError instanceof Error?queueError.message:"Impossible de conserver cet ajustement hors connexion.");}}else setError(e instanceof Error?e.message:"Mouvement refusé.");}finally{setBusy(false);}}
+ async function adjust(p:Product,delta:number){if(!canWrite||busy)return;await post({productId:p.id,type:"ADJUSTMENT",quantity:delta,note:"Ajustement rapide depuis le stock"});}
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();await post({productId,type,quantity:Number(quantity),note});setQuantity("1");setNote("");setShowMovement(false);}
+ async function archive(){if(!selected||!canManageProducts||busy||!window.confirm("Archiver « "+selected.name+" » ? Son historique sera conservé."))return;setBusy(true);try{const r=await fetch("/api/products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:selected.id,status:"ARCHIVED"})}),d=await r.json();if(!r.ok)throw new Error(d.error||"Archivage impossible.");setNotice("Produit archivé. Son historique est conservé.");setProductId("");await load();}catch(e){setError(e instanceof Error?e.message:"Archivage impossible.");}finally{setBusy(false);}}
+ return <div className="stock-reference-page">
+ {error&&<p className="catalog-feedback catalog-error" role="alert">{error}</p>}{notice&&<p className="catalog-feedback" role="status">{notice}</p>}
+ <section className="stock-reference-title"><span className="stock-reference-title-icon">⬡</span><div><h1>Gestion du Stock</h1><p>Suivez et gérez votre inventaire</p></div><label><span className="sr-only">Période</span><select aria-label="Période du rapport"><option>Aujourd’hui</option><option>Cette semaine</option><option>Ce mois</option></select></label></section>
+ <div className="stock-reference-search"><label><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un produit…"/></label><Link href="/scanner" aria-label="Scanner un QR code"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h3v3H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h3v3h-3z"/></svg></Link></div>
+ <div className="stock-reference-stats"><article><span>⬡</span><small>Total Produits</small><strong>{products.length}</strong></article><article className="good"><span>✓</span><small>Stock Disponible</small><strong>{available}</strong></article><article className="warn"><span>⚠</span><small>Stock Faible</small><strong>{low}</strong></article><article className="danger"><span>!</span><small>Stock Rupture</small><strong>{out}</strong></article></div>
+ <nav className="stock-reference-filters"><button className={filter==="all"?"active":""} onClick={()=>setFilter("all")}>⬡ Tous</button><button className={filter==="available"?"active":""} onClick={()=>setFilter("available")}><i className="green"/>En stock</button><button className={filter==="low"?"active":""} onClick={()=>setFilter("low")}><i className="orange"/>Stock faible</button><button className={filter==="out"?"active":""} onClick={()=>setFilter("out")}><i className="red"/>Rupture</button></nav>
+ {loading?<p className="catalog-empty">Chargement des stocks…</p>:<section className="stock-reference-list">{filtered.map(p=><article className={"stock-reference-row"+(p.stockQuantity<=0?" out":p.stockQuantity<=p.minimumStock?" low":"")} key={p.id} onClick={()=>setProductId(p.id)}><div className="stock-reference-product-image">{p.imageUrl?<img src={p.imageUrl} alt={p.name}/>:<span>⬡</span>}</div><div className="stock-reference-product-info"><strong>{p.name}</strong><small>{p.sku}</small><span>● Stock : {p.stockQuantity} {p.unit}</span><b>{money(p.sellingPrice)}</b></div><div className="stock-reference-controls"><div><button disabled={!canWrite||busy||p.stockQuantity<=0} onClick={e=>{e.stopPropagation();void adjust(p,-1)}}>−</button><strong>{p.stockQuantity}</strong><button disabled={!canWrite||busy} onClick={e=>{e.stopPropagation();void adjust(p,1)}}>＋</button></div><small>{p.stockQuantity<=0?"● Rupture":p.stockQuantity<=p.minimumStock?"⚠ Stock faible":"✓ En stock"}</small></div><button className="stock-reference-more" aria-label={"Mouvement "+p.name} onClick={e=>{e.stopPropagation();setProductId(p.id);setShowMovement(true)}}>⋮</button></article>)}</section>}
+ <div className="stock-reference-actions"><Link href="/scanner"><b>▣</b>Scanner</Link><button disabled={!canWrite} onClick={()=>{setType("ADJUSTMENT");setShowMovement(true)}}><b>＋</b>Ajouter</button><Link href="/produits"><b>▧</b>Modifier</Link><button className="archive" disabled={!canManageProducts||!selected} onClick={()=>void archive()}><b>♜</b>Archiver</button></div>
+ {showMovement&&canWrite&&<section className="stock-reference-movement"><header><h2>{selected?"Mouvement · "+selected.name:"Enregistrer un mouvement"}</h2><button onClick={()=>setShowMovement(false)}>×</button></header><form onSubmit={submit}><label>Produit<select value={productId} onChange={e=>setProductId(e.target.value)} required>{products.map(p=><option key={p.id} value={p.id}>{p.name} · {p.sku}</option>)}</select></label><label>Opération<select value={type} onChange={e=>setType(e.target.value)}><option value="PURCHASE">Entrée / achat</option><option value="SALE">Sortie / vente</option><option value="RETURN">Retour</option><option value="ADJUSTMENT">Ajustement (+ / −)</option></select></label><label>Quantité<input type="number" step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)} required/></label><label>Note<input value={note} onChange={e=>setNote(e.target.value)} maxLength={500} placeholder="Motif du mouvement"/></label><button disabled={busy||!productId}>Valider le mouvement</button></form></section>}
+ <section className="stock-reference-summary"><span>▥</span><div><small>Valeur totale du stock</small><strong>{money(value)}</strong></div><Link href="/rapports">▤ Rapport ❯</Link></section>
+ <section className="stock-reference-history"><button onClick={()=>setShowHistory(v=>!v)}>{showHistory?"Masquer":"Afficher"} l’historique des mouvements ({movements.length})</button>{showHistory&&<div className="catalog-table-wrap"><table><thead><tr><th>Date</th><th>Produit</th><th>Opération</th><th>Quantité</th></tr></thead><tbody>{movements.map(m=><tr key={m.id}><td>{new Date(m.createdAt).toLocaleString("fr-FR")}</td><td>{m.product.name}</td><td>{labels[m.type]||m.type}</td><td>{m.quantity>0?"+":""}{m.quantity}</td></tr>)}</tbody></table></div>}</section>
+ </div>;
 }
