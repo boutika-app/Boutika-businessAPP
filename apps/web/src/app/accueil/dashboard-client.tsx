@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Company = { id: string; name: string; logoUrl: string | null; currency: string };
-type User = { id: string; fullName: string; username: string };
+type User = { id: string; fullName: string; username: string; avatarUrl?: string | null };
 type Summary = {
   period: string;
   metrics: {
