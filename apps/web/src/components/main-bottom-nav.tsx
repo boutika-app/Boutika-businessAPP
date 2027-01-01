@@ -16,7 +16,6 @@ const moreItems: MenuItem[] = [
   { label: "Factures clients", href: "/factures", permission: "sales.read" },
   { label: "Factures pro forma", href: "/proformas", permission: "sales.read" },
   { label: "Bons de commande", href: "/bons-commande", permission: "purchases.read" },
-  { label: "Mon compte", href: "/compte" },
   { label: "Notifications", href: "/notifications" },
   { label: "Clients", href: "/clients", permission: "sales.read" },
   { label: "Fournisseurs", href: "/fournisseurs", permission: "purchases.read" },
