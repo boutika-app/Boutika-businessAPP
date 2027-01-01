@@ -137,7 +137,7 @@ export default function DashboardClient({ company, user, permissions }: { compan
         <span className="dashboard-company-logo-filter" />
       </div>
       <div className="dashboard-profile">
-        <Link href="/compte" className="dashboard-profile-avatar" aria-label="Mon compte">{user.avatarUrl ? <Image src={user.avatarUrl} alt="" fill unoptimized sizes="48px" /> : <span>{user.fullName.trim().split(/\\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase()}</span>}<i /></Link>
+        <Link href="/compte" className="dashboard-profile-avatar" aria-label="Mon compte">{user.avatarUrl ? <Image src={user.avatarUrl} alt="" fill unoptimized sizes="48px" /> : <span>{user.fullName.trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase()}</span>}<i /></Link>
         <div className="dashboard-profile-copy"><strong>{user.fullName}</strong><small>Bienvenue sur votre espace<br />{company.name}</small></div>
         <button type="button" className="dashboard-profile-switch" onClick={() => setMoreOpen((v) => !v)} aria-label="Afficher les options">⌄</button>
         <div className="dashboard-profile-actions">
