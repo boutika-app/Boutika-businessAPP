@@ -122,6 +122,7 @@ model Organization {
   journalEntries JournalEntry[]
   requisitions Requisition[]
   proformas ProForma[]
+  purchaseOrders PurchaseOrder[]
   notifications Notification[]
 }
 
@@ -775,4 +776,32 @@ model Notification {
   createdAt      DateTime @default(now())
   @@index([recipientId, readAt, createdAt])
   @@index([organizationId, createdAt])
+}
+
+
+model PurchaseOrder {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference      String
+  supplierName   String
+  supplierPhone  String?
+  notes          String?
+  status         String @default("DRAFT")
+  createdById    String
+  createdBy      User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          PurchaseOrderItem[]
+  @@unique([organizationId, reference])
+  @@index([organizationId, createdAt])
+}
+model PurchaseOrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  order       PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @db.Decimal(18,3)
+  unitPrice   Decimal @db.Decimal(18,2)
+  @@index([orderId])
 }
