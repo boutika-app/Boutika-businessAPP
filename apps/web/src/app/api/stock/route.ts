@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const movementSchema = z.object({
   productId: z.string().min(1),
-  type: z.enum(["PURCHASE", "SALE", "ADJUSTMENT", "RETURN"]),
+  type: z.enum(["ADJUSTMENT", "RETURN"]),
   quantity: z.number().finite().refine(value => value !== 0 && Math.abs(value) <= 1_000_000_000),
   unitCost: z.number().finite().min(0).max(1_000_000_000).optional(),
   note: z.string().trim().max(500).optional().default(""),
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   try { input = movementSchema.parse(await request.json()); }
   catch { return NextResponse.json({ error: "Mouvement de stock invalide." }, { status: 400 }); }
   if (input.type !== "ADJUSTMENT" && input.quantity < 0) return NextResponse.json({ error: "La quantité doit être positive pour ce mouvement." }, { status: 400 });
-  const delta = input.type === "SALE" ? -input.quantity : input.quantity;
+  const delta = input.quantity;
   try {
     await prisma.$transaction(async tx => {
       const product = await tx.product.findFirst({ where: { id: input.productId, organizationId: session.company.id, status: "ACTIVE" } });
