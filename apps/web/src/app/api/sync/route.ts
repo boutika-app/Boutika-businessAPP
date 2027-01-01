@@ -39,11 +39,13 @@ export async function POST(request: NextRequest) {
           if (previous.organizationId !== session.company.id || previous.deviceId !== device.id) {
             outcomes.push({ operationId: operation.operationId, status: "REJECTED", reason: "Identifiant déjà utilisé par un autre appareil." });
           } else {
+            const requestedBaseVersion = operation.baseUpdatedAt ? new Date(operation.baseUpdatedAt).getTime() : null;
             const samePayload =
               previous.aggregateType === operation.aggregateType &&
               previous.aggregateId === operation.aggregateId &&
               previous.operationType === operation.operationType &&
-              JSON.stringify(previous.payload) === JSON.stringify(operation.payload);
+              JSON.stringify(previous.payload) === JSON.stringify(operation.payload) &&
+              (previous.baseUpdatedAt?.getTime() ?? null) === requestedBaseVersion;
             outcomes.push(samePayload
               ? { operationId: operation.operationId, status: previous.status }
               : { operationId: operation.operationId, status: "REJECTED", reason: "Cette clé d’opération a déjà été utilisée avec un contenu différent." });
