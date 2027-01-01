@@ -2633,3 +2633,69 @@ button:active{transform:scale(.98)}
  .sales-reference-totals .sales-reference-ttc strong{font-size:14px}
  .sales-reference-actions{grid-template-columns:1fr 1fr 1.15fr}
 }
+
+
+/* Reproduction affinée de la référence Ventes — structure, proportions et densité. */
+.sales-reference-screen{overflow-x:hidden}
+.sales-reference-screen .sales-reference-header{min-height:154px;display:grid;grid-template-columns:48px minmax(0,1fr) 92px;align-items:center;gap:8px;padding:18px 16px 38px;border-radius:0 0 32px 32px}
+.sales-reference-screen .sales-header-menu,.sales-reference-screen .sales-header-actions>a{display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff25;border-radius:50%;background:#002c354c;color:#fff;font-size:23px;text-decoration:none}
+.sales-reference-screen .sales-reference-brand{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:10px;text-align:left}
+.sales-reference-screen .sales-brand-mark{display:grid;place-items:center;width:68px;height:58px;color:#e9a52b;filter:drop-shadow(0 5px 5px #001d2733)}
+.sales-reference-screen .sales-brand-mark svg{width:100%;height:100%}
+.sales-reference-screen .sales-reference-brand>div{display:grid;gap:3px}
+.sales-reference-screen .sales-reference-brand strong{font-size:clamp(23px,5.5vw,33px);line-height:1}
+.sales-reference-screen .sales-reference-brand small{color:#d5eeea;font-size:11px;line-height:1.25}
+.sales-reference-screen .sales-header-actions{display:flex;justify-content:flex-end;gap:7px}
+.sales-reference-screen .sales-header-actions>a{width:39px;height:39px;font-size:22px}
+.sales-reference-screen .sales-reference-title{position:relative;z-index:1;margin:-19px 11px 13px;padding:12px 14px;min-height:76px;border-radius:20px}
+.sales-reference-screen .sales-reference-title-icon{width:52px;height:52px;flex:0 0 52px}
+.sales-reference-screen .sales-reference-title h1{font-size:23px}
+.sales-reference-screen .sales-reference-title p{font-size:12px}
+.sales-reference-screen .sales-reference-date{font-size:10px;padding:8px 10px}
+.sales-reference-screen .sales-reference-content{padding:4px 11px 18px!important}
+.sales-reference-screen .sales-view-tabs{margin:0 0 5px}
+.sales-reference-screen .sales-products-reference-panel{gap:9px}
+.sales-reference-screen .sales-product-grid-reference{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:auto;grid-auto-rows:auto;overflow-x:auto;overflow-y:hidden;max-height:310px;align-content:start;gap:8px;padding:1px 1px 8px}
+.sales-reference-screen .sales-product-tile{height:145px;min-height:145px;padding:7px 6px 8px;gap:4px;border-radius:15px!important}
+.sales-reference-screen .sales-product-image{height:82px;min-height:82px;flex:0 0 82px;border-radius:10px}
+.sales-reference-screen .sales-product-tile strong{min-height:25px;font-size:10.5px;line-height:1.2}
+.sales-reference-screen .sales-product-price{font-size:11px;line-height:1.1}
+.sales-reference-screen .sales-product-add{right:5px;bottom:5px;width:25px;height:25px;font-size:18px}
+.sales-reference-screen .sales-cart-reference-panel{gap:9px}
+.sales-reference-screen .sales-cart-heading{min-height:42px;padding:9px 12px;border-radius:13px;font-size:13px}
+.sales-reference-screen .sales-cart-lines{min-height:64px}
+.sales-reference-screen .sales-cart-line{min-height:62px;padding:7px 0}
+.sales-reference-screen .sales-cart-thumb{width:38px;height:38px}
+.sales-reference-screen .sales-checkout-options{border:1px solid #d5e4df;border-radius:10px;background:#f8fcfa}
+.sales-reference-screen .sales-checkout-options summary{padding:7px 10px;color:#28544f;font-size:10px;font-weight:750;cursor:pointer}
+.sales-reference-screen .sales-checkout-options .sales-checkout-fields{padding:0 9px 9px}
+.sales-reference-screen .sales-reference-totals{min-height:66px}
+.sales-reference-screen .sales-reference-actions{gap:8px}
+.sales-reference-screen .sales-reference-actions button{min-height:42px;font-size:11px}
+@media(max-width:520px){
+ .sales-reference-screen .sales-reference-header{min-height:139px;grid-template-columns:36px minmax(0,1fr) 74px;padding:13px 11px 32px;gap:5px}
+ .sales-reference-screen .sales-header-menu{width:34px;height:34px;font-size:19px}
+ .sales-reference-screen .sales-brand-mark{width:49px;height:48px}
+ .sales-reference-screen .sales-reference-brand{gap:5px}
+ .sales-reference-screen .sales-reference-brand strong{font-size:23px}
+ .sales-reference-screen .sales-reference-brand small{font-size:9px}
+ .sales-reference-screen .sales-header-actions{gap:4px}
+ .sales-reference-screen .sales-header-actions>a{width:33px;height:33px;font-size:18px}
+ .sales-reference-screen .sales-reference-title{margin:-17px 9px 10px;min-height:69px;padding:9px 10px;gap:8px}
+ .sales-reference-screen .sales-reference-title-icon{width:43px;height:43px;flex-basis:43px}
+ .sales-reference-screen .sales-reference-title h1{font-size:20px}
+ .sales-reference-screen .sales-reference-title p{font-size:10px}
+ .sales-reference-screen .sales-reference-date{padding:7px 8px;font-size:9px}
+ .sales-reference-screen .sales-reference-content{padding-left:9px!important;padding-right:9px!important}
+ .sales-reference-screen .sales-product-grid-reference{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2, minmax(0,1fr));grid-auto-flow:row;max-height:276px;gap:7px}
+ .sales-reference-screen .sales-product-tile{height:130px;min-height:130px;padding:5px 4px 7px;border-radius:12px!important}
+ .sales-reference-screen .sales-product-image{height:68px;min-height:68px;flex-basis:68px}
+ .sales-reference-screen .sales-product-tile strong{font-size:9px;min-height:22px}
+ .sales-reference-screen .sales-product-price{font-size:9px}
+ .sales-reference-screen .sales-product-add{width:23px;height:23px;right:4px;bottom:4px;font-size:16px}
+ .sales-reference-screen .sales-cart-heading{font-size:11px}
+ .sales-reference-screen .sales-cart-line{grid-template-columns:36px minmax(0,1fr) auto 24px;gap:6px}
+ .sales-reference-screen .sales-cart-line>b{font-size:10px}
+ .sales-reference-screen .sales-reference-actions{grid-template-columns:1fr 1fr 1.2fr;gap:6px}
+ .sales-reference-screen .sales-reference-actions button{min-height:39px;padding:6px 4px;font-size:9px}
+}
