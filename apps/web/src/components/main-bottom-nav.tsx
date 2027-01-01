@@ -12,7 +12,7 @@ const moreItems: MenuItem[] = [
   { label: "Rapports", href: "/rapports", permission: "reports.read" },
   { label: "Comptabilité", href: "/comptabilite", permission: "reports.read" },
   { label: "Bons d’entrée et achats", href: "/achats", permission: "purchases.read" },
-  { label: "Bons de sortie et réquisitions", href: "/requisitions", permission: "purchases.read" },
+  { label: "Bons de sortie et réquisitions", href: "/requisitions", permission: "requisitions.read" },
   { label: "Factures clients", href: "/factures", permission: "sales.read" },
   { label: "Factures pro forma", href: "/proformas", permission: "sales.read" },
   { label: "Bons de commande", href: "/bons-commande", permission: "purchases.read" },
