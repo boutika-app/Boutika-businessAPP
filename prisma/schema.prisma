@@ -275,6 +275,7 @@ model SyncOperation {
   aggregateId    String
   operationType  String
   payload        Json
+  baseUpdatedAt  DateTime?
   status         SyncOperationStatus @default(PENDING)
   createdAt      DateTime @default(now())
   appliedAt      DateTime?

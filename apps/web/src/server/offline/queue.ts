@@ -7,6 +7,8 @@ export type OfflineOperation = {
   operationType: string;
   payload: unknown;
   createdAt: string;
+  /** Server Product.updatedAt observed before this offline mutation. */
+  baseUpdatedAt?: string;
 };
 
 const DATABASE_NAME = "boutika-offline";
@@ -70,6 +72,7 @@ export async function enqueueOfflineBusinessOperation(
   aggregateType: "SALE" | "PURCHASE" | "PAYMENT" | "PURCHASE_PAYMENT",
   aggregateId: string,
   payload: unknown,
+  baseUpdatedAt?: string,
 ): Promise<string> {
   if (typeof localStorage === "undefined" || typeof crypto === "undefined" || !crypto.randomUUID) {
     throw new Error("Stockage local sécurisé indisponible.");
@@ -89,6 +92,7 @@ export async function enqueueOfflineBusinessOperation(
     operationType: "CREATE",
     payload,
     createdAt: new Date().toISOString(),
+    baseUpdatedAt,
   });
   return operationId;
 }
