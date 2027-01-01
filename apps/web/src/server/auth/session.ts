@@ -40,7 +40,7 @@ export async function getAuthenticatedSession() {
   ))];
 
   return {
-    user: { id: session.user.id, fullName: session.user.fullName, username: session.user.username },
+    user: { id: session.user.id, fullName: session.user.fullName, username: session.user.username, avatarUrl: session.user.avatarUrl },
     company: {
       id: session.user.organization.id,
       name: session.user.organization.name,
