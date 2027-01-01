@@ -3128,3 +3128,75 @@ button:active{transform:scale(.98)}
 
 .accounting-brand-mark svg{width:100%;height:100%;overflow:visible}.accounting-company-tools a svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){.accounting-brand-mark svg{width:100%;height:100%}.accounting-company-tools a svg{width:21px;height:21px}}
+
+/* Réquisitions — cartes compactes et synthèse inspirées de la référence mobile. */
+.requisitions-reference-workspace{display:grid;gap:14px}
+.requisition-reference-search,.sales-journal-search{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid #d5e5df;border-radius:999px;background:#fbfefd;box-shadow:0 5px 14px rgba(0,42,45,.10)}
+.requisition-reference-search span,.sales-journal-search span{font-size:25px;color:#08796e}
+.requisition-reference-search input,.sales-journal-search input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#123f43!important}
+.requisition-reference-search button,.sales-journal-search>a{display:grid;place-items:center;width:39px;height:39px;border:0;border-radius:13px;background:linear-gradient(145deg,#087d70,#07394a);color:#fff;font-size:20px}
+.requisition-reference-kpis,.sales-journal-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.requisition-reference-kpis article,.sales-journal-kpis article{display:grid;justify-items:center;gap:4px;min-width:0;padding:12px 5px;border:1px solid #dce9e5;border-radius:17px;background:linear-gradient(150deg,#fff,#f1f8f5);box-shadow:0 6px 14px rgba(0,40,46,.12);text-align:center}
+.requisition-reference-kpis article>span,.sales-journal-kpis article>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0a786d;color:#fff;font-size:20px;font-weight:900}
+.requisition-reference-kpis small,.sales-journal-kpis small{font-size:10px;font-weight:750;color:#264e50}
+.requisition-reference-kpis strong,.sales-journal-kpis strong{font-size:clamp(17px,4vw,23px);font-weight:900;color:#07394a;overflow-wrap:anywhere}
+.requisition-reference-kpis .is-approved>span{background:#15984e}.requisition-reference-kpis .is-pending>span{background:#e28a13}.requisition-reference-kpis .is-rejected>span{background:#d9343b}
+.requisition-create-panel{display:grid;gap:12px;border-radius:19px!important}
+.requisition-create-panel .sales-panel-heading h2{font-size:18px}
+.requisition-list-panel{display:grid;gap:12px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.requisition-list-panel>.sales-panel-heading{padding:13px 15px;border-radius:17px;background:linear-gradient(115deg,#087d70,#07394c);color:#fff;box-shadow:0 7px 16px rgba(0,35,45,.2)}
+.requisition-list-panel>.sales-panel-heading h2,.requisition-list-panel>.sales-panel-heading span{color:#fff}
+.requisition-filter-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
+.requisition-filter-tabs button{flex:0 0 auto}
+.requisition-reference-card{display:grid;gap:10px;margin:0!important;padding:13px!important;border:1px solid #dce8e4!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#f7fbf9)!important;box-shadow:0 7px 17px rgba(0,42,47,.12)!important}
+.requisition-card-heading{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px}
+.requisition-document-icon{display:grid;place-items:center;width:40px;height:45px;border-radius:11px;background:linear-gradient(145deg,#0b9b89,#073b4d);color:white;font-size:25px}
+.requisition-card-heading>div{display:grid;gap:4px;min-width:0}
+.requisition-card-heading>div>strong{font-size:13px;color:#103d44}
+.requisition-card-heading>div>small{font-size:10px;color:#526d6d}
+.requisition-card-heading>div>b{font-size:11px;color:#244d50}
+.requisition-status{padding:6px 9px;border-radius:999px;background:#e1f4e7;color:#16763c;font-size:10px;font-weight:850;white-space:nowrap}
+.requisition-status.status-submitted{background:#fff0d5;color:#a85c00}.requisition-status.status-rejected,.requisition-status.status-cancelled{background:#ffe3e4;color:#b51f2b}
+.requisition-items-strip{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:3px 0 6px}
+.requisition-items-strip>div{display:grid;gap:3px;flex:0 0 76px;min-height:67px;align-content:center;padding:7px;border:1px solid #e0eae6;border-radius:12px;background:#f0f6f3}
+.requisition-items-strip>div strong{font-size:10px;color:#15444a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.requisition-items-strip>div small{font-size:9px;color:#617575}
+.requisition-items-strip>b{flex:0 0 auto;font-size:11px;color:#31585b}
+.requisition-items-strip .requisition-card-total{margin-left:auto;color:#07394a;font-size:15px;white-space:nowrap}
+.requisition-card-actions{gap:7px}
+.requisition-card-actions button{min-height:34px;padding:7px 10px!important;font-size:10px!important}
+.requisition-reference-total,.sales-journal-total{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #d8e6e1;border-radius:20px;background:linear-gradient(120deg,#eaf5f1,#fff);box-shadow:0 8px 18px rgba(0,43,48,.13)}
+.requisition-reference-total>span,.sales-journal-total>span{font-size:31px;color:#08796e}
+.requisition-reference-total>div,.sales-journal-total>div{display:grid;gap:4px;min-width:0}
+.requisition-reference-total small,.sales-journal-total small{font-size:11px;color:#426467}
+.requisition-reference-total strong,.sales-journal-total strong{font-size:clamp(18px,4vw,24px);color:#07394a;font-weight:900}
+.requisition-reference-total button,.sales-journal-total button{margin-left:auto;min-height:40px;padding:8px 12px;border:0;border-radius:999px;background:linear-gradient(145deg,#087d70,#07394a);color:white;font-size:11px;font-weight:800;white-space:nowrap}
+/* Journal des ventes — indicateurs et lignes de vente à lecture rapide. */
+.sales-journal-reference{display:grid;gap:12px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.sales-journal-reference>.sales-panel-heading{padding:14px;border-radius:18px;background:linear-gradient(115deg,#087d70,#07394a);color:#fff;box-shadow:0 7px 16px rgba(0,35,45,.2)}
+.sales-journal-reference>.sales-panel-heading h2,.sales-journal-reference>.sales-panel-heading span,.sales-journal-reference>.sales-panel-heading small{color:#fff}
+.sales-journal-search>a{flex:0 0 42px}
+.sales-journal-status-tabs{display:flex;gap:8px;overflow-x:auto}
+.sales-journal-status-tabs button{flex:0 0 auto;padding:9px 15px;border:1px solid #dce9e4;border-radius:999px;background:#f7fbf9;color:#16464a;font-size:12px;font-weight:800}
+.sales-journal-status-tabs button.is-active{background:linear-gradient(135deg,#087d70,#07394a);color:#fff}
+.sales-journal-kpis article:nth-child(2){background:linear-gradient(145deg,#effaf1,#e2f4e6)}
+.sales-journal-kpis article:nth-child(2)>span{background:#15984e}
+.sales-journal-kpis article:nth-child(3)>span{background:#0b7c70}
+.sales-journal-list{display:grid;gap:9px}
+.sales-journal-row{display:grid;grid-template-columns:43px minmax(0,1fr) auto 32px;align-items:center;gap:9px;padding:11px;border:1px solid #dce8e4;border-radius:17px;background:linear-gradient(145deg,#fff,#f7fbf9);box-shadow:0 5px 13px rgba(0,40,46,.10)}
+.sales-journal-doc{display:grid;place-items:center;width:40px;height:44px;border-radius:10px;background:linear-gradient(145deg,#0b9b89,#073b4d);color:white;font-size:24px}
+.sales-journal-main{display:grid;gap:4px;min-width:0}
+.sales-journal-main strong{font-size:12px;color:#103e45;overflow-wrap:anywhere}
+.sales-journal-main small{font-size:10px;color:#526d6d}
+.sales-journal-amount{display:grid;justify-items:end;gap:5px}
+.sales-journal-amount>strong{font-size:clamp(12px,3.1vw,16px);color:#07394a;white-space:nowrap}
+.sales-journal-amount>span{padding:5px 8px;border-radius:999px;font-size:10px;font-weight:850;white-space:nowrap}
+.sales-journal-amount .paid{background:#e0f4e5;color:#168044}.sales-journal-amount .pending{background:#fff0d4;color:#ad6500}
+.sales-journal-row>button{width:30px;height:30px;border:0;border-radius:50%;background:linear-gradient(145deg,#0a9a88,#07394a);color:white;font-size:24px}
+.sales-journal-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sales-journal-actions button{min-height:55px;padding:8px;border:1px solid #dbe8e3;border-radius:15px;background:#f9fcfb;color:#0a625c;font-size:11px;font-weight:850;box-shadow:0 5px 12px rgba(0,42,46,.10)}
+.sales-journal-total{background:linear-gradient(120deg,#087d70,#07394a);border:0;color:white}
+.sales-journal-total>span,.sales-journal-total small,.sales-journal-total strong{color:#fff}
+.sales-journal-total button{background:#fff;color:#07534e}
+@media(max-width:480px){.requisition-reference-kpis,.sales-journal-kpis{gap:6px}.requisition-reference-kpis article,.sales-journal-kpis article{padding:9px 3px}.requisition-reference-kpis small,.sales-journal-kpis small{font-size:9px}.requisition-card-heading{grid-template-columns:36px minmax(0,1fr) auto;gap:7px}.requisition-document-icon{width:35px;height:40px}.requisition-status{font-size:9px;padding:5px 7px}.sales-journal-row{grid-template-columns:36px minmax(0,1fr) auto 28px;gap:6px;padding:9px}.sales-journal-doc{width:34px;height:39px}.sales-journal-main strong{font-size:11px}.sales-journal-main small{font-size:9px}.sales-journal-row>button{width:27px;height:27px}}
+@media(max-width:360px){.requisition-reference-kpis,.sales-journal-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.requisition-card-heading{grid-template-columns:34px minmax(0,1fr)}.requisition-status{grid-column:2;justify-self:start}.sales-journal-row{grid-template-columns:32px minmax(0,1fr) auto}.sales-journal-row>button{display:none}}
