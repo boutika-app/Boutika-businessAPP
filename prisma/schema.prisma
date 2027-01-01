@@ -446,7 +446,7 @@ model PurchaseItem {
   purchaseId  String
   purchase    Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
   productId   String
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
   quantity    Decimal  @db.Decimal(18, 3)
   unitCost    Decimal  @db.Decimal(18, 2)
   @@index([productId])
